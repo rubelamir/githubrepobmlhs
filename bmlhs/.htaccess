@@ -2,6 +2,8 @@
 RewriteEngine On
 
 # Legacy /bmlhs/... bookmarks: this physical folder must redirect to the domain root.
+# Not for /bmlhs/api/: a redirect would turn the mobile app's POST into GET.
+RewriteCond %{REQUEST_URI} !^/bmlhs/api(/|$) [NC]
 RewriteCond %{THE_REQUEST} \s/+bmlhs(?:/|\s|\?) [NC]
 RewriteRule ^(.*)$ /$1 [R=301,L]
 
