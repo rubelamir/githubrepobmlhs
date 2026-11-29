@@ -59,7 +59,7 @@ function outputCertificatesPdf(
             $mpdf->AddPage();
         }
         $mpdf->WriteHTML(
-            certificatePdfSheetHtml($student, $type, $settings, $context),
+            mpdfClearBnDigitsHtml(certificatePdfSheetHtml($student, $type, $settings, $context)),
             \Mpdf\HTMLParserMode::HTML_BODY
         );
         certificateBorderPaintPdfFrames($mpdf);
