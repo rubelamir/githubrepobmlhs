@@ -19,12 +19,6 @@ $profileQr = qrCodeSvg($profileUrl, 'adm-a4-qr-svg', $studentName . ' — প্
 $genderLabel = ($row['gender'] ?? '') === 'male' ? 'ছাত্র' : (($row['gender'] ?? '') === 'female' ? 'ছাত্রী' : '');
 $religionLabel = publicReligionLabel((string) ($row['religion'] ?? ''));
 $birthDisplay = publicStaffDate($row['birth_date'] ?? null);
-$scholarshipLabel = match ((string) ($row['scholarship_stipend_info'] ?? '')) {
-    'scholarship' => 'বৃত্তি প্রাপ্ত',
-    'stipend' => 'উপবৃত্তি প্রাপ্ত',
-    'not_applicable' => 'প্রযোজ্য নহে',
-    default => trim((string) ($row['scholarship_stipend_info'] ?? '')),
-};
 $display = static function ($value, bool $bn = false): string {
     $text = trim((string) $value);
     if ($text === '' || str_starts_with($text, '0000-00-00')) {
@@ -144,7 +138,6 @@ $pdfFile = ($isAdmitted ? 'student-profile-' : 'admission-form-') . $pdfFile . '
                 <table class="adm-a4-fields">
                     <tr><th>অধ্যয়নকৃত শ্রেণী</th><td><?= h($display($row['last_class'] ?? '')) ?></td></tr>
                     <tr><th>শিক্ষাবর্ষ</th><td><?= h($display($row['passing_year'] ?? '', true)) ?></td></tr>
-                    <tr><th>বৃত্তি / উপবৃত্তি</th><td><?= h($display($scholarshipLabel)) ?></td></tr>
                     <tr><th>বিদ্যালয়ের নাম</th><td><?= h($display($row['last_school_name'] ?? '')) ?></td></tr>
                 </table>
             </section>
