@@ -96,12 +96,12 @@ $mpdf->WriteHTML(
     mpdfSchoolPadCss()
     . 'h2.adm-pdf-title { text-align: center; font-size: 12pt; margin: 0 0 3mm; color: #0f2f26; }'
     . '.adm-pdf-table { width: 100%; border-collapse: collapse; font-size: 8.5pt; }'
-    . '.adm-pdf-table th, .adm-pdf-table td { border: 0.25mm solid #c9d8d0; padding: 1.4mm 1.6mm; vertical-align: middle; }'
+    . '.adm-pdf-table th, .adm-pdf-table td { border: 0.25mm solid #c9d8d0; padding: 0.8mm 1.4mm; vertical-align: middle; }'
     . '.adm-pdf-table thead th { background: #eef5f1; color: #0f2f26; font-weight: bold; }'
     . '.adm-pdf-table td.c { text-align: center; }'
     . '.adm-pdf-table th.w-sm { width: 9mm; } .adm-pdf-table th.w-cls { width: 20mm; } .adm-pdf-table th.w-date { width: 24mm; } .adm-pdf-table th.w-gen { width: 20mm; } .adm-pdf-table th.w-mob { width: 27mm; } .adm-pdf-table th.w-photo { width: 14mm; }'
-    . '.adm-pdf-table td.photo { width: 14mm; text-align: center; }'
-    . '.adm-pdf-table td.photo img { width: 11mm; height: 13mm; }',
+    . '.adm-pdf-table td.photo { width: 10mm; text-align: center; }'
+    . '.adm-pdf-table td.photo img { width: 7mm; height: 9mm; }',
     \Mpdf\HTMLParserMode::HEADER_CSS
 );
 $mpdf->WriteHTML($html, \Mpdf\HTMLParserMode::HTML_BODY);
