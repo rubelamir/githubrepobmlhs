@@ -130,7 +130,7 @@ $pdfQuery = http_build_query(['cls' => $cls, 'gender' => $gender, 'v' => (int) @
                                 <th class="text-nowrap">পিতার নাম</th>
                                 <th class="text-nowrap">মাতার নাম</th>
                                 <th class="text-nowrap">জন্ম তারিখ</th>
-                                <th class="text-nowrap">ছাত্র/ছাত্রী</th>
+                                <th class="text-nowrap">জেন্ডার</th>
                                 <th class="text-nowrap">মোবাইল</th>
                                 <th>ছবি</th>
                                 <th class="no-print">প্রিভিউ</th>
