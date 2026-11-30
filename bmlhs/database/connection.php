@@ -51,6 +51,7 @@ function schoolScriptUsesMysqli(): bool
         'teacher_staff_single',
         'view_admission',
         'view_admission_form',
+        'view_public_preview',
     ], true);
 }
 
