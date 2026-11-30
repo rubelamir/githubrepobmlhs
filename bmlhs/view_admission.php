@@ -124,14 +124,14 @@ $pdfQuery = http_build_query(['cls' => $cls, 'gender' => $gender]);
                     <table class="adm-list-table">
                         <thead>
                             <tr>
-                                <th>#</th>
-                                <th>শ্রেণী</th>
+                                <th class="text-nowrap">#</th>
+                                <th class="text-nowrap">শ্রেণী</th>
                                 <th>নাম</th>
-                                <th>পিতার নাম</th>
-                                <th>মাতার নাম</th>
-                                <th>জন্ম তারিখ</th>
-                                <th>ছাত্র/ছাত্রী</th>
-                                <th>মোবাইল</th>
+                                <th class="text-nowrap">পিতার নাম</th>
+                                <th class="text-nowrap">মাতার নাম</th>
+                                <th class="text-nowrap">জন্ম তারিখ</th>
+                                <th class="text-nowrap">ছাত্র/ছাত্রী</th>
+                                <th class="text-nowrap">মোবাইল</th>
                                 <th>ছবি</th>
                                 <th class="no-print">প্রিভিউ</th>
                             </tr>
@@ -144,14 +144,14 @@ $pdfQuery = http_build_query(['cls' => $cls, 'gender' => $gender]);
                                 $genderLabel = (($row['gender'] ?? '') === 'male') ? 'ছাত্র' : ((($row['gender'] ?? '') === 'female') ? 'ছাত্রী' : '—');
                                 ?>
                                 <tr>
-                                    <td><?= h(english_to_bengali((string) ($index + 1))) ?></td>
-                                    <td><?= h((string) ($row['class_name_ban'] ?? '')) ?></td>
+                                    <td class="text-nowrap"><?= h(english_to_bengali((string) ($index + 1))) ?></td>
+                                    <td class="text-nowrap"><?= h((string) ($row['class_name_ban'] ?? '')) ?></td>
                                     <td><?= h((string) ($row['name_ban'] ?? '')) ?></td>
-                                    <td><?= h((string) ($row['fname_ban'] ?? '')) ?></td>
-                                    <td><?= h((string) ($row['mname_ban'] ?? '')) ?></td>
-                                    <td><?= h($birth !== '' ? english_to_bengali($birth) : '—') ?></td>
-                                    <td><?= h($genderLabel) ?></td>
-                                    <td><?= h(english_to_bengali(publicStaffMobileDisplay((string) ($row['mobile'] ?? '')))) ?></td>
+                                    <td class="text-nowrap"><?= h((string) ($row['fname_ban'] ?? '')) ?></td>
+                                    <td class="text-nowrap"><?= h((string) ($row['mname_ban'] ?? '')) ?></td>
+                                    <td class="text-nowrap"><?= h($birth !== '' ? english_to_bengali($birth) : '—') ?></td>
+                                    <td class="text-nowrap"><?= h($genderLabel) ?></td>
+                                    <td class="text-nowrap"><?= h(english_to_bengali(publicStaffMobileDisplay((string) ($row['mobile'] ?? '')))) ?></td>
                                     <td><img src="<?= h($photo) ?>" alt="" width="52" height="64"></td>
                                     <td class="no-print"><a class="btn btn-sm btn-outline-primary" href="<?= h('view_public_preview?id=' . (int) ($row['id'] ?? 0)) ?>" title="প্রিভিউ" aria-label="প্রিভিউ"><i class="fa-solid fa-eye" aria-hidden="true"></i></a></td>
                                 </tr>
