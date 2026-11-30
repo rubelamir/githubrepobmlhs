@@ -3696,9 +3696,9 @@ html.school-loading body {
     -webkit-print-color-adjust: exact;
   }
   body.school-site:has(.adm-list-table-wrap) .adm-list-table img {
-    width: 7mm;
-    min-width: 7mm;
-    height: 9mm;
+    width: 8mm;
+    min-width: 8mm;
+    height: 10mm;
     border-radius: 0;
   }
 }

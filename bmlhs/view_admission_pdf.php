@@ -61,7 +61,7 @@ $bodyRows = '';
 foreach ($rows as $index => $row) {
     $photoPath = mpdfStudentPhotoPath(isset($row['student_pic']) ? (string) $row['student_pic'] : null);
     $photoHtml = $photoPath !== ''
-        ? '<img src="' . h(str_replace('\\', '/', $photoPath)) . '" alt="" style="width:6mm;height:7.5mm;">'
+        ? '<img src="' . h(str_replace('\\', '/', $photoPath)) . '" alt="" style="width:8mm;height:10mm;">'
         : '—';
     $birth = publicStaffDate($row['birth_date'] ?? null);
     $genderLabel = (($row['gender'] ?? '') === 'male')
@@ -70,7 +70,7 @@ foreach ($rows as $index => $row) {
     $mobile = publicStaffMobileDisplay((string) ($row['mobile'] ?? ''));
     $bodyRows .= '<tr>'
         . '<td class="c">' . mpdfClearBnDigitsHtml(h(bnDigits((string) ($index + 1)))) . '</td>'
-        . '<td>' . h((string) ($row['class_name_ban'] ?? '')) . '</td>'
+        . '<td class="c">' . h((string) ($row['class_name_ban'] ?? '')) . '</td>'
         . '<td>' . h((string) ($row['name_ban'] ?? '')) . '</td>'
         . '<td>' . h((string) ($row['fname_ban'] ?? '')) . '</td>'
         . '<td>' . h((string) ($row['mname_ban'] ?? '')) . '</td>'
@@ -98,10 +98,10 @@ $mpdf->WriteHTML(
     . '.adm-pdf-table { width: 100%; border-collapse: collapse; font-size: 8.5pt; }'
     . '.adm-pdf-table th, .adm-pdf-table td { border: 0.25mm solid #c9d8d0; padding: 0.8mm 1.4mm; vertical-align: middle; }'
     . '.adm-pdf-table thead th { background: #eef5f1; color: #0f2f26; font-weight: bold; }'
-    . '.adm-pdf-table td.c { text-align: center; }'
-    . '.adm-pdf-table th.w-sm { width: 9mm; } .adm-pdf-table th.w-cls { width: 20mm; } .adm-pdf-table th.w-date { width: 24mm; } .adm-pdf-table th.w-gen { width: 20mm; } .adm-pdf-table th.w-mob { width: 27mm; } .adm-pdf-table th.w-photo { width: 14mm; }'
-    . '.adm-pdf-table td.photo { width: 10mm; text-align: center; }'
-    . '.adm-pdf-table td.photo img { width: 6mm; height: 7.5mm; }',
+    . '.adm-pdf-table td.c { text-align: center; white-space: nowrap; } .adm-pdf-table th { white-space: nowrap; }'
+    . '.adm-pdf-table th.w-sm { width: 7mm; } .adm-pdf-table th.w-cls { width: 15mm; } .adm-pdf-table th.w-date { width: 21mm; } .adm-pdf-table th.w-gen { width: 17mm; } .adm-pdf-table th.w-mob { width: 24mm; } .adm-pdf-table th.w-photo { width: 12mm; }'
+    . '.adm-pdf-table td.photo { width: 12mm; text-align: center; }'
+    . '.adm-pdf-table td.photo img { width: 8mm; height: 10mm; }',
     \Mpdf\HTMLParserMode::HEADER_CSS
 );
 $mpdf->WriteHTML($html, \Mpdf\HTMLParserMode::HTML_BODY);
