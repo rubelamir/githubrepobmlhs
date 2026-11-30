@@ -61,7 +61,7 @@ $bodyRows = '';
 foreach ($rows as $index => $row) {
     $photoPath = mpdfStudentPhotoPath(isset($row['student_pic']) ? (string) $row['student_pic'] : null);
     $photoHtml = $photoPath !== ''
-        ? '<img src="' . h(str_replace('\\', '/', $photoPath)) . '" alt="">'
+        ? '<img src="' . h(str_replace('\\', '/', $photoPath)) . '" alt="" style="width:6mm;height:7.5mm;">'
         : '—';
     $birth = publicStaffDate($row['birth_date'] ?? null);
     $genderLabel = (($row['gender'] ?? '') === 'male')
@@ -101,7 +101,7 @@ $mpdf->WriteHTML(
     . '.adm-pdf-table td.c { text-align: center; }'
     . '.adm-pdf-table th.w-sm { width: 9mm; } .adm-pdf-table th.w-cls { width: 20mm; } .adm-pdf-table th.w-date { width: 24mm; } .adm-pdf-table th.w-gen { width: 20mm; } .adm-pdf-table th.w-mob { width: 27mm; } .adm-pdf-table th.w-photo { width: 14mm; }'
     . '.adm-pdf-table td.photo { width: 10mm; text-align: center; }'
-    . '.adm-pdf-table td.photo img { width: 7mm; height: 9mm; }',
+    . '.adm-pdf-table td.photo img { width: 6mm; height: 7.5mm; }',
     \Mpdf\HTMLParserMode::HEADER_CSS
 );
 $mpdf->WriteHTML($html, \Mpdf\HTMLParserMode::HTML_BODY);
