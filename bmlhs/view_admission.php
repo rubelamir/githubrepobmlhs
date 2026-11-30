@@ -133,6 +133,7 @@ $pdfQuery = http_build_query(['cls' => $cls, 'gender' => $gender]);
                                 <th>ছাত্র/ছাত্রী</th>
                                 <th>মোবাইল</th>
                                 <th>ছবি</th>
+                                <th class="no-print">প্রিভিউ</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -152,6 +153,7 @@ $pdfQuery = http_build_query(['cls' => $cls, 'gender' => $gender]);
                                     <td><?= h($genderLabel) ?></td>
                                     <td><?= h(english_to_bengali(publicStaffMobileDisplay((string) ($row['mobile'] ?? '')))) ?></td>
                                     <td><img src="<?= h($photo) ?>" alt="" width="52" height="64"></td>
+                                    <td class="no-print"><a class="btn btn-sm btn-outline-primary" href="<?= h('view_admission_preview?id=' . (int) ($row['id'] ?? 0)) ?>" title="প্রিভিউ" aria-label="প্রিভিউ"><i class="fa-solid fa-eye" aria-hidden="true"></i></a></td>
                                 </tr>
                             <?php endforeach; ?>
                         </tbody>
