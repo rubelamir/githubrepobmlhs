@@ -53,7 +53,7 @@ $admHero = [
 ];
 $listGenderTitle = $gender === 'male' ? 'ছাত্র' : ($gender === 'female' ? 'ছাত্রী' : ($gender === 'all' ? 'সকল' : ''));
 $listClassTitle = $rows !== [] ? (string) ($rows[0]['class_name_ban'] ?? '') : '';
-$pdfQuery = http_build_query(['cls' => $cls, 'gender' => $gender]);
+$pdfQuery = http_build_query(['cls' => $cls, 'gender' => $gender, 'v' => (int) @filemtime(__DIR__ . '/view_admission_pdf.php')]);
 ?>
 <style>
 @media print {
