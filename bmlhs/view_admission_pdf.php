@@ -86,7 +86,7 @@ $html = mpdfSchoolPadHtml($school)
     . '<table class="adm-pdf-table">'
     . '<thead><tr>'
     . '<th class="w-sm">#</th><th class="w-cls">শ্রেণী</th><th>নাম</th><th>পিতার নাম</th><th>মাতার নাম</th>'
-    . '<th class="w-date">জন্ম তারিখ</th><th class="w-gen">ছাত্র/ছাত্রী</th><th class="w-mob">মোবাইল</th><th class="w-photo">ছবি</th>'
+    . '<th class="w-date">জন্ম তারিখ</th><th class="w-gen">জেন্ডার</th><th class="w-mob">মোবাইল</th><th class="w-photo">ছবি</th>'
     . '</tr></thead><tbody>' . $bodyRows . '</tbody></table>';
 
 $mpdf = createBanglaMpdf($subtitle, (string) ($school['school_name_bn'] ?? 'School'), 'A4', 'L');
