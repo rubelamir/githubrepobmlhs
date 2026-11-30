@@ -1,5 +1,5 @@
 <?php
-// Shared admission sheet. Expects $row; $admPublicPreview hides sensitive IDs.
+// Shared admission sheet. Expects $row; $admPublicPreview hides the birth registration number.
 if (!isset($row) || !is_array($row)) {
     http_response_code(404);
     exit;
@@ -49,7 +49,7 @@ $pdfFile = ($isAdmitted ? 'student-profile-' : 'admission-form-') . $pdfFile . '
 <div class="adm-a4-wrap">
     <div class="no-print"><?php include('admission_navigation.php'); ?></div>
     <?php if ($admPublicPreview): ?>
-        <div class="container no-print"><p class="adm-a4-toolbar-note"><a href="view_admission"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> তালিকায় ফিরে যান</a> · গোপনীয়তার জন্য জন্ম নিবন্ধন ও এনআইডি নম্বর দেখানো হয় না।</p></div>
+        <div class="container no-print"><p class="adm-a4-toolbar-note"><a href="view_admission"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> তালিকায় ফিরে যান</a></p></div>
     <?php endif; ?>
     <div class="container adm-a4-toolbar no-print">
         <p class="adm-a4-toolbar-note">A4 / Letter · এক পৃষ্ঠা · স্ট্যান্ডার্ড মার্জিন</p>
@@ -133,10 +133,10 @@ $pdfFile = ($isAdmitted ? 'student-profile-' : 'admission-form-') . $pdfFile . '
                 <table class="adm-a4-fields">
                     <tr><th>পিতার নাম (বাংলা)</th><td><?= h($display($row['fname_ban'] ?? '')) ?></td></tr>
                     <tr><th>পিতার নাম (ইংরেজি)</th><td><?= h($display($row['fname_eng'] ?? '')) ?></td></tr>
-                    <?php if (!$admPublicPreview): ?><tr><th>পিতার এনআইডি</th><td><?= h($display($row['father_nid_no'] ?? '', true)) ?></td></tr><?php endif; ?>
+                    <tr><th>পিতার এনআইডি</th><td><?= h($display($row['father_nid_no'] ?? '', true)) ?></td></tr>
                     <tr><th>মাতার নাম (বাংলা)</th><td><?= h($display($row['mname_ban'] ?? '')) ?></td></tr>
                     <tr><th>মাতার নাম (ইংরেজি)</th><td><?= h($display($row['mname_eng'] ?? '')) ?></td></tr>
-                    <?php if (!$admPublicPreview): ?><tr><th>মাতার এনআইডি</th><td><?= h($display($row['mother_nid_no'] ?? '', true)) ?></td></tr><?php endif; ?>
+                    <tr><th>মাতার এনআইডি</th><td><?= h($display($row['mother_nid_no'] ?? '', true)) ?></td></tr>
                 </table>
             </section>
             <section class="adm-a4-card">
