@@ -109,4 +109,5 @@ $mpdf->WriteHTML($html, \Mpdf\HTMLParserMode::HTML_BODY);
 $safeClass = preg_replace('/[^0-9A-Za-z_-]+/', '', $cls) ?: 'class';
 $filename = 'admission-applicants-' . $safeClass . '-' . $gender . '.pdf';
 $inline = ($_GET['inline'] ?? '') === '1';
+header('Cache-Control: no-store, max-age=0');
 $mpdf->Output($filename, $inline ? \Mpdf\Output\Destination::INLINE : \Mpdf\Output\Destination::DOWNLOAD);
