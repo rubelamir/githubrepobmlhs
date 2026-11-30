@@ -190,14 +190,6 @@ $showWebsite = $can('nav-menus') || $can('notices') || $can('headlines') || $can
 
               <?php if ($showWebsite): ?>
               <li class="nav-header">WEBSITE CONTENT</li>
-              <?php if ($can('nav-menus')): ?>
-              <li class="nav-item">
-                <a href="<?= $basePath ?>pages/nav-menus.php" class="nav-link<?= navActive('nav-menus', $active) ?>">
-                  <i class="nav-icon bi bi-list-ul"></i>
-                  <p>Navigation Menus</p>
-                </a>
-              </li>
-              <?php endif; ?>
               <?php if ($can('notices')): ?>
               <li class="nav-item">
                 <a href="<?= $basePath ?>pages/notices.php" class="nav-link<?= navActive('notices', $active) ?>">
@@ -282,22 +274,6 @@ $showWebsite = $can('nav-menus') || $can('notices') || $can('headlines') || $can
                 </a>
               </li>
               <?php endif; ?>
-              <?php if ($can('homepage-cards')): ?>
-              <li class="nav-item">
-                <a href="<?= $basePath ?>pages/homepage-cards.php" class="nav-link<?= navActive('homepage-cards', $active) ?>">
-                  <i class="nav-icon bi bi-grid"></i>
-                  <p>Homepage Cards</p>
-                </a>
-              </li>
-              <?php endif; ?>
-              <?php if ($can('homepage-links')): ?>
-              <li class="nav-item">
-                <a href="<?= $basePath ?>pages/homepage-links.php" class="nav-link<?= navActive('homepage-links', $active) ?>">
-                  <i class="nav-icon bi bi-link-45deg"></i>
-                  <p>Homepage Links</p>
-                </a>
-              </li>
-              <?php endif; ?>
               <?php if ($can('ssc-results')): ?>
               <li class="nav-item">
                 <a href="<?= $basePath ?>pages/ssc-results.php" class="nav-link<?= navActive('ssc-results', $active) ?>">
@@ -312,6 +288,30 @@ $showWebsite = $can('nav-menus') || $can('notices') || $can('headlines') || $can
                 <a href="<?= $basePath ?>pages/contact-inbox.php" class="nav-link<?= navActive('contact-inbox', $active) ?>">
                   <i class="nav-icon bi bi-inbox"></i>
                   <p>Contact inbox</p>
+                </a>
+              </li>
+              <?php endif; ?>
+              <?php if ($showWebsite && $can('nav-menus')): ?>
+              <li class="nav-item">
+                <a href="<?= $basePath ?>pages/nav-menus.php" class="nav-link<?= navActive('nav-menus', $active) ?>">
+                  <i class="nav-icon bi bi-list-ul"></i>
+                  <p>Navigation Menus</p>
+                </a>
+              </li>
+              <?php endif; ?>
+              <?php if ($showWebsite && $can('homepage-cards')): ?>
+              <li class="nav-item">
+                <a href="<?= $basePath ?>pages/homepage-cards.php" class="nav-link<?= navActive('homepage-cards', $active) ?>">
+                  <i class="nav-icon bi bi-grid"></i>
+                  <p>Homepage Cards</p>
+                </a>
+              </li>
+              <?php endif; ?>
+              <?php if ($showWebsite && $can('homepage-links')): ?>
+              <li class="nav-item">
+                <a href="<?= $basePath ?>pages/homepage-links.php" class="nav-link<?= navActive('homepage-links', $active) ?>">
+                  <i class="nav-icon bi bi-link-45deg"></i>
+                  <p>Homepage Links</p>
                 </a>
               </li>
               <?php endif; ?>
