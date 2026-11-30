@@ -38,7 +38,7 @@ if (!$row) {
     exit;
 }
 
-// Public view: birth registration and parent NID numbers stay hidden.
+// Public view: the birth registration number stays hidden.
 $admPublicPreview = true;
 include('admission_sheet.php');
 include('footer.php');
