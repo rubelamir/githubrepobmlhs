@@ -3595,8 +3595,9 @@ html.school-loading body {
 
 .adm-list-table img {
   width: 52px;
+  min-width: 52px;
   height: 64px;
-  object-fit: cover;
+  object-fit: contain;
   border: 1px solid #d5e3dc;
   border-radius: 0.3rem;
   background: #f4f8f6;
