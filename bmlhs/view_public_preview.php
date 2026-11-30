@@ -11,14 +11,30 @@ if ($studentId < 1) {
 }
 
 $sql = "SELECT cls.class_name_ban as cls, s.cls_roll, sections.section_name_ban as sections_name, s.session_year, s.admission_token, s.name_ban, s.name_eng, s.gender, s.religion, s.fname_ban, s.fname_eng, s.father_nid_no, s.mname_ban, s.mname_eng, s.mother_nid_no, s.mobile, s.birth_date, s.birth_reg_no, s.last_class, s.exam_roll, s.passing_year, s.scholarship_stipend_info, s.last_school_name, s.house_name, s.village, s.post_office, upazilas.bn_name as upazilla, districts.bn_name as district, s.student_pic FROM students_info s LEFT JOIN cls ON s.cls = cls.id LEFT JOIN sections ON CAST(s.sections AS CHAR) = CAST(sections.id AS CHAR) LEFT JOIN districts ON s.district = districts.id LEFT JOIN upazilas ON s.upazilla = upazilas.id WHERE s.id = ? AND (s.sections = 'others' OR ((s.sections IS NULL OR s.sections = '') AND s.status = 0))";
-$statement = $conn->prepare($sql);
-$statement->bind_param('i', $studentId);
-$statement->execute();
-$query = $statement->get_result();
-$row = ($query instanceof mysqli_result) ? $query->fetch_assoc() : null;
-$statement->close();
+$row = null;
+$loadError = '';
+try {
+    $statement = $conn->prepare($sql);
+    $statement->bind_param('i', $studentId);
+    $statement->execute();
+    $query = $statement->get_result();
+    $row = ($query instanceof mysqli_result) ? $query->fetch_assoc() : null;
+    $statement->close();
+} catch (Throwable $exception) {
+    error_log('view_public_preview: ' . $exception->getMessage());
+    $loadError = get_class($exception) . ': ' . $exception->getMessage();
+}
 if (!$row) {
-    header('Location: view_admission');
+    ?>
+    <div class="container my-5">
+        <div class="alert alert-warning">
+            এই আবেদনের ফরম পাওয়া যায়নি।
+            <?php if ($loadError !== ''): ?><small class="d-block text-muted"><?= h($loadError) ?></small><?php endif; ?>
+        </div>
+        <a class="btn btn-outline-primary" href="view_admission">আবেদনকারীর তালিকায় ফিরে যান</a>
+    </div>
+    <?php
+    include('footer.php');
     exit;
 }
 
