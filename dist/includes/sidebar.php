@@ -14,16 +14,24 @@ function navActive(string $name, string $active): string
 }
 $academicPages = ['students', 'student-form', 'student-import', 'student-profile', 'student-profiles', 'student-details-list', 'admissions', 'admission-tokens', 'attendance', 'student-attendance-report', 'promotions', 'results', 'subject-choices', 'result-publication', 'tabulation-sheet', 'routine', 'exam-routine', 'admit-card', 'id-cards', 'seat-level', 'testimonials', 'ssc-batch-data', 'certificates'];
 $academicOpen = in_array($active, $academicPages, true);
-$structureOpen = in_array($active, ['classes', 'sections', 'subjects', 'exams', 'periods'], true);
+require_once dirname(__DIR__, 2) . '/shared/Accounting/bootstrap.php';
+$structureOpen = in_array($active, ['classes', 'sections', 'subjects', 'exams', 'periods'], true) || accCurrentPage() === 'petty-cash';
 $can = static fn (string $module): bool => canAccessModule($module);
-$showStructure = $can('classes') || $can('sections') || $can('subjects') || $can('exams') || $can('periods');
+$showPettyCash = false;
+try {
+    $pettyAccess = accAccess();
+    $showPettyCash = $pettyAccess->can(\School\Accounting\Access\Capability::REPORTS_VIEW_ALL)
+        || $pettyAccess->can(\School\Accounting\Access\Capability::VOUCHER_CREATE);
+} catch (Throwable $exception) {
+    error_log('Petty cash menu: ' . $exception->getMessage());
+}
+$showStructure = $showPettyCash || $can('classes') || $can('sections') || $can('subjects') || $can('exams') || $can('periods');
 $showStudentDetailMenus = canAccessStudentDetailPages();
 $detailsListStandalone = $showStudentDetailMenus && currentPanelRole() === 'teacher';
 $showStudents = $can('student-attendance-report') || $can('admissions') || $can('student-form') || $can('student-list') || $can('students') || $can('attendance') || $can('promotions') || $can('results') || $can('result-publication') || $can('tabulation-sheet') || $can('routine') || $can('exam-routine') || $can('admit-card') || $can('id-cards') || $can('seat-level') || $can('testimonials') || $can('certificates');
 $canIdCards = $can('id-cards') || $can('certificates');
 $canSeatLevel = $can('seat-level') || $can('id-cards') || $can('certificates');
 $canTestimonials = $can('testimonials') || $can('certificates') || $can('promotions');
-require_once dirname(__DIR__, 2) . '/shared/Accounting/bootstrap.php';
 $accActive = accCurrentPage();
 try {
     $accNavItems = accNavItems(accAccess());
@@ -127,6 +135,7 @@ $showWebsite = $can('nav-menus') || $can('notices') || $can('headlines') || $can
                   <?php if ($can('subjects')): ?><li class="nav-item"><a href="<?= $basePath ?>pages/subjects.php" class="nav-link<?= navActive('subjects', $active) ?>"><i class="nav-icon bi bi-journal-text"></i><p>Subjects</p></a></li><?php endif; ?>
                   <?php if ($can('exams')): ?><li class="nav-item"><a href="<?= $basePath ?>pages/exams.php" class="nav-link<?= navActive('exams', $active) ?>"><i class="nav-icon bi bi-clipboard-check"></i><p>Exams</p></a></li><?php endif; ?>
                   <?php if ($can('periods')): ?><li class="nav-item"><a href="<?= $basePath ?>pages/periods.php" class="nav-link<?= navActive('periods', $active) ?>"><i class="nav-icon bi bi-clock"></i><p>Periods</p></a></li><?php endif; ?>
+                  <?php if ($showPettyCash): ?><li class="nav-item"><a href="<?= $basePath ?>pages/accounts/petty-cash.php" class="nav-link<?= ($accActive === 'petty-cash' ? ' active' : '') ?>"><i class="nav-icon bi bi-journal-text"></i><p>Petty Cash Book</p></a></li><?php endif; ?>
                 </ul>
               </li>
               <?php endif; ?>
