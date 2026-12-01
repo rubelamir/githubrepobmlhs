@@ -72,6 +72,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                  :sms_provider, :sms_api_token, :sms_sid, :ga_measurement_id, :gsc_verification)'
             )->execute($values);
         }
+        ensureColumn($db, 'school_settings', 'accounting_menu_enabled', 'TINYINT(1) NOT NULL DEFAULT 1');
+        $db->prepare('UPDATE school_settings SET accounting_menu_enabled = :flag WHERE id = :id')
+            ->execute(['flag' => isset($_POST['accounting_menu_enabled']) ? 1 : 0, 'id' => $settingsId > 0 ? $settingsId : (int) $db->query('SELECT id FROM school_settings ORDER BY id ASC LIMIT 1')->fetchColumn()]);
         redirectWithMessage('school-settings.php', 'success', 'School profile updated. The public website will use these details.');
     } catch (Throwable $exception) {
         redirectWithMessage('school-settings.php', 'danger', userFacingError($exception));
@@ -141,6 +144,13 @@ include __DIR__ . '/../includes/layout-head.php';
                   <div class="col-12"><hr class="my-2"><h6 class="mb-0">Google (SEO &amp; Analytics)</h6></div>
                   <div class="col-md-6"><label class="form-label">Google Analytics ID</label><input class="form-control" name="ga_measurement_id" maxlength="30" value="<?= h((string) ($settings['ga_measurement_id'] ?? '')) ?>" placeholder="G-XXXXXXXXXX" autocomplete="off" spellcheck="false"><div class="form-text">Google Analytics 4 &rarr; Admin &rarr; Data streams &rarr; Measurement ID. Leave blank to disable tracking.</div></div>
                   <div class="col-md-6"><label class="form-label">Search Console verification code</label><input class="form-control" name="gsc_verification" maxlength="120" value="<?= h((string) ($settings['gsc_verification'] ?? '')) ?>" placeholder="content value of the google-site-verification meta tag" autocomplete="off" spellcheck="false"><div class="form-text">Search Console &rarr; Add property &rarr; HTML tag. Paste only the <code>content</code> value.</div></div>
+                  <div class="col-12"><hr class="my-2"><h6 class="mb-0">Sidebar</h6></div>
+                  <div class="col-12">
+                    <div class="form-check form-switch">
+                      <input class="form-check-input" type="checkbox" role="switch" id="accountingMenuEnabled" name="accounting_menu_enabled" value="1" <?= (string) ($settings['accounting_menu_enabled'] ?? '1') === '1' ? 'checked' : '' ?>>
+                      <label class="form-check-label" for="accountingMenuEnabled">হিসাব (Accounts) মেনু ও এর সাবমেনু Sidebar-এ দেখান</label>
+                    </div>
+                  </div>
                   <div class="col-md-6">
                     <?php renderCropperField('logoFile', 'logo_data', 'Logo', 'Crop to 400×400px JPEG, maximum 150KB.'); ?>
                     <?php if (!empty($settings['logo'])): ?>

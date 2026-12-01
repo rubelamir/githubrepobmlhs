@@ -349,6 +349,7 @@ function schoolSettings(PDO $db): array
         'ga_measurement_id' => '',
         'gsc_verification' => '',
         'admission_otp_enabled' => '0',
+        'accounting_menu_enabled' => '1',
     ];
 
     if (!tableExists($db, 'school_settings')) {
@@ -360,6 +361,10 @@ function schoolSettings(PDO $db): array
     $merged = array_merge($defaults, array_filter($row, static fn ($value) => $value !== null && $value !== ''));
     if (array_key_exists('admission_otp_enabled', $row) && $row['admission_otp_enabled'] !== null && $row['admission_otp_enabled'] !== '') {
         $merged['admission_otp_enabled'] = (string) (int) $row['admission_otp_enabled'];
+    }
+
+    if (array_key_exists('accounting_menu_enabled', $row) && $row['accounting_menu_enabled'] !== null && $row['accounting_menu_enabled'] !== '') {
+        $merged['accounting_menu_enabled'] = (string) (int) $row['accounting_menu_enabled'];
     }
 
     return $merged;
