@@ -88,7 +88,7 @@ $showWebsite = $can('nav-menus') || $can('notices') || $can('headlines') || $can
               </li>
               <?php endif; ?>
 
-              <?php if ($accNavItems !== []): ?>
+              <?php if ($accNavItems !== [] && (string) ($settings['accounting_menu_enabled'] ?? '1') === '1'): ?>
               <?php
                 $accBadge = 0;
                 foreach ($accNavItems as $accItem) {
