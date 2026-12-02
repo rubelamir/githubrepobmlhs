@@ -153,7 +153,7 @@ $pdfQuery = http_build_query(['cls' => $cls, 'gender' => $gender, 'v' => (int) @
                                     <td class="text-nowrap"><?= h($genderLabel) ?></td>
                                     <td class="text-nowrap"><?= h(english_to_bengali(publicStaffMobileDisplay((string) ($row['mobile'] ?? '')))) ?></td>
                                     <td><img src="<?= h($photo) ?>" alt="" width="52" height="64"></td>
-                                    <td class="no-print"><a class="btn btn-sm btn-outline-primary" href="<?= h('view_public_preview?id=' . (int) ($row['id'] ?? 0)) ?>" title="প্রিভিউ" aria-label="প্রিভিউ"><i class="fa-solid fa-eye" aria-hidden="true"></i></a></td>
+                                    <td class="no-print"><a class="btn btn-sm btn-outline-primary" href="<?= h('view_public_preview?id=' . (int) ($row['id'] ?? 0) . '&t=' . admissionPreviewToken((int) ($row['id'] ?? 0))) ?>" title="প্রিভিউ" aria-label="প্রিভিউ"><i class="fa-solid fa-eye" aria-hidden="true"></i></a></td>
                                 </tr>
                             <?php endforeach; ?>
                         </tbody>

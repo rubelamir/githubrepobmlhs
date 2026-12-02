@@ -406,6 +406,13 @@ function accBootPage(string|array $capability): AccessContext
         denyPanelAccess('হিসাব মডিউলের ডেটাবেস প্রস্তুত করা যায়নি। কিছুক্ষণ পর আবার চেষ্টা করুন।');
     }
 
+    if (!in_array(accCurrentPage(), ['petty-cash', 'petty-cash-import'], true)) {
+        $accSettings = schoolSettings(getDatabaseConnection());
+        if ((string) ($accSettings['accounting_menu_enabled'] ?? '1') !== '1') {
+            redirectWithMessage(adminUrl('index.php'), 'warning', 'হিসাব মডিউল বন্ধ আছে। School Settings থেকে চালু করুন।');
+        }
+    }
+
     $access = accAccess();
     $capabilities = array_values((array) $capability);
     $allowed = false;
