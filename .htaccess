@@ -5,7 +5,7 @@ RewriteEngine On
 
 # Admin panel, shared PHP, caches, and tooling stay on their own paths.
 # Internal folders are never served over HTTP.
-RewriteRule ^(shared|android|docs|tests|scripts|src|vendor|\.cursor|\.github)(/|$) - [F,L]
+RewriteRule ^(shared|android|docs|tests|scripts|src|\.cursor|\.github)(/|$) - [F,L]
 # Dumps, backups, temp scripts and spreadsheets are never served.
 RewriteRule (^|/)[^/]*\.(sql|bak|tmp\.php|php-tmp)$ - [F,L]
 RewriteRule (^|/)pdfcheck[^/]*$ - [F,L]
