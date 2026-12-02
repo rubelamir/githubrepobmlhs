@@ -4,7 +4,7 @@ $pageMeta = ['title' => 'আবেদনকারী লগইন', 'noindex' =>
 include('header.php');
 include('navbar&marqueetag.php');
 
-if (isset($_SESSION['admission_login_id'])) {
+if (!empty($_SESSION['admission_login_id']) && ctype_digit((string) $_SESSION['admission_login_id'])) {
     header('Location: view_admission_form');
     exit;
 }
