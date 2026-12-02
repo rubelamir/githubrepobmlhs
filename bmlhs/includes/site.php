@@ -562,8 +562,8 @@ function homepageGlanceStats(PDO $db): array
         $empty['staff'] = tableCount($db, 'teacher_info');
         // Only the current academic year's students are counted (session_year holds the 4-digit year).
         $currentYear = (int) date('Y');
-        $empty['boys'] = tableCount($db, 'students_info', "sections <> 'others' AND status = 1 AND gender = 'male' AND session_year = '{$currentYear}'");
-        $empty['girls'] = tableCount($db, 'students_info', "sections <> 'others' AND status = 1 AND gender = 'female' AND session_year = '{$currentYear}'");
+        $empty['boys'] = tableCount($db, 'students_info', "sections <> 'others' AND status = 1 AND gender = 'male' AND session_year = ?", [(string) $currentYear]);
+        $empty['girls'] = tableCount($db, 'students_info', "sections <> 'others' AND status = 1 AND gender = 'female' AND session_year = ?", [(string) $currentYear]);
         $empty['committee'] = count(publicCommitteeMembers($db, true));
         $empty['chart'] = homepageClassSectionChartData($db);
     } catch (Throwable $exception) {
