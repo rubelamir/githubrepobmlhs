@@ -319,11 +319,13 @@ $query = preparedInsert($conn, 'students_info', ['admission_token' => $admission
     error_log('online admission insert: ' . $exception->getMessage());
     $query = false;
 }
+// LAST_INSERT_ID resets on the next query, so read it before releasing the lock.
+$newStudentId = $query ? (int) mysqli_insert_id($conn) : 0;
 if ($lockAcquired) {
     $conn->query("SELECT RELEASE_LOCK('online_admission_submit')");
 }
 if ($query) {
-establishAdmissionSession((int) mysqli_insert_id($conn));
+establishAdmissionSession($newStudentId);
 $tokenUpdate = $conn->prepare('UPDATE token SET token_status = 1 WHERE token = ?');
 $tokenUpdate->bind_param('s', $admission_token);
 $query = $tokenUpdate->execute();
