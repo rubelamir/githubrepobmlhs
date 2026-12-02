@@ -9,11 +9,16 @@ if ($studentId < 1) {
     header('Location: view_admission');
     exit;
 }
+$previewToken = (string) ($_GET['t'] ?? '');
+$tokenValid = $previewToken !== '' && hash_equals(admissionPreviewToken($studentId), $previewToken);
 
 $sql = "SELECT cls.class_name_ban as cls, s.cls_roll, sections.section_name_ban as sections_name, s.session_year, s.admission_token, s.name_ban, s.name_eng, s.gender, s.religion, s.fname_ban, s.fname_eng, s.father_nid_no, s.mname_ban, s.mname_eng, s.mother_nid_no, s.mobile, s.birth_date, s.birth_reg_no, s.last_class, s.exam_roll, s.passing_year, s.scholarship_stipend_info, s.last_school_name, s.house_name, s.village, s.post_office, upazilas.bn_name as upazilla, districts.bn_name as district, s.student_pic FROM students_info s LEFT JOIN cls ON s.cls = cls.id LEFT JOIN sections ON CAST(s.sections AS CHAR) = CAST(sections.id AS CHAR) LEFT JOIN districts ON s.district = districts.id LEFT JOIN upazilas ON s.upazilla = upazilas.id WHERE s.id = ? AND (s.sections = 'others' OR ((s.sections IS NULL OR s.sections = '') AND s.status = 0))";
 $row = null;
 $loadError = '';
 try {
+    if (!$tokenValid) {
+        throw new RuntimeException('invalid preview token');
+    }
     $statement = $conn->prepare($sql);
     $statement->bind_param('i', $studentId);
     $statement->execute();
@@ -21,8 +26,10 @@ try {
     $row = ($query instanceof mysqli_result) ? $query->fetch_assoc() : null;
     $statement->close();
 } catch (Throwable $exception) {
-    error_log('view_public_preview: ' . $exception->getMessage());
-    $loadError = get_class($exception) . ': ' . $exception->getMessage();
+    if ($tokenValid) {
+        error_log('view_public_preview: ' . $exception->getMessage());
+    }
+    $loadError = '';
 }
 if (!$row) {
     ?>

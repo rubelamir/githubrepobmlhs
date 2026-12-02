@@ -112,3 +112,8 @@ function preparedInsert(mysqli $conn, string $table, array $data): bool
     $statement->close();
     return $result;
 }
+
+function admissionPreviewToken(int $studentId): string
+{
+    return substr(hash_hmac('sha256', 'admission-preview|' . $studentId, appSigningKey()), 0, 24);
+}
