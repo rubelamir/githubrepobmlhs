@@ -108,7 +108,7 @@ include('navbar&marqueetag.php');
     <td class="text-nowrap text-center"><?php echo h($date);?></td>
 
 
-    <td class="text-center"><?php if ($fileName !== ''): ?><a href="<?php echo h('files_file/' . $fileName); ?>" target="_blank" rel="noopener"><img width="40px" height="40px" src="<?php echo h($icon); ?>" alt=""></a><?php endif; ?></td>
+    <td class="text-center"><?php if ($fileName !== ''): ?><a href="<?php echo h('files_file/' . $fileName); ?>" target="_blank" rel="noopener"><img width="40px" height="40px" src="<?php echo h($icon); ?>" alt="ফাইল" loading="lazy" decoding="async"></a><?php endif; ?></td>
 
 
   </tr>

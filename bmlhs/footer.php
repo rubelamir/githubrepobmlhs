@@ -20,7 +20,7 @@ $footerHasLinks = $footerLinks !== [];
     <div class="school-footer-grid<?= $footerHasLinks ? '' : ' is-compact' ?>">
       <section class="school-footer-brand-block" aria-label="বিদ্যালয়ের পরিচিতি">
         <a class="school-footer-logo-link" href="<?= h(publicHomeUrl()) ?>">
-          <img class="school-footer-logo" src="<?= h($footerLogo) ?>" alt="<?= h((string) $footerSchool['school_name_en']) ?>" width="72" height="72">
+          <img class="school-footer-logo" src="<?= h($footerLogo) ?>" alt="<?= h((string) $footerSchool['school_name_en']) ?>" width="72" height="72" loading="lazy" decoding="async">
         </a>
         <div class="school-footer-brand"><?= h((string) $footerSchool['school_name_bn']) ?></div>
         <p class="school-footer-en"><?= h((string) $footerSchool['school_name_en']) ?></p>

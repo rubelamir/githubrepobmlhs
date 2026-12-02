@@ -58,8 +58,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
         if ($action === 'delete') {
             $id = postedRecordId('exam');
-            $used = tableCount($db, 'student_marks', 'exam_id = ' . $id)
-                + tableCount($db, 'marks', 'exam_details_id = ' . $id);
+            $used = tableCount($db, 'student_marks', 'exam_id = ?', [$id])
+                + tableCount($db, 'marks', 'exam_details_id = ?', [$id]);
             if ($used > 0) {
                 redirectWithMessage('exams.php', 'danger', 'This exam has saved results. Deactivate it instead of deleting.');
             }

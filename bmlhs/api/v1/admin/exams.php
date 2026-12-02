@@ -55,8 +55,8 @@ try {
         $db->prepare('UPDATE exam_details SET is_active = IF(is_active = 1, 0, 1) WHERE id = :id')->execute(['id' => $id]);
         mobileApiJson(['data' => ['id' => $id, 'status' => 'toggled']]);
     }
-    $used = tableCount($db, 'student_marks', 'exam_id = ' . $id)
-        + tableCount($db, 'marks', 'exam_details_id = ' . $id);
+    $used = tableCount($db, 'student_marks', 'exam_id = ?', [$id])
+        + tableCount($db, 'marks', 'exam_details_id = ?', [$id]);
     if ($used > 0) {
         mobileApiJson(['error' => ['code' => 'record_in_use', 'message' => 'This exam has saved results. Deactivate it instead.']], 409);
     }

@@ -28,3 +28,9 @@
     ExpiresByType font/woff2 "access plus 365 days"
     ExpiresByType font/ttf "access plus 365 days"
 </IfModule>
+
+# Leftover AdminLTE demo pages are not part of the school panel.
+<IfModule mod_rewrite.c>
+    RewriteRule ^(docs|forms)(/|$) - [F,L]
+    RewriteRule ^examples/(?!login-v2\.php$|forgot-password\.php$) - [F,L]
+</IfModule>

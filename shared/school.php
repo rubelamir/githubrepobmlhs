@@ -295,13 +295,20 @@ function tableExists(PDO $db, string $table): bool
     return $cache[$key];
 }
 
-function tableCount(PDO $db, string $table, string $where = '1=1'): int
+/** $where must be a fixed SQL fragment; pass variable values as ? placeholders in $params. */
+function tableCount(PDO $db, string $table, string $where = '1=1', array $params = []): int
 {
     if (!tableExists($db, $table)) {
         return 0;
     }
 
-    return (int) $db->query("SELECT COUNT(*) FROM `{$table}` WHERE {$where}")->fetchColumn();
+    $statement = $db->prepare('SELECT COUNT(*) FROM `' . str_replace('`', '', $table) . "` WHERE {$where}");
+    foreach (array_values($params) as $index => $value) {
+        $statement->bindValue($index + 1, $value, is_int($value) ? PDO::PARAM_INT : PDO::PARAM_STR);
+    }
+    $statement->execute();
+
+    return (int) $statement->fetchColumn();
 }
 
 function fetchRows(PDO $db, string $sql, array $params = []): array

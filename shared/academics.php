@@ -80,25 +80,25 @@ function schoolSections(PDO $db, ?int $classId = null, bool $activeOnly = false)
 function classUsageCounts(PDO $db, int $classId): array
 {
     return [
-        'sections' => tableCount($db, 'sections', 'class_id = ' . $classId),
-        'students' => tableCount($db, 'students_info', 'cls = ' . $classId),
-        'subjects' => tableCount($db, 'class_subjects', 'class_id = ' . $classId)
-            + tableCount($db, 'subjects', 'cls_id = ' . $classId),
-        'routine' => tableCount($db, 'class_routine', 'class_id = ' . $classId),
-        'marks' => tableCount($db, 'student_marks', 'class_id = ' . $classId)
-            + tableCount($db, 'marks', 'cls_id = ' . $classId),
+        'sections' => tableCount($db, 'sections', 'class_id = ?', [$classId]),
+        'students' => tableCount($db, 'students_info', 'cls = ?', [$classId]),
+        'subjects' => tableCount($db, 'class_subjects', 'class_id = ?', [$classId])
+            + tableCount($db, 'subjects', 'cls_id = ?', [$classId]),
+        'routine' => tableCount($db, 'class_routine', 'class_id = ?', [$classId]),
+        'marks' => tableCount($db, 'student_marks', 'class_id = ?', [$classId])
+            + tableCount($db, 'marks', 'cls_id = ?', [$classId]),
     ];
 }
 
 function sectionUsageCounts(PDO $db, int $sectionId): array
 {
     return [
-        'students' => tableCount($db, 'students_info', 'sections = ' . $sectionId),
-        'subjects' => tableCount($db, 'class_subjects', 'section_id = ' . $sectionId)
-            + tableCount($db, 'subjects', 'sections_id = ' . $sectionId),
-        'routine' => tableCount($db, 'class_routine', 'section_id = ' . $sectionId),
-        'marks' => tableCount($db, 'student_marks', 'section_id = ' . $sectionId)
-            + tableCount($db, 'marks', 'sections_id = ' . $sectionId),
+        'students' => tableCount($db, 'students_info', 'sections = ?', [$sectionId]),
+        'subjects' => tableCount($db, 'class_subjects', 'section_id = ?', [$sectionId])
+            + tableCount($db, 'subjects', 'sections_id = ?', [$sectionId]),
+        'routine' => tableCount($db, 'class_routine', 'section_id = ?', [$sectionId]),
+        'marks' => tableCount($db, 'student_marks', 'section_id = ?', [$sectionId])
+            + tableCount($db, 'marks', 'sections_id = ?', [$sectionId]),
     ];
 }
 
@@ -404,7 +404,7 @@ function echoSectionOptions(array $sections, $selected = '', bool $includePendin
 function subjectUsageCounts(PDO $db, int $subjectId): array
 {
     return [
-        'marks' => tableCount($db, 'student_marks', 'class_subject_id = ' . $subjectId),
+        'marks' => tableCount($db, 'student_marks', 'class_subject_id = ?', [$subjectId]),
     ];
 }
 
