@@ -310,6 +310,9 @@ try {
     );
 } catch (RuntimeException $exception) {
     $errors["student_pic_error"] = $exception->getMessage();
+    if ($lockAcquired) {
+        $conn->query("SELECT RELEASE_LOCK('online_admission_submit')");
+    }
 }
 if (empty($errors)) {
 try {
