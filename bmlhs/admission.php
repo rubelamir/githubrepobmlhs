@@ -229,7 +229,7 @@ $errors["last_school_name_error"] = "বাংলায় লিখুন";
 if (empty($_REQUEST["mobile"])) {
 $errors["mobile_error"] = "এই ফিল্ডটি অবশ্য পূরণীয়";
 } else {
-$mobile = mysqli_real_escape_string($conn, test_input($_REQUEST["mobile"]));
+$mobile = mysqli_real_escape_string($conn, asciiDigits(test_input($_REQUEST["mobile"])));
 if (!preg_match("/^[0০]{1}[1১]{1}[0-9০-৯]{9}$/", $mobile)) {
 $errors["mobile_error"] = "সঠিক মোবাইল নাম্বার লিখুন";
 }
@@ -277,12 +277,26 @@ if (empty($_POST["student_pic_data"])) {
 }
 
 if (empty($errors) == true) {
-$statement = $conn->prepare('SELECT id FROM students_info WHERE name_eng = ? AND fname_eng = ? AND mname_eng = ? AND birth_date = ? LIMIT 1');
+$statement = $conn->prepare('SELECT id FROM students_info WHERE LOWER(TRIM(name_eng)) = LOWER(TRIM(?)) AND LOWER(TRIM(fname_eng)) = LOWER(TRIM(?)) AND LOWER(TRIM(mname_eng)) = LOWER(TRIM(?)) AND birth_date = ? LIMIT 1');
 $statement->bind_param('ssss', $name_eng, $fname_eng, $mname_eng, $birth_date);
 $statement->execute();
 $stuCount = $statement->get_result()->num_rows;
 if ($stuCount > 0) {
 $errors["cls_roll_error"] = "ইতি পূর্বে এই শিক্ষার্থীর তথ্য এন্ট্রি হয়েছে";
+} else {
+// Serialise submissions so two simultaneous requests cannot both pass the duplicate checks.
+$lockStatement = $conn->query("SELECT GET_LOCK('online_admission_submit', 5)");
+$lockRow = $lockStatement ? $lockStatement->fetch_row() : null;
+$lockAcquired = $lockRow !== null && (int) $lockRow[0] === 1;
+$recheck = $conn->prepare('SELECT id FROM students_info WHERE mobile = ? OR birth_reg_no = ? LIMIT 1');
+$recheck->bind_param('ss', $mobile, $birth_reg_no);
+$recheck->execute();
+$alreadySubmitted = $recheck->get_result()->num_rows > 0;
+if ($alreadySubmitted) {
+    $errors["form_error"] = "ইতি পূর্বে এই মোবাইল বা জন্ম নিবন্ধন নাম্বার দিয়ে আবেদন হয়েছে";
+    if ($lockAcquired) {
+        $conn->query("SELECT RELEASE_LOCK('online_admission_submit')");
+    }
 } else {
 $pass_hash = password_hash($pass, PASSWORD_DEFAULT);
 try {
@@ -305,6 +319,9 @@ $query = preparedInsert($conn, 'students_info', ['admission_token' => $admission
     error_log('online admission insert: ' . $exception->getMessage());
     $query = false;
 }
+if ($lockAcquired) {
+    $conn->query("SELECT RELEASE_LOCK('online_admission_submit')");
+}
 if ($query) {
 establishAdmissionSession((int) mysqli_insert_id($conn));
 $tokenUpdate = $conn->prepare('UPDATE token SET token_status = 1 WHERE token = ?');
@@ -316,6 +333,7 @@ exit;
 } else {
     error_log('online admission insert failed: ' . (string) $conn->error);
     $errors['form_error'] = 'ফর্ম সংরক্ষণ করা যায়নি। আবার চেষ্টা করুন।';
+}
 }
 }
 }
