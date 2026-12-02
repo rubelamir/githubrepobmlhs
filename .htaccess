@@ -4,7 +4,12 @@
 RewriteEngine On
 
 # Admin panel, shared PHP, caches, and tooling stay on their own paths.
-RewriteRule ^(dist|shared|cache|android|docs|\.well-known)(/|$) - [L]
+# Internal folders are never served over HTTP.
+RewriteRule ^(shared|android|docs|tests|scripts|src|vendor|\.cursor|\.github)(/|$) - [F,L]
+# Dumps, backups, temp scripts and spreadsheets are never served.
+RewriteRule (^|/)[^/]*\.(sql|bak|tmp\.php|php-tmp)$ - [F,L]
+RewriteRule (^|/)pdfcheck[^/]*$ - [F,L]
+RewriteRule ^(dist|cache|\.well-known)(/|$) - [L]
 
 # The mobile app posts to /bmlhs/api/...; a 301 would turn its POST into GET ("Use POST").
 RewriteRule ^bmlhs/api(/|$) - [L]
@@ -19,3 +24,10 @@ RewriteRule ^index(?:\.php)?$ / [R=301,L]
 
 # Map every other public request into the bmlhs/ folder without changing the URL.
 RewriteRule ^(.*)$ bmlhs/$1 [L]
+
+<IfModule mod_headers.c>
+    Header always set X-Content-Type-Options "nosniff"
+    Header always set X-Frame-Options "SAMEORIGIN"
+    Header always set Referrer-Policy "strict-origin-when-cross-origin"
+    Header always set Strict-Transport-Security "max-age=31536000"
+</IfModule>

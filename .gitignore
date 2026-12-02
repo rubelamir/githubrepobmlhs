@@ -52,3 +52,13 @@ ad.js
 CLAUDE.md
 github-issue-response.md
 release.md
+
+# Never commit database dumps, personal data exports, debug scripts or live diagnostics
+*.sql
+*.csv
+*.xlsx
+pdfcheck*
+*.tmp.php
+*.php-tmp
+.cursor/live-*.txt
+REPORT.md
