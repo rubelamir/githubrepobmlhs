@@ -337,6 +337,13 @@ header('Location: view_admission_form');
 exit;
 } else {
     error_log('online admission insert failed: ' . (string) $conn->error);
+    // Remove the orphaned photo (and its webp copy) saved for this failed attempt.
+    $orphan = publicSitePath('student_pic') . DIRECTORY_SEPARATOR . basename($imageName);
+    foreach ([$orphan, preg_replace('/\.jpe?g$/i', '.webp', $orphan)] as $orphanFile) {
+        if (is_file($orphanFile)) {
+            @unlink($orphanFile);
+        }
+    }
     $errors['form_error'] = 'ফর্ম সংরক্ষণ করা যায়নি। আবার চেষ্টা করুন।';
 }
 }
