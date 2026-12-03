@@ -6115,8 +6115,9 @@ html.school-loading body {
 }
 .school-students-photo {
   width: 46px;
-  height: 56px;
-  object-fit: cover;
+  height: auto;
+  aspect-ratio: 108 / 137;
+  object-fit: contain;
   border-radius: 0.4rem;
   box-shadow: 0 2px 8px rgba(15, 47, 38, 0.15);
 }
@@ -6135,8 +6136,9 @@ html.school-loading body {
 .school-students-card-photo {
   flex: 0 0 auto;
   width: 64px;
-  height: 78px;
-  object-fit: cover;
+  height: auto;
+  aspect-ratio: 108 / 137;
+  object-fit: contain;
   border-radius: 0.5rem;
   box-shadow: 0 2px 8px rgba(15, 47, 38, 0.15);
 }
