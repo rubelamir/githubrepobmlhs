@@ -20,7 +20,7 @@
 .sch-table tbody tr:nth-child(even) { background: #f8fafc; }
 .sch-table tbody tr:hover { background: #eef4ff; }
 .sch-table tbody tr:last-child td { border-bottom: 0; }
-.sch-photo { width: 56px; height: 56px; object-fit: cover; border-radius: 4px; border: 1px solid #e2e8f0; display: block; }
+.sch-photo { width: 54px; height: 68px; object-fit: contain; background: #f1f5f9; border-radius: 4px; border: 1px solid #e2e8f0; display: block; }
 .sch-name { font-weight: 700; color: #0f2a4a; }
 .sch-badge { display: inline-block; background: #e0ecff; color: #1d4ed8; border-radius: 999px; padding: .15rem .7rem; font-size: .9rem; white-space: nowrap; }
 .sch-empty, .sch-empty-card { text-align: center; color: #64748b; padding: 2rem 1rem; }
