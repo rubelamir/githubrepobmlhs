@@ -14,6 +14,7 @@ if (!isset($basePath)) {
 }
 $pageTitle = $pageTitle ?? 'School Admin';
 $panelSettings = (isset($settings) && is_array($settings)) ? $settings : schoolSettings(getDatabaseConnection());
+$bmlhsTheme = themeFromSettings($panelSettings);
 $panelFavicon = schoolFileUrl((string) ($panelSettings['logo'] ?? ''), '', publicSiteUrl('image/school_logo.png'));
 ?>
 <!doctype html>
@@ -21,6 +22,7 @@ $panelFavicon = schoolFileUrl((string) ($panelSettings['logo'] ?? ''), '', publi
   <head>
     <meta charset="utf-8" />
     <title><?= h($pageTitle) ?></title>
+    <script><?= themeBootScript($bmlhsTheme, true) ?></script>
     <script>
       (() => {
         'use strict';
@@ -90,6 +92,7 @@ $panelFavicon = schoolFileUrl((string) ($panelSettings['logo'] ?? ''), '', publi
     <?php endif; ?>
     <link rel="stylesheet" href="<?= h($basePath) ?>css/responsive.css?v=<?= (int) @filemtime(__DIR__ . '/../css/responsive.css') ?>" />
     <link rel="stylesheet" href="<?= h($basePath) ?>css/student-filter.css?v=<?= (int) @filemtime(__DIR__ . '/../css/student-filter.css') ?>" />
+    <style id="bmlhs-theme"><?= themeBaseCss($bmlhsTheme) . themeAdminCss($bmlhsTheme) ?></style>
     <style>
       .stat-card { border: 0; box-shadow: 0 .35rem 1rem rgba(15, 23, 42, .08); }
       .stat-card .icon-wrap { width: 3rem; height: 3rem; border-radius: .9rem; display: grid; place-items: center; font-size: 1.35rem; }

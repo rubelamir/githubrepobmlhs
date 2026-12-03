@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-const SCHOOL_SCHEMA_VERSION = 24;
+const SCHOOL_SCHEMA_VERSION = 25;
 
 function schemaMigrationApplied(PDO $db, string $name): bool
 {
@@ -191,6 +191,7 @@ function ensureSchoolSchema(PDO $db): void
         ensureColumn($db, 'school_settings', 'gsc_verification', "VARCHAR(120) NOT NULL DEFAULT ''");
         ensureColumn($db, 'school_settings', 'admission_otp_enabled', 'TINYINT(1) NOT NULL DEFAULT 0');
         ensureColumn($db, 'school_settings', 'accounting_menu_enabled', 'TINYINT(1) NOT NULL DEFAULT 1');
+        themeSchemaColumns($db);
     }
     $db->exec(
         "CREATE TABLE IF NOT EXISTS sms_log (
@@ -1436,6 +1437,7 @@ function ensurePublicFeaturesSchema(PDO $db): void
     ensureColumn($db, 'school_settings', 'sms_sid', "VARCHAR(80) NOT NULL DEFAULT ''");
     ensureColumn($db, 'school_settings', 'admission_otp_enabled', 'TINYINT(1) NOT NULL DEFAULT 0');
     ensureColumn($db, 'school_settings', 'accounting_menu_enabled', 'TINYINT(1) NOT NULL DEFAULT 1');
+    themeSchemaColumns($db);
     $db->exec(
         "CREATE TABLE IF NOT EXISTS sms_log (
             id INT AUTO_INCREMENT PRIMARY KEY,

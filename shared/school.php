@@ -2,6 +2,7 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/deployment-config.php';
+require_once __DIR__ . '/theme.php';
 
 function projectRootPath(): string
 {
