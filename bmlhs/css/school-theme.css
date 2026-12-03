@@ -7477,3 +7477,48 @@ html[data-bs-theme="dark"] .school-staff-card-facts,
 html[data-bs-theme="dark"] .school-staff-card-facts * {
   color: var(--color-text-muted);
 }
+
+/* Dark: forbidden prayer times and the notice table */
+html[data-bs-theme="dark"] .school-prayer-item,
+html[data-bs-theme="dark"] .school-prayer-item.is-forbidden {
+  background: var(--color-surface-alt);
+}
+html[data-bs-theme="dark"] .school-prayer-item.is-forbidden {
+  box-shadow: inset 3px 0 0 #ff8f7e;
+}
+html[data-bs-theme="dark"] .school-prayer-forbidden {
+  border-top-color: var(--color-border);
+}
+html[data-bs-theme="dark"] .school-prayer-forbidden-title {
+  color: #ffb4a8;
+}
+html[data-bs-theme="dark"] .school-prayer-item.is-forbidden .school-prayer-name,
+html[data-bs-theme="dark"] .school-prayer-item.is-forbidden .school-prayer-time {
+  color: #ffd0c8;
+}
+html[data-bs-theme="dark"] .school-prayer-name,
+html[data-bs-theme="dark"] .school-prayer-time,
+html[data-bs-theme="dark"] .school-prayer-cols span {
+  color: var(--color-text-primary);
+}
+html[data-bs-theme="dark"] .school-notice-table {
+  --bs-table-color: var(--color-text-primary);
+  --bs-table-bg: var(--color-surface);
+  --bs-table-striped-color: var(--color-text-primary);
+  --bs-table-striped-bg: var(--color-surface-alt);
+  --bs-table-hover-color: var(--color-text-primary);
+  --bs-table-hover-bg: var(--color-surface-alt);
+  --bs-table-border-color: var(--color-border);
+  color: var(--color-text-primary);
+  border-color: var(--color-border);
+}
+html[data-bs-theme="dark"] .school-notice-table thead,
+html[data-bs-theme="dark"] .school-notice-table thead th {
+  --bs-table-bg: var(--color-surface-alt);
+  --bs-table-color: var(--color-text-primary);
+  background-color: var(--color-surface-alt);
+  color: var(--color-text-primary);
+}
+html[data-bs-theme="dark"] .school-notice-table tbody a:not(.school-notice-file-link) {
+  color: var(--color-primary-text, var(--color-text-primary));
+}

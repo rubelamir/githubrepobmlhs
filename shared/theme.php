@@ -326,6 +326,9 @@ function themeAdminCss(array $theme): string
  * Applies the saved default mode before first paint. $respectUser keeps the admin's own toggle
  * (localStorage) until the saved theme changes, which is tracked through the theme version.
  */
+/** Print and client-side PDF (html2canvas) output always render in light mode. */
+const THEME_LIGHT_OUTPUT_JS = '(function(){var r=document.documentElement,s=null;function to(){if(s===null&&r.getAttribute("data-bs-theme")==="dark"){s="dark";r.setAttribute("data-bs-theme","light");r.style.colorScheme="light";}}function back(){if(s){r.setAttribute("data-bs-theme",s);r.style.colorScheme=s;s=null;}}addEventListener("beforeprint",to);addEventListener("afterprint",back);if(matchMedia){var p=matchMedia("print"),h=function(e){e.matches?to():back();};if(p.addEventListener)p.addEventListener("change",h);}var w;try{Object.defineProperty(window,"html2canvas",{configurable:true,get:function(){return w;},set:function(f){w=typeof f==="function"?function(el,o){o=o||{};var oc=o.onclone;o.onclone=function(d){d.documentElement.setAttribute("data-bs-theme","light");d.documentElement.style.colorScheme="light";return oc&&oc.apply(this,arguments);};return f.call(this,el,o);}:f;}});}catch(e){}})();';
+
 function themeBootScript(array $theme, bool $respectUser): string
 {
     $mode = $theme['mode'];
@@ -333,13 +336,13 @@ function themeBootScript(array $theme, bool $respectUser): string
     if ($respectUser) {
         $mode ??= 'system';
 
-        return '(function(){try{var v="' . $version . '";if(localStorage.getItem("bmlhs-theme-ver")!==v){localStorage.removeItem("lte-theme");localStorage.setItem("bmlhs-theme-ver",v);}}catch(e){}'
+        return THEME_LIGHT_OUTPUT_JS . '(function(){try{var v="' . $version . '";if(localStorage.getItem("bmlhs-theme-ver")!==v){localStorage.removeItem("lte-theme");localStorage.setItem("bmlhs-theme-ver",v);}}catch(e){}'
             . 'var m="' . $mode . '",r=document.documentElement;if(m==="system"){m=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";}'
             . 'r.setAttribute("data-bs-theme",m);})();';
     }
     $mode ??= 'light';
 
-    return '(function(){var m="' . $mode . '",r=document.documentElement;'
+    return THEME_LIGHT_OUTPUT_JS . '(function(){var m="' . $mode . '",r=document.documentElement;'
         . 'function a(){var d=m==="system"?matchMedia("(prefers-color-scheme: dark)").matches:m==="dark";r.setAttribute("data-bs-theme",d?"dark":"light");r.style.colorScheme=d?"dark":"light";}'
         . 'a();if(m==="system"&&matchMedia){var q=matchMedia("(prefers-color-scheme: dark)");if(q.addEventListener)q.addEventListener("change",a);}})();';
 }
