@@ -7,15 +7,15 @@
 }
 
 :root {
-  --school-forest: #1a4d3e;
-  --school-forest-deep: #0f2f26;
-  --school-forest-mid: #246b54;
-  --school-amber: #c4892a;
-  --school-amber-soft: #e8c078;
-  --school-mist: #eef4f1;
-  --school-paper: #f7faf8;
-  --school-ink: #1a2a24;
-  --school-muted: #5a6f66;
+  --school-forest: var(--color-primary, #1a4d3e);
+  --school-forest-deep: var(--color-primary-deep, #0f2f26);
+  --school-forest-mid: var(--color-primary-mid, #246b54);
+  --school-amber: var(--color-secondary, #c4892a);
+  --school-amber-soft: var(--color-secondary-soft, #e8c078);
+  --school-mist: var(--color-surface-alt, #eef4f1);
+  --school-paper: var(--color-bg, #f7faf8);
+  --school-ink: var(--color-text-primary, #1a2a24);
+  --school-muted: var(--color-text-muted, #5a6f66);
   --school-space-4: 0.25rem;
   --school-space-8: 0.5rem;
   --school-space-12: 0.75rem;
@@ -69,7 +69,7 @@ body.school-site {
   background:
     radial-gradient(ellipse 80% 50% at 10% -10%, rgba(36, 107, 84, 0.18), transparent 55%),
     radial-gradient(ellipse 60% 40% at 100% 0%, rgba(196, 137, 42, 0.12), transparent 50%),
-    linear-gradient(180deg, #dce8e2 0%, #e8efe9 40%, #d5e2db 100%);
+    linear-gradient(180deg, var(--color-surface-alt,#dce8e2) 0%, var(--color-surface-alt,#e8efe9) 40%, var(--color-surface-alt,#d5e2db) 100%);
   color: var(--school-ink);
   font-family: var(--school-font-bn);
   line-height: 1.65;
@@ -101,7 +101,7 @@ body.school-site {
 }
 
 .school-topbar a:hover {
-  color: #fff;
+  color: var(--color-on-primary,#fff);
 }
 
 .school-topbar-login {
@@ -116,7 +116,7 @@ body.school-site {
 .school-brand {
   position: relative;
   background: linear-gradient(125deg, var(--school-forest-deep) 0%, var(--school-forest) 42%, var(--school-forest-mid) 100%);
-  color: #fff;
+  color: var(--color-on-primary,#fff);
   padding: 1.6rem 1.1rem 1.75rem;
   overflow: hidden;
   animation: school-fade-up 0.7s ease both;
@@ -164,7 +164,7 @@ body.school-site {
   font-weight: 700;
   margin: 0 0 0.2rem;
   line-height: 1.25;
-  color: #fff;
+  color: var(--color-on-primary,#fff);
 }
 
 .school-brand-en {
@@ -193,7 +193,7 @@ body.school-site {
   height: 2.4rem;
   border-radius: 999px;
   background: var(--school-mist);
-  color: var(--school-forest) !important;
+  color: var(--color-primary-text,var(--school-forest)) !important;
   margin: 0;
   padding: 0 !important;
   transition: background 0.2s ease, color 0.2s ease, transform 0.2s ease;
@@ -201,12 +201,12 @@ body.school-site {
 
 .school-nav-home:hover {
   background: var(--school-forest);
-  color: #fff !important;
+  color: var(--color-on-primary,#fff) !important;
   transform: translateY(-1px);
 }
 
 .school-nav-list .nav-link {
-  color: var(--school-forest) !important;
+  color: var(--color-primary-text,var(--school-forest)) !important;
   font-weight: 600;
   min-height: 2.75rem;
   display: inline-flex;
@@ -220,7 +220,7 @@ body.school-site {
 .school-site #navbarSupportedContent ul li a:focus,
 .school-site .nav_link_active {
   background-color: var(--school-forest) !important;
-  color: #fff !important;
+  color: var(--color-on-primary,#fff) !important;
 }
 
 .school-nav-dropdown {
@@ -241,12 +241,12 @@ body.school-site {
 .school-nav-dropdown .dropdown-item:hover,
 .school-nav-dropdown .dropdown-item.active {
   background: var(--school-mist);
-  color: var(--school-forest);
+  color: var(--color-primary-text,var(--school-forest));
 }
 
 .school-btn-admit {
   background: var(--school-amber);
-  color: #1f1608 !important;
+  color: var(--color-on-secondary,#1f1608) !important;
   font-weight: 700;
   border-radius: 999px;
   padding: 0.45rem 1rem !important;
@@ -256,7 +256,7 @@ body.school-site {
 
 .school-btn-admit:hover {
   background: #d49a36;
-  color: #1f1608 !important;
+  color: var(--color-on-secondary,#1f1608) !important;
   transform: translateY(-1px);
   box-shadow: 0 8px 18px rgba(196, 137, 42, 0.35);
 }
@@ -311,7 +311,7 @@ html.school-loading body {
   place-items: center;
   background:
     radial-gradient(ellipse at 50% 30%, rgba(36, 107, 84, 0.35), transparent 60%),
-    linear-gradient(160deg, var(--school-forest-deep) 0%, #123329 55%, var(--school-forest) 100%);
+    linear-gradient(160deg, var(--school-forest-deep) 0%, var(--color-primary-deep,#123329) 55%, var(--school-forest) 100%);
   transition: opacity 0.45s ease, visibility 0.45s ease;
 }
 
@@ -355,7 +355,7 @@ html.school-loading body {
   font-family: var(--school-font-bn);
   font-size: 1.2rem;
   font-weight: 700;
-  color: #fff;
+  color: var(--color-on-primary,#fff);
   margin: 0 0 0.2rem;
 }
 
@@ -405,7 +405,7 @@ html.school-loading body {
   border: 0;
   border-radius: 50%;
   background: var(--school-forest);
-  color: #fff;
+  color: var(--color-on-primary,#fff);
   box-shadow: 0 10px 24px rgba(15, 47, 38, 0.28);
   opacity: 0;
   visibility: hidden;
@@ -421,7 +421,7 @@ html.school-loading body {
 
 .school-to-top:hover {
   background: var(--school-amber);
-  color: #1f1608;
+  color: var(--color-on-secondary,#1f1608);
 }
 
 /* At a glance */
@@ -469,7 +469,7 @@ html.school-loading body {
   font-family: var(--school-font-display);
   font-size: clamp(1.55rem, 3vw, 2.15rem);
   font-weight: 700;
-  color: #fff;
+  color: var(--color-on-primary,#fff);
   line-height: 1.1;
   letter-spacing: 0.01em;
 }
@@ -491,7 +491,7 @@ html.school-loading body {
   padding: 1.35rem 0.9rem 0.35rem;
   background:
     radial-gradient(120% 80% at 0% 0%, rgba(232, 192, 120, 0.16), transparent 52%),
-    linear-gradient(180deg, #eef4f1 0%, var(--school-paper) 100%);
+    linear-gradient(180deg, var(--color-surface-alt,#eef4f1) 0%, var(--school-paper) 100%);
 }
 .school-messages-inner {
   max-width: 1180px;
@@ -518,7 +518,7 @@ html.school-loading body {
   align-items: start;
   min-height: 100%;
   padding: 1.15rem 1.25rem 1.15rem 1.2rem;
-  background: #fff;
+  background: var(--color-surface,#fff);
   border: 1px solid rgba(26, 77, 62, 0.1);
   border-radius: var(--school-radius);
   box-shadow: 0 14px 32px rgba(15, 47, 38, 0.08);
@@ -576,7 +576,7 @@ html.school-loading body {
   top: -0.15rem;
   right: 0;
   font-size: 1.7rem;
-  color: var(--school-amber);
+  color: var(--color-secondary-text,var(--school-amber));
   opacity: 0.28;
 }
 .school-message-kicker {
@@ -584,7 +584,7 @@ html.school-loading body {
   font-size: 0.86rem;
   font-weight: 700;
   letter-spacing: 0.04em;
-  color: var(--school-forest);
+  color: var(--color-primary-text,var(--school-forest));
 }
 .school-message-quote > p:not(.school-message-kicker) {
   margin: 0;
@@ -606,21 +606,21 @@ html.school-loading body {
   font-style: normal;
   font-size: 0.95rem;
   font-weight: 700;
-  color: var(--school-forest-deep);
+  color: var(--color-primary-text,var(--school-forest-deep));
 }
 .school-message-sign cite a {
   color: inherit;
   text-decoration: none;
 }
 .school-message-sign cite a:hover {
-  color: var(--school-forest-mid);
+  color: var(--color-primary-text,var(--school-forest-mid));
   text-decoration: underline;
 }
 .school-message-sign span {
   font-size: 0.78rem;
   font-weight: 700;
   letter-spacing: 0.04em;
-  color: var(--school-amber);
+  color: var(--color-secondary-text,var(--school-amber));
 }
 @media (max-width: 767px) {
   .school-messages-grid,
@@ -755,7 +755,7 @@ html.school-loading body {
 
 .school-hero .carousel-caption span {
   background: rgba(15, 47, 38, 0.78) !important;
-  color: #fff !important;
+  color: var(--color-on-primary,#fff) !important;
   border-radius: 0.5rem !important;
   padding: 0.35rem 0.75rem !important;
   font-weight: 600;
@@ -794,7 +794,7 @@ html.school-loading body {
 }
 
 .school-notice-panel {
-  background: linear-gradient(180deg, var(--school-forest-deep) 0%, #16382f 48%, var(--school-forest) 100%);
+  background: linear-gradient(180deg, var(--school-forest-deep) 0%, var(--color-primary-deep,#16382f) 48%, var(--school-forest) 100%);
   height: var(--school-hero-h);
   min-height: var(--school-hero-h);
   max-height: var(--school-hero-h);
@@ -825,7 +825,7 @@ html.school-loading body {
   font-family: var(--school-font-display);
   font-size: 1.15rem;
   font-weight: 700;
-  color: #fff;
+  color: var(--color-on-primary,#fff);
   letter-spacing: 0.02em;
 }
 
@@ -892,7 +892,7 @@ html.school-loading body {
 .school-notice-item:hover {
   background: rgba(255, 255, 255, 0.12);
   border-color: rgba(232, 192, 120, 0.35);
-  color: #fff !important;
+  color: var(--color-on-primary,#fff) !important;
 }
 
 .school-notice-date {
@@ -998,7 +998,7 @@ html.school-loading body {
 .school-notice-panel .school-notice-all {
   background: var(--school-amber);
   border: 0;
-  color: #1f1608;
+  color: var(--color-on-secondary,#1f1608);
   font-weight: 700;
   padding: 0.4rem 0.95rem;
   border-radius: 999px;
@@ -1006,7 +1006,7 @@ html.school-loading body {
 
 .school-notice-panel .school-notice-all:hover {
   background: #d49a36;
-  color: #1f1608;
+  color: var(--color-on-secondary,#1f1608);
 }
 
 .school-section-head {
@@ -1022,14 +1022,14 @@ html.school-loading body {
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--school-amber);
+  color: var(--color-secondary-text,var(--school-amber));
 }
 
 .school-section-title {
   font-family: var(--school-font-bn);
   font-size: var(--school-type-title);
   font-weight: 700;
-  color: var(--school-forest-deep);
+  color: var(--color-primary-text,var(--school-forest-deep));
   margin: 0;
   line-height: 1.3;
 }
@@ -1048,12 +1048,12 @@ html.school-loading body {
   gap: 0.35rem;
   margin-top: var(--school-space-12);
   font-weight: 700;
-  color: var(--school-forest);
+  color: var(--color-primary-text,var(--school-forest));
   text-decoration: none;
 }
 
 .school-text-more:hover {
-  color: var(--school-amber);
+  color: var(--color-secondary-text,var(--school-amber));
 }
 
 .school-history-teaser {
@@ -1067,7 +1067,7 @@ html.school-loading body {
   overflow: hidden;
   box-shadow: var(--school-shadow-sm);
   height: 100%;
-  background: #fff;
+  background: var(--color-surface,#fff);
   text-decoration: none;
   color: inherit;
   transition: transform var(--school-motion) var(--school-motion-ease), box-shadow var(--school-motion) var(--school-motion-ease);
@@ -1087,7 +1087,7 @@ html.school-loading body {
 
 .school-card-media {
   height: 168px;
-  background: linear-gradient(180deg, #e7efe9, #d5e3df);
+  background: linear-gradient(180deg, var(--color-surface-alt,#e7efe9), var(--color-surface-alt,#d5e3df));
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1123,7 +1123,7 @@ html.school-loading body {
   bottom: 0;
   z-index: 3;
   padding: 0.7rem 0.8rem 0.8rem;
-  color: #fff;
+  color: var(--color-on-primary,#fff);
   font-weight: 700;
   text-align: center;
   font-size: 0.95rem;
@@ -1140,7 +1140,7 @@ html.school-loading body {
 }
 
 .school-card .card-title a {
-  color: var(--school-forest);
+  color: var(--color-primary-text,var(--school-forest));
   text-decoration: none;
   font-weight: 700;
 }
@@ -1152,7 +1152,7 @@ html.school-loading body {
 }
 
 .school-notice-card a {
-  color: var(--school-forest);
+  color: var(--color-primary-text,var(--school-forest));
   text-decoration: none;
 }
 
@@ -1166,7 +1166,7 @@ html.school-loading body {
 
 .school-aside-heading {
   background: var(--school-forest);
-  color: #fff;
+  color: var(--color-on-primary,#fff);
   border-radius: 0.65rem;
   padding: 0.55rem 0.75rem;
   text-align: center;
@@ -1192,7 +1192,7 @@ html.school-loading body {
   align-items: center;
   gap: 0.4rem;
   background: var(--school-forest);
-  color: #fff !important;
+  color: var(--color-on-primary,#fff) !important;
   text-decoration: none;
   font-size: 0.82rem;
   font-weight: 700;
@@ -1203,7 +1203,7 @@ html.school-loading body {
 
 .school-events-all:hover {
   background: var(--school-forest-deep);
-  color: #fff !important;
+  color: var(--color-on-primary,#fff) !important;
 }
 
 .school-events-layout {
@@ -1220,7 +1220,7 @@ html.school-loading body {
 .school-event-featured {
   display: grid;
   grid-template-rows: auto 1fr;
-  background: #fff;
+  background: var(--color-surface,#fff);
   border-radius: var(--school-radius);
   overflow: hidden;
   box-shadow: 0 12px 32px rgba(15, 47, 38, 0.1);
@@ -1232,7 +1232,7 @@ html.school-loading body {
   position: relative;
   display: block;
   height: 210px;
-  background: linear-gradient(145deg, #1a4d3e 0%, #246b54 52%, #16382f 100%);
+  background: linear-gradient(145deg, var(--color-primary,#1a4d3e) 0%, var(--color-primary-mid,#246b54) 52%, var(--color-primary-deep,#16382f) 100%);
   overflow: hidden;
 }
 
@@ -1277,8 +1277,8 @@ html.school-loading body {
   top: 0.85rem;
   z-index: 2;
   min-width: 3.5rem;
-  background: #fff;
-  color: var(--school-forest-deep);
+  background: var(--color-surface,#fff);
+  color: var(--color-primary-text,var(--school-forest-deep));
   border-radius: 0.65rem;
   text-align: center;
   padding: 0.4rem 0.45rem 0.45rem;
@@ -1296,7 +1296,7 @@ html.school-loading body {
   display: block;
   font-size: 0.68rem;
   font-weight: 700;
-  color: var(--school-amber);
+  color: var(--color-secondary-text,var(--school-amber));
   margin-top: 0.1rem;
 }
 
@@ -1308,7 +1308,7 @@ html.school-loading body {
 
 .school-event-kicker {
   margin: 0 0 0.35rem;
-  color: var(--school-amber);
+  color: var(--color-secondary-text,var(--school-amber));
   font-size: 0.78rem;
   font-weight: 700;
   letter-spacing: 0.04em;
@@ -1324,13 +1324,13 @@ html.school-loading body {
 
 .school-event-featured-title a,
 .school-event-compact-title a {
-  color: var(--school-forest-deep);
+  color: var(--color-primary-text,var(--school-forest-deep));
   text-decoration: none;
 }
 
 .school-event-featured-title a:hover,
 .school-event-compact-title a:hover {
-  color: var(--school-forest-mid);
+  color: var(--color-primary-text,var(--school-forest-mid));
 }
 
 .school-event-excerpt {
@@ -1350,14 +1350,14 @@ html.school-loading body {
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
-  color: var(--school-forest) !important;
+  color: var(--color-primary-text,var(--school-forest)) !important;
   font-weight: 700;
   font-size: 0.88rem;
   text-decoration: none;
 }
 
 .school-event-more:hover {
-  color: var(--school-amber) !important;
+  color: var(--color-secondary-text,var(--school-amber)) !important;
 }
 
 .school-event-more.is-quiet {
@@ -1374,7 +1374,7 @@ html.school-loading body {
   display: grid;
   grid-template-columns: 6.5rem minmax(0, 1fr);
   gap: 0.9rem;
-  background: #fff;
+  background: var(--color-surface,#fff);
   border-radius: var(--school-radius);
   overflow: hidden;
   box-shadow: 0 10px 26px rgba(15, 47, 38, 0.08);
@@ -1390,7 +1390,7 @@ html.school-loading body {
   min-height: 6.4rem;
   border-radius: 0.6rem;
   overflow: hidden;
-  background: linear-gradient(180deg, #e7efe9, #d5e3df);
+  background: linear-gradient(180deg, var(--color-surface-alt,#e7efe9), var(--color-surface-alt,#d5e3df));
 }
 
 .school-event-compact-media img {
@@ -1418,7 +1418,7 @@ html.school-loading body {
 }
 
 .school-event-compact-date {
-  color: var(--school-amber);
+  color: var(--color-secondary-text,var(--school-amber));
   font-size: 0.75rem;
   font-weight: 700;
   margin-bottom: 0.3rem;
@@ -1455,7 +1455,7 @@ html.school-loading body {
 
 .school-news-empty {
   text-align: center;
-  background: #fff;
+  background: var(--color-surface,#fff);
   border-radius: var(--school-radius);
   box-shadow: 0 12px 32px rgba(15, 47, 38, 0.08);
   padding: 3.2rem 1.5rem;
@@ -1464,12 +1464,12 @@ html.school-loading body {
 
 .school-news-empty i {
   font-size: 2.2rem;
-  color: var(--school-amber);
+  color: var(--color-secondary-text,var(--school-amber));
   margin-bottom: 0.75rem;
 }
 
 .school-news-empty h3 {
-  color: var(--school-forest-deep);
+  color: var(--color-primary-text,var(--school-forest-deep));
   font-family: var(--school-font-display);
   font-size: 1.35rem;
   margin: 0 0 0.4rem;
@@ -1483,7 +1483,7 @@ html.school-loading body {
   display: grid;
   grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
   gap: 0;
-  background: #fff;
+  background: var(--color-surface,#fff);
   border-radius: calc(var(--school-radius) + 0.15rem);
   overflow: hidden;
   box-shadow: 0 18px 40px rgba(15, 47, 38, 0.12);
@@ -1495,7 +1495,7 @@ html.school-loading body {
   display: block;
   min-height: 280px;
   background:
-    linear-gradient(145deg, #1a4d3e 0%, #246b54 52%, #16382f 100%);
+    linear-gradient(145deg, var(--color-primary,#1a4d3e) 0%, var(--color-primary-mid,#246b54) 52%, var(--color-primary-deep,#16382f) 100%);
   overflow: hidden;
 }
 
@@ -1538,8 +1538,8 @@ html.school-loading body {
 .school-news-card-date {
   position: absolute;
   z-index: 2;
-  background: #fff;
-  color: var(--school-forest-deep);
+  background: var(--color-surface,#fff);
+  color: var(--color-primary-text,var(--school-forest-deep));
   border-radius: 0.55rem;
   box-shadow: 0 8px 18px rgba(15, 47, 38, 0.16);
 }
@@ -1551,7 +1551,7 @@ html.school-loading body {
   font-weight: 800;
   letter-spacing: 0.04em;
   padding: 0.35rem 0.7rem;
-  color: var(--school-amber);
+  color: var(--color-secondary-text,var(--school-amber));
 }
 
 .school-news-lead-body {
@@ -1562,7 +1562,7 @@ html.school-loading body {
 
 .school-news-kicker {
   margin: 0 0 0.35rem;
-  color: var(--school-amber);
+  color: var(--color-secondary-text,var(--school-amber));
   font-size: 0.78rem;
   font-weight: 800;
   letter-spacing: 0.08em;
@@ -1582,7 +1582,7 @@ html.school-loading body {
   font-family: var(--school-font-display);
   font-weight: 700;
   line-height: 1.4;
-  color: var(--school-forest-deep);
+  color: var(--color-primary-text,var(--school-forest-deep));
 }
 
 .school-news-lead-title {
@@ -1598,7 +1598,7 @@ html.school-loading body {
 
 .school-news-lead-title a:hover,
 .school-news-card-title a:hover {
-  color: var(--school-forest-mid);
+  color: var(--color-primary-text,var(--school-forest-mid));
 }
 
 .school-news-excerpt {
@@ -1631,13 +1631,13 @@ html.school-loading body {
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
-  color: var(--school-forest) !important;
+  color: var(--color-primary-text,var(--school-forest)) !important;
   font-weight: 700;
   text-decoration: none;
 }
 
 .school-news-read:hover {
-  color: var(--school-amber) !important;
+  color: var(--color-secondary-text,var(--school-amber)) !important;
 }
 
 .school-news-read.is-quiet {
@@ -1651,7 +1651,7 @@ html.school-loading body {
   gap: 0.4rem;
   border: 0;
   background: #1877f2;
-  color: #fff !important;
+  color: var(--color-on-primary,#fff) !important;
   text-decoration: none;
   font-size: 0.82rem;
   font-weight: 700;
@@ -1662,7 +1662,7 @@ html.school-loading body {
 .school-news-share-fb:hover,
 .school-news-copy:hover {
   background: #0f5fce;
-  color: #fff !important;
+  color: var(--color-on-primary,#fff) !important;
 }
 
 .school-news-share-fb.is-icon {
@@ -1693,7 +1693,7 @@ html.school-loading body {
   margin: 0;
   font-size: 1.2rem;
   font-weight: 800;
-  color: var(--school-forest-deep);
+  color: var(--color-primary-text,var(--school-forest-deep));
   white-space: nowrap;
 }
 
@@ -1713,7 +1713,7 @@ html.school-loading body {
 .school-news-card {
   display: flex;
   flex-direction: column;
-  background: #fff;
+  background: var(--color-surface,#fff);
   border-radius: var(--school-radius);
   overflow: hidden;
   box-shadow: 0 12px 28px rgba(15, 47, 38, 0.08);
@@ -1724,7 +1724,7 @@ html.school-loading body {
   position: relative;
   display: block;
   height: 168px;
-  background: linear-gradient(180deg, #e7efe9, #d5e3df);
+  background: linear-gradient(180deg, var(--color-surface-alt,#e7efe9), var(--color-surface-alt,#d5e3df));
   overflow: hidden;
 }
 
@@ -1762,7 +1762,7 @@ html.school-loading body {
   display: block;
   font-size: 0.64rem;
   font-weight: 700;
-  color: var(--school-amber);
+  color: var(--color-secondary-text,var(--school-amber));
 }
 
 .school-news-card-body {
@@ -1787,17 +1787,17 @@ html.school-loading body {
 }
 
 .school-news-breadcrumb a {
-  color: var(--school-forest);
+  color: var(--color-primary-text,var(--school-forest));
   text-decoration: none;
   font-weight: 600;
 }
 
 .school-news-breadcrumb a:hover {
-  color: var(--school-amber);
+  color: var(--color-secondary-text,var(--school-amber));
 }
 
 .school-news-article {
-  background: #fff;
+  background: var(--color-surface,#fff);
   border-radius: calc(var(--school-radius) + 0.15rem);
   box-shadow: 0 18px 40px rgba(15, 47, 38, 0.1);
   padding: 1.5rem 1.4rem 2rem;
@@ -1822,7 +1822,7 @@ html.school-loading body {
   margin: 0 0 1.35rem;
   border-radius: 0.75rem;
   overflow: hidden;
-  background: #e7efe9;
+  background: var(--color-surface-alt,#e7efe9);
 }
 
 .school-news-cover img {
@@ -1845,7 +1845,7 @@ html.school-loading body {
   margin: 1.25rem 0;
   border-radius: 0.75rem;
   overflow: hidden;
-  background: #f4f8f6;
+  background: var(--color-surface-alt,#f4f8f6);
 }
 
 .school-news-figure img {
@@ -1868,7 +1868,7 @@ html.school-loading body {
 .school-news-related h2 {
   font-size: 1.15rem;
   font-weight: 800;
-  color: var(--school-forest-deep);
+  color: var(--color-primary-text,var(--school-forest-deep));
   margin: 0 0 0.9rem;
 }
 
@@ -1896,7 +1896,7 @@ html.school-loading body {
   display: grid;
   grid-template-columns: 5.4rem minmax(0, 1fr);
   gap: 0.8rem;
-  background: #fff;
+  background: var(--color-surface,#fff);
   border-radius: var(--school-radius);
   overflow: hidden;
   box-shadow: 0 10px 24px rgba(15, 47, 38, 0.08);
@@ -1910,7 +1910,7 @@ html.school-loading body {
   min-height: 4.8rem;
   border-radius: 0.55rem;
   overflow: hidden;
-  background: linear-gradient(180deg, #e7efe9, #d5e3df);
+  background: linear-gradient(180deg, var(--color-surface-alt,#e7efe9), var(--color-surface-alt,#d5e3df));
 }
 
 .school-news-related-media::before {
@@ -1930,7 +1930,7 @@ html.school-loading body {
 }
 
 .school-news-related-body strong {
-  color: var(--school-forest-deep);
+  color: var(--color-primary-text,var(--school-forest-deep));
   font-size: 0.92rem;
   line-height: 1.45;
   display: -webkit-box;
@@ -2029,7 +2029,7 @@ html.school-loading body {
   font-size: clamp(1.15rem, 2vw, 1.42rem);
   font-weight: 700;
   line-height: 1.35;
-  color: #fff;
+  color: var(--color-on-primary,#fff);
 }
 
 .school-footer-en {
@@ -2069,13 +2069,13 @@ html.school-loading body {
 
 .school-footer-social-btn:hover {
   background: var(--school-amber);
-  color: #1f1608 !important;
+  color: var(--color-on-secondary,#1f1608) !important;
   transform: translateY(-2px);
 }
 
 .school-footer-heading {
   margin: 0 0 1rem;
-  color: #fff;
+  color: var(--color-on-primary,#fff);
   font-size: 1.02rem;
   font-weight: 700;
   letter-spacing: 0.02em;
@@ -2097,7 +2097,7 @@ html.school-loading body {
 }
 
 .school-footer a:hover {
-  color: #fff;
+  color: var(--color-on-primary,#fff);
 }
 
 .school-footer-links {
@@ -2121,7 +2121,7 @@ html.school-loading body {
   position: absolute;
   left: 0;
   top: -0.05rem;
-  color: var(--school-amber);
+  color: var(--color-secondary-text,var(--school-amber));
   font-size: 1.15rem;
   font-weight: 700;
 }
@@ -2186,7 +2186,7 @@ html.school-loading body {
 }
 
 .school-footer-fact strong {
-  color: #fff;
+  color: var(--color-on-primary,#fff);
   font-size: 0.86rem;
   font-weight: 700;
   line-height: 1.3;
@@ -2234,9 +2234,9 @@ html.school-loading body {
 
 .school-footer-app-download:hover,
 .school-footer-app-download:focus-visible {
-  border-color: #e8c078;
+  border-color: var(--color-secondary-soft,#e8c078);
   background: rgba(232, 192, 120, 0.14);
-  color: #fff;
+  color: var(--color-on-primary,#fff);
 }
 
 .school-footer-app-download:focus-visible {
@@ -2259,7 +2259,7 @@ html.school-loading body {
   border-top: 3px solid var(--school-forest);
   border-radius: 1.1rem;
   overflow: hidden;
-  background: #fff;
+  background: var(--color-surface,#fff);
   box-shadow: 0 12px 28px rgba(15, 47, 38, 0.1);
   height: 100%;
   display: flex;
@@ -2275,7 +2275,7 @@ html.school-loading body {
   border: 3px solid #e4eee8;
   margin: 0 auto;
   display: block;
-  background: #fff;
+  background: var(--color-surface,#fff);
 }
 
 .school-staff-card {
@@ -2329,8 +2329,8 @@ html.school-loading body {
   border-radius: 0.85rem;
   align-items: center;
   justify-content: center;
-  background: linear-gradient(160deg, #2d6f59, #14483a);
-  color: #fff;
+  background: linear-gradient(160deg, var(--color-primary-mid,#2d6f59), var(--color-primary-deep,#14483a));
+  color: var(--color-on-primary,#fff);
   font-size: 2.3rem;
   font-weight: 700;
   line-height: 1;
@@ -2346,7 +2346,7 @@ html.school-loading body {
   object-position: center top;
   border-radius: 0.85rem;
   display: block;
-  background: #fff;
+  background: var(--color-surface,#fff);
   box-shadow: 0 0 0 4px #fff, 0 10px 22px rgba(15, 47, 38, 0.18);
   transition: box-shadow 0.25s ease;
 }
@@ -2365,7 +2365,7 @@ html.school-loading body {
   font-family: var(--school-font-display);
   font-size: 1.02rem;
   font-weight: 700;
-  color: var(--school-forest-deep);
+  color: var(--color-primary-text,var(--school-forest-deep));
   margin: 0;
   line-height: 1.35;
 }
@@ -2405,7 +2405,7 @@ html.school-loading body {
   font-size: 0.86rem;
 }
 .school-staff-card-facts i {
-  color: var(--school-forest-mid);
+  color: var(--color-primary-text,var(--school-forest-mid));
   font-size: 0.78rem;
 }
 .school-staff-card-facts a {
@@ -2413,7 +2413,7 @@ html.school-loading body {
   text-decoration: none;
 }
 .school-staff-card-facts a:hover {
-  color: var(--school-forest);
+  color: var(--color-primary-text,var(--school-forest));
 }
 .school-staff-card-meta {
   color: var(--school-muted);
@@ -2450,8 +2450,8 @@ html.school-loading body {
   padding: 0.5rem 1rem;
   border: 1.5px solid var(--school-forest);
   border-radius: 999px;
-  background: #fff;
-  color: var(--school-forest) !important;
+  background: var(--color-surface,#fff);
+  color: var(--color-primary-text,var(--school-forest)) !important;
   font-weight: 700;
   font-size: 0.88rem;
   text-decoration: none;
@@ -2464,7 +2464,7 @@ html.school-loading body {
 .school-staff-view:hover,
 .school-staff-view:focus-visible {
   background: var(--school-forest);
-  color: #fff !important;
+  color: var(--color-on-primary,#fff) !important;
   box-shadow: 0 8px 18px rgba(26, 77, 62, 0.28);
 }
 .school-staff-view:hover i {
@@ -2501,7 +2501,7 @@ html.school-loading body {
 }
 
 .school-committee-page {
-  background: linear-gradient(180deg, #f7faf8 0%, #eef4f1 100%);
+  background: linear-gradient(180deg, var(--color-surface-alt,#f7faf8) 0%, var(--color-surface-alt,#eef4f1) 100%);
 }
 .school-committee-featured {
   display: grid;
@@ -2524,7 +2524,7 @@ html.school-loading body {
   align-items: center;
   height: 100%;
   padding: 1.35rem 1.1rem 1.15rem;
-  background: #fff;
+  background: var(--color-surface,#fff);
   border: 1px solid rgba(26, 77, 62, 0.1);
   border-radius: 1.15rem;
   box-shadow: 0 12px 28px rgba(15, 47, 38, 0.08);
@@ -2551,14 +2551,14 @@ html.school-loading body {
   padding: 0.28rem 0.85rem;
   border-radius: 999px;
   background: var(--school-mist);
-  color: var(--school-forest-deep);
+  color: var(--color-primary-text,var(--school-forest-deep));
   font-size: 0.78rem;
   font-weight: 700;
   letter-spacing: 0.04em;
 }
 .school-committee-card.is-featured .school-committee-ribbon {
   background: var(--school-forest);
-  color: #fff;
+  color: var(--color-on-primary,#fff);
 }
 .school-committee-photo {
   position: relative;
@@ -2601,7 +2601,7 @@ html.school-loading body {
   font-family: var(--school-font-display);
   font-size: 1.05rem;
   font-weight: 700;
-  color: var(--school-forest-deep);
+  color: var(--color-primary-text,var(--school-forest-deep));
   line-height: 1.35;
 }
 .school-committee-job {
@@ -2614,11 +2614,11 @@ html.school-loading body {
   margin: 0.55rem 0 0;
   font-size: 0.88rem;
   font-weight: 600;
-  color: var(--school-forest);
+  color: var(--color-primary-text,var(--school-forest));
 }
 .school-committee-mobile i {
   margin-right: 0.3rem;
-  color: var(--school-amber);
+  color: var(--color-secondary-text,var(--school-amber));
   font-size: 0.78rem;
 }
 .school-committee-mobile a {
@@ -2635,11 +2635,11 @@ html.school-loading body {
   margin-top: 0.85rem;
   font-size: 0.82rem;
   font-weight: 700;
-  color: var(--school-forest);
+  color: var(--color-primary-text,var(--school-forest));
   text-decoration: none;
 }
 .school-committee-link:hover {
-  color: var(--school-forest-deep);
+  color: var(--color-primary-text,var(--school-forest-deep));
 }
 .school-committee-link i {
   font-size: 0.75rem;
@@ -2662,11 +2662,11 @@ html.school-loading body {
 }
 
 .school-staff-back {
-  color: var(--school-forest);
+  color: var(--color-primary-text,var(--school-forest));
   font-weight: 600;
   text-decoration: none;
 }
-.school-staff-back:hover { color: var(--school-forest-deep); }
+.school-staff-back:hover { color: var(--color-primary-text,var(--school-forest-deep)); }
 .school-profile-actions {
   display: flex;
   flex-wrap: wrap;
@@ -2682,8 +2682,8 @@ html.school-loading body {
   padding: 0.5rem 1.1rem;
   border: 1.5px solid var(--school-forest);
   border-radius: 999px;
-  background: #fff;
-  color: var(--school-forest) !important;
+  background: var(--color-surface,#fff);
+  color: var(--color-primary-text,var(--school-forest)) !important;
   font-family: inherit;
   font-weight: 700;
   font-size: 0.88rem;
@@ -2699,7 +2699,7 @@ html.school-loading body {
 .school-profile-print:hover,
 .school-profile-print:focus-visible {
   background: var(--school-forest);
-  color: #fff !important;
+  color: var(--color-on-primary,#fff) !important;
   box-shadow: 0 8px 18px rgba(26, 77, 62, 0.28);
 }
 .school-profile-hero {
@@ -2712,7 +2712,7 @@ html.school-loading body {
   padding: 1.5rem;
   margin-bottom: 1.4rem;
   overflow: hidden;
-  color: #fff;
+  color: var(--color-on-primary,#fff);
   background:
     radial-gradient(120% 160% at 8% -35%, rgba(232, 192, 120, 0.3), transparent 55%),
     linear-gradient(135deg, var(--school-forest-deep) 0%, var(--school-forest) 55%, var(--school-forest-mid) 100%);
@@ -2736,8 +2736,8 @@ html.school-loading body {
   border-radius: 0.9rem;
   align-items: center;
   justify-content: center;
-  background: linear-gradient(160deg, #2d6f59, #14483a);
-  color: #fff;
+  background: linear-gradient(160deg, var(--color-primary-mid,#2d6f59), var(--color-primary-deep,#14483a));
+  color: var(--color-on-primary,#fff);
   font-size: 3.2rem;
   border: 5px solid #fff;
   box-shadow: 0 14px 28px rgba(0, 0, 0, 0.25);
@@ -2751,7 +2751,7 @@ html.school-loading body {
   object-fit: cover;
   border-radius: 0.9rem;
   border: 5px solid #fff;
-  background: #fff;
+  background: var(--color-surface,#fff);
   display: block;
   box-shadow: 0 14px 28px rgba(0, 0, 0, 0.25);
 }
@@ -2765,7 +2765,7 @@ html.school-loading body {
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.16);
   border: 1px solid rgba(255, 255, 255, 0.3);
-  color: #fff;
+  color: var(--color-on-primary,#fff);
   font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -2775,7 +2775,7 @@ html.school-loading body {
   font-family: var(--school-font-display);
   margin: 0.6rem 0 0;
   font-size: clamp(1.4rem, 2.4vw, 2rem);
-  color: #fff;
+  color: var(--color-on-primary,#fff);
 }
 .school-profile-hero h1::after {
   content: "";
@@ -2784,7 +2784,7 @@ html.school-loading body {
   height: 4px;
   margin: 0.8rem 0 0.85rem;
   border-radius: 4px;
-  background: #e8c078;
+  background: var(--color-secondary-soft,#e8c078);
   box-shadow: 0 0 10px rgba(232, 192, 120, 0.55);
 }
 .school-profile-subject {
@@ -2805,7 +2805,7 @@ html.school-loading body {
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.12);
   border: 1px solid rgba(255, 255, 255, 0.24);
-  color: #fff !important;
+  color: var(--color-on-primary,#fff) !important;
   font-weight: 600;
   font-size: 0.88rem;
   text-decoration: none;
@@ -2815,7 +2815,7 @@ html.school-loading body {
 }
 .school-profile-contacts i { color: var(--school-amber-soft); }
 .school-profile-panel {
-  background: #fff;
+  background: var(--color-surface,#fff);
   border: 1px solid rgba(26, 77, 62, 0.08);
   border-radius: 1.25rem;
   padding: 1.3rem 1.4rem;
@@ -2829,7 +2829,7 @@ html.school-loading body {
   font-family: var(--school-font-display);
   font-size: 1.12rem;
   margin: 0 0 0.9rem;
-  color: var(--school-forest-deep);
+  color: var(--color-primary-text,var(--school-forest-deep));
   border-bottom: 2px solid var(--school-mist);
   padding-bottom: 0.6rem;
 }
@@ -2867,19 +2867,19 @@ html.school-loading body {
 
 .school-teacher-card .card-header {
   background: var(--school-forest);
-  color: #fff;
+  color: var(--color-on-primary,#fff);
   border: 0;
   font-weight: 600;
 }
 
 .school-teacher-card .card-title {
   font-size: 0.95rem;
-  color: var(--school-forest);
+  color: var(--color-primary-text,var(--school-forest));
   font-weight: 700;
 }
 
 .school-teacher-card .card-link {
-  color: var(--school-forest);
+  color: var(--color-primary-text,var(--school-forest));
   text-decoration: none;
 }
 
@@ -2894,7 +2894,7 @@ html.school-loading body {
   height: 190px;
   object-fit: contain;
   object-position: center top;
-  background: linear-gradient(180deg, #e7efe9, #d5e3df);
+  background: linear-gradient(180deg, var(--color-surface-alt,#e7efe9), var(--color-surface-alt,#d5e3df));
   border-radius: var(--school-radius);
   box-shadow: 0 8px 18px rgba(15, 47, 38, 0.12);
 }
@@ -2904,7 +2904,7 @@ html.school-loading body {
   align-items: center;
   gap: 0.9rem;
   padding: 0.85rem 1rem;
-  background: #fff;
+  background: var(--color-surface,#fff);
   border-radius: var(--school-radius);
   box-shadow: 0 8px 20px rgba(15, 47, 38, 0.08);
   text-decoration: none;
@@ -2928,7 +2928,7 @@ html.school-loading body {
   height: 3.1rem;
   border-radius: 50%;
   background: #1877f2;
-  color: #fff;
+  color: var(--color-on-primary,#fff);
   font-size: 1.35rem;
   box-shadow: 0 8px 16px rgba(24, 119, 242, 0.32);
   transition: transform 0.2s ease, box-shadow 0.2s ease;
@@ -2948,7 +2948,7 @@ html.school-loading body {
 }
 
 .school-home-facebook-copy strong {
-  color: var(--school-forest-deep);
+  color: var(--color-primary-text,var(--school-forest-deep));
   font-size: 0.98rem;
   line-height: 1.3;
 }
@@ -2959,7 +2959,7 @@ html.school-loading body {
 }
 
 .school-prayer-card {
-  background: #fff;
+  background: var(--color-surface,#fff);
   border-radius: var(--school-radius);
   box-shadow: 0 8px 20px rgba(15, 47, 38, 0.08);
   padding: 0.85rem 0.9rem 0.7rem;
@@ -2974,7 +2974,7 @@ html.school-loading body {
 }
 
 .school-prayer-place {
-  color: var(--school-forest-deep);
+  color: var(--color-primary-text,var(--school-forest-deep));
   font-weight: 700;
   font-size: 0.92rem;
   line-height: 1.3;
@@ -2982,7 +2982,7 @@ html.school-loading body {
 
 .school-prayer-place i {
   margin-right: 0.28rem;
-  color: var(--school-amber);
+  color: var(--color-secondary-text,var(--school-amber));
   font-size: 0.78rem;
 }
 
@@ -3006,7 +3006,7 @@ html.school-loading body {
 }
 
 .school-prayer-status.is-error {
-  color: #9b2c2c;
+  color: var(--color-danger,#9b2c2c);
   animation: none;
 }
 
@@ -3077,7 +3077,7 @@ html.school-loading body {
   align-items: center;
   gap: 0.9rem;
   padding: 0.85rem 1rem;
-  background: #fff;
+  background: var(--color-surface,#fff);
   border-radius: var(--school-radius);
   box-shadow: 0 8px 20px rgba(15, 47, 38, 0.08);
 }
@@ -3090,8 +3090,8 @@ html.school-loading body {
   height: 3.1rem;
   border: 0;
   border-radius: 50%;
-  background: linear-gradient(180deg, #2f7a4e 0%, #1a4d3e 100%);
-  color: #fff;
+  background: linear-gradient(180deg, #2f7a4e 0%, var(--color-primary,#1a4d3e) 100%);
+  color: var(--color-on-primary,#fff);
   font-size: 1.1rem;
   cursor: pointer;
   box-shadow: 0 8px 16px rgba(15, 47, 38, 0.28);
@@ -3113,8 +3113,8 @@ html.school-loading body {
 }
 
 .school-anthem.is-playing .school-anthem-play {
-  background: linear-gradient(180deg, #e8c078 0%, #c4892a 100%);
-  color: #2a1a05;
+  background: linear-gradient(180deg, var(--color-secondary-soft,#e8c078) 0%, var(--color-secondary,#c4892a) 100%);
+  color: var(--color-on-secondary,#2a1a05);
 }
 
 .school-anthem-copy {
@@ -3125,7 +3125,7 @@ html.school-loading body {
 }
 
 .school-anthem-copy strong {
-  color: var(--school-forest-deep);
+  color: var(--color-primary-text,var(--school-forest-deep));
   font-size: 0.98rem;
   line-height: 1.3;
 }
@@ -3138,12 +3138,12 @@ html.school-loading body {
 .school-anthem-time {
   font-variant-numeric: tabular-nums;
   font-weight: 700;
-  color: var(--school-forest) !important;
+  color: var(--color-primary-text,var(--school-forest)) !important;
 }
 
 .school-prayer-name {
   font-weight: 700;
-  color: var(--school-forest);
+  color: var(--color-primary-text,var(--school-forest));
   font-size: 0.88rem;
 }
 
@@ -3178,7 +3178,7 @@ html.school-loading body {
 .school-home-hotline-card {
   margin: 0;
   overflow: hidden;
-  background: #fff;
+  background: var(--color-surface,#fff);
   border-radius: var(--school-radius);
   box-shadow: 0 8px 20px rgba(15, 47, 38, 0.08);
 }
@@ -3190,7 +3190,7 @@ html.school-loading body {
 }
 
 .quick-stats .stat {
-  background: #fff;
+  background: var(--color-surface,#fff);
   border-radius: var(--school-radius);
   padding: 1rem;
   text-align: center;
@@ -3200,7 +3200,7 @@ html.school-loading body {
 .quick-stats .stat strong {
   display: block;
   font-size: 1.6rem;
-  color: var(--school-forest);
+  color: var(--color-primary-text,var(--school-forest));
 }
 
 .links {
@@ -3217,7 +3217,7 @@ html.school-loading body {
 
 .links li:before {
   content: "›";
-  color: var(--school-amber);
+  color: var(--color-secondary-text,var(--school-amber));
   margin-right: 0.65rem;
   font-size: 1.15rem;
   font-weight: 700;
@@ -3230,7 +3230,7 @@ html.school-loading body {
 }
 
 .links a:hover {
-  color: var(--school-forest) !important;
+  color: var(--color-primary-text,var(--school-forest)) !important;
 }
 
 @media (max-width: 991px) {
@@ -3282,7 +3282,7 @@ html.school-loading body {
     linear-gradient(125deg, var(--school-forest-deep) 0%, var(--school-forest) 58%, var(--school-forest-mid) 100%) !important;
   background-size: cover !important;
   animation: none !important;
-  color: #fff;
+  color: var(--color-on-primary,#fff);
 }
 
 .school-page-hero-inner,
@@ -3301,7 +3301,7 @@ html.school-loading body {
   font-family: var(--school-font-bn);
   font-size: var(--school-type-display);
   font-weight: 700;
-  color: #fff !important;
+  color: var(--color-on-primary,#fff) !important;
   margin: 0;
   line-height: 1.25;
 }
@@ -3387,7 +3387,7 @@ html.school-loading body {
 .adm-nav .nav-link:hover,
 .adm-nav .nav-link.is-active {
   background: var(--school-amber);
-  color: #1f1608 !important;
+  color: var(--color-on-secondary,#1f1608) !important;
 }
 
 .adm-auth {
@@ -3407,7 +3407,7 @@ html.school-loading body {
   margin: 0 0 0.35rem;
   font-size: 1.25rem;
   font-weight: 700;
-  color: var(--school-forest-deep);
+  color: var(--color-primary-text,var(--school-forest-deep));
 }
 
 .adm-auth-card > p,
@@ -3433,7 +3433,7 @@ html.school-loading body {
 .adm-list-filter .btn {
   background: var(--school-forest);
   border-color: var(--school-forest);
-  color: #fff;
+  color: var(--color-on-primary,#fff);
   font-weight: 700;
   border-radius: 999px;
   padding: 0.55rem 1.2rem;
@@ -3444,7 +3444,7 @@ html.school-loading body {
 .adm-list-filter .btn:hover {
   background: var(--school-forest-mid);
   border-color: var(--school-forest-mid);
-  color: #fff;
+  color: var(--color-on-primary,#fff);
 }
 
 .adm-auth-links {
@@ -3453,7 +3453,7 @@ html.school-loading body {
   gap: 0.45rem 1rem;
   margin: 1rem 0 0;
   padding-top: 0.9rem;
-  border-top: 1px solid #e4eee9;
+  border-top: 1px solid var(--color-border,#e4eee9);
   font-size: 0.9rem;
 }
 
@@ -3465,8 +3465,8 @@ html.school-loading body {
 }
 
 .adm-step-card {
-  background: #fff;
-  border: 1px solid #e4eee9;
+  background: var(--color-surface,#fff);
+  border: 1px solid var(--color-border,#e4eee9);
   border-radius: 0.85rem;
   padding: 0.9rem 0.95rem;
   box-shadow: 0 8px 22px rgba(15, 47, 38, 0.05);
@@ -3475,7 +3475,7 @@ html.school-loading body {
 .adm-step-card strong {
   display: block;
   margin: 0.35rem 0 0.2rem;
-  color: var(--school-forest-deep);
+  color: var(--color-primary-text,var(--school-forest-deep));
   font-size: 0.95rem;
 }
 
@@ -3492,7 +3492,7 @@ html.school-loading body {
   height: 1.7rem;
   border-radius: 0.4rem;
   background: var(--school-forest);
-  color: #fff;
+  color: var(--color-on-primary,#fff);
   font-size: 0.78rem;
   font-weight: 700;
 }
@@ -3504,15 +3504,15 @@ html.school-loading body {
 }
 
 .adm-portal-card {
-  background: #fff;
-  border: 1px solid #e4eee9;
+  background: var(--color-surface,#fff);
+  border: 1px solid var(--color-border,#e4eee9);
   border-radius: 1rem;
   padding: 1.2rem 1.25rem;
   box-shadow: var(--school-shadow);
 }
 
 .adm-portal-card i {
-  color: var(--school-forest);
+  color: var(--color-primary-text,var(--school-forest));
   font-size: 1.25rem;
   margin-bottom: 0.45rem;
 }
@@ -3520,7 +3520,7 @@ html.school-loading body {
 .adm-portal-card h2 {
   margin: 0 0 0.35rem;
   font-size: 1.12rem;
-  color: var(--school-forest-deep);
+  color: var(--color-primary-text,var(--school-forest-deep));
 }
 
 .adm-portal-card p {
@@ -3562,8 +3562,8 @@ html.school-loading body {
 
 .adm-list-table-wrap {
   overflow: auto;
-  background: #fff;
-  border: 1px solid #e4eee9;
+  background: var(--color-surface,#fff);
+  border: 1px solid var(--color-border,#e4eee9);
   border-radius: 1rem;
   box-shadow: var(--school-shadow);
 }
@@ -3583,8 +3583,8 @@ html.school-loading body {
 }
 
 .adm-list-table thead th {
-  background: #f3f8f5;
-  color: var(--school-forest-deep);
+  background: var(--color-surface-alt,#f3f8f5);
+  color: var(--color-primary-text,var(--school-forest-deep));
   font-weight: 700;
   white-space: nowrap;
 }
@@ -3598,16 +3598,16 @@ html.school-loading body {
   min-width: 52px;
   height: 64px;
   object-fit: contain;
-  border: 1px solid #d5e3dc;
+  border: 1px solid var(--color-border,#d5e3dc);
   border-radius: 0.3rem;
-  background: #f4f8f6;
+  background: var(--color-surface-alt,#f4f8f6);
 }
 
 .adm-empty {
   text-align: center;
   padding: 1.4rem 1rem;
   background: #fff8e8;
-  border: 1px dashed #c4892a;
+  border: 1px dashed var(--color-secondary,#c4892a);
   border-radius: 0.8rem;
   color: #4a3a18;
 }
@@ -3619,7 +3619,7 @@ html.school-loading body {
     height: auto !important;
     margin: 0 !important;
     padding: 0 !important;
-    background: #fff !important;
+    background: var(--color-surface,#fff) !important;
     overflow: visible !important;
   }
   body.school-site:has(.adm-list-table-wrap) .school-shell {
@@ -3629,12 +3629,12 @@ html.school-loading body {
     margin: 0 !important;
     box-shadow: none !important;
     backdrop-filter: none !important;
-    background: #fff !important;
+    background: var(--color-surface,#fff) !important;
   }
   body.school-site:has(.adm-list-table-wrap) .adm-page,
   body.school-site:has(.adm-list-table-wrap) .adm-wrap {
     padding: 0 !important;
-    background: #fff !important;
+    background: var(--color-surface,#fff) !important;
   }
   body.school-site:has(.adm-list-table-wrap) .adm-wrap .container {
     max-width: none !important;
@@ -3654,7 +3654,7 @@ html.school-loading body {
     gap: 3mm;
     margin: 0 0 3mm;
     padding: 0 0 2.5mm;
-    border-bottom: 0.4mm solid #1a4d3e;
+    border-bottom: 0.4mm solid var(--color-primary,#1a4d3e);
   }
   body.school-site:has(.adm-list-table-wrap) .adm-list-print-head img {
     width: 14mm;
@@ -3664,7 +3664,7 @@ html.school-loading body {
   body.school-site:has(.adm-list-table-wrap) .adm-list-print-head strong {
     display: block;
     font-size: 13pt;
-    color: #0f2f26;
+    color: var(--color-primary-text,#0f2f26);
     line-height: 1.25;
   }
   body.school-site:has(.adm-list-table-wrap) .adm-list-print-head span,
@@ -3672,7 +3672,7 @@ html.school-loading body {
     display: block;
     font-style: normal;
     font-size: 8.5pt;
-    color: #3d5a50;
+    color: var(--color-text-muted,#3d5a50);
   }
   body.school-site:has(.adm-list-table-wrap) .adm-list-table-wrap {
     overflow: visible !important;
@@ -3747,7 +3747,7 @@ html.school-loading body {
   left: -12000px;
   top: 0;
   width: 794px;
-  background: #fff;
+  background: var(--color-surface,#fff);
   z-index: -1;
   pointer-events: none;
 }
@@ -3758,8 +3758,8 @@ html.school-loading body {
   padding: 45px !important;
   box-sizing: border-box !important;
   box-shadow: none !important;
-  border: 1px solid #1a4d3e !important;
-  background: #fff !important;
+  border: 1px solid var(--color-primary,#1a4d3e) !important;
+  background: var(--color-surface,#fff) !important;
 }
 .adm-a4-pdf-sheet .adm-a4-head {
   display: flex !important;
@@ -3843,13 +3843,13 @@ html.school-loading body {
   margin: 0 auto;
   padding: 12mm;
   box-sizing: border-box;
-  background: #fff;
-  color: #1a2a24;
+  background: var(--color-surface,#fff);
+  color: var(--color-text-primary,#1a2a24);
   font-family: var(--school-font-bn);
   font-size: 11px;
   line-height: 1.35;
   box-shadow: 0 18px 48px rgba(15, 47, 38, 0.12);
-  border: 1.5px solid #1a4d3e;
+  border: 1.5px solid var(--color-primary,#1a4d3e);
 }
 .adm-a4-head {
   display: grid;
@@ -3870,18 +3870,18 @@ html.school-loading body {
   font-family: var(--school-font-display);
   font-size: 14px;
   font-weight: 700;
-  color: var(--school-forest-deep);
+  color: var(--color-primary-text,var(--school-forest-deep));
   line-height: 1.2;
 }
 .adm-a4-en {
   margin: 1px 0 2px;
   font-weight: 600;
-  color: var(--school-forest-mid);
+  color: var(--color-primary-text,var(--school-forest-mid));
   font-size: 11px;
 }
 .adm-a4-brand p {
   margin: 0;
-  color: #3d5a50;
+  color: var(--color-text-muted,#3d5a50);
   font-size: 10px;
   line-height: 1.35;
 }
@@ -3899,8 +3899,8 @@ html.school-loading body {
   min-width: 24mm;
   min-height: 24mm;
   padding: 1.5px;
-  border: 1px solid #1a4d3e;
-  background: #fff;
+  border: 1px solid var(--color-primary,#1a4d3e);
+  background: var(--color-surface,#fff);
   box-sizing: border-box;
   color: inherit;
   text-decoration: none;
@@ -3917,8 +3917,8 @@ html.school-loading body {
   height: 28mm;
   min-width: 22mm;
   min-height: 28mm;
-  border: 1.5px solid #1a4d3e;
-  background: #f4f8f6;
+  border: 1.5px solid var(--color-primary,#1a4d3e);
+  background: var(--color-surface-alt,#f4f8f6);
   overflow: hidden;
 }
 .adm-a4-photo img {
@@ -3934,20 +3934,20 @@ html.school-loading body {
   text-align: center;
   background: #143d32;
   color: #f7f3ea;
-  border: 1px solid #0f2f26;
+  border: 1px solid var(--color-primary-deep,#0f2f26);
 }
 .adm-a4-banner h2 {
   margin: 0;
   font-size: 16px;
   font-weight: 700;
-  color: #fff;
+  color: var(--color-on-primary,#fff);
   letter-spacing: 0.06em;
 }
 .adm-a4-banner p {
   margin: 1px 0 0;
   font-size: 13px;
   font-weight: 600;
-  color: #e8c078;
+  color: var(--color-secondary-soft,#e8c078);
 }
 .adm-a4-grid {
   display: grid;
@@ -3966,8 +3966,8 @@ html.school-loading body {
   padding: 0 0 3px 7px;
   font-size: 12px;
   font-weight: 700;
-  color: var(--school-forest-deep);
-  border-bottom: 1px solid #d5e3dc;
+  color: var(--color-primary-text,var(--school-forest-deep));
+  border-bottom: 1px solid var(--color-border,#d5e3dc);
   border-left: 3px solid var(--school-amber);
 }
 .adm-a4-fields {
@@ -3989,7 +3989,7 @@ html.school-loading body {
 .adm-a4-fields tr:last-child td { border-bottom: 0; }
 .adm-a4-fields th {
   width: 34%;
-  color: #5a6f66;
+  color: var(--color-text-muted,#5a6f66);
   font-weight: 600;
   font-size: 10px;
   text-align: left;
@@ -3998,7 +3998,7 @@ html.school-loading body {
 .adm-a4-fields td {
   width: 66%;
   font-weight: 600;
-  color: #1a2a24;
+  color: var(--color-text-primary,#1a2a24);
   overflow-wrap: anywhere;
   word-break: break-word;
 }
@@ -4014,7 +4014,7 @@ html.school-loading body {
 .adm-a4-note {
   margin: 2em 0 0;
   padding: 4px 7px;
-  border: 1px dashed #c4892a;
+  border: 1px dashed var(--color-secondary,#c4892a);
   background: #fffaf0;
   font-size: 10px;
   color: #4a3a18;
@@ -4032,20 +4032,20 @@ html.school-loading body {
   text-align: center;
   font-size: 10px;
   font-weight: 700;
-  color: var(--school-forest-deep);
+  color: var(--color-primary-text,var(--school-forest-deep));
 }
 .adm-a4-line {
   display: block;
   margin: 0 0 4px;
   width: 100%;
-  border-top: 1px solid #1a4d3e;
+  border-top: 1px solid var(--color-primary,#1a4d3e);
   margin-top: 15mm;
 }
 .adm-a4-date {
   order: 3;
   grid-column: 1 / -1;
   font-weight: 600;
-  color: #5a6f66 !important;
+  color: var(--color-text-muted,#5a6f66) !important;
   padding-bottom: 2px;
 }
 
@@ -4072,7 +4072,7 @@ html.school-loading body {
     height: auto !important;
     margin: 0 !important;
     padding: 0 !important;
-    background: #fff !important;
+    background: var(--color-surface,#fff) !important;
   }
   body:has(.adm-a4-sheet) .school-shell {
     overflow: visible !important;
@@ -4083,7 +4083,7 @@ html.school-loading body {
     box-shadow: none !important;
   }
   .adm-a4-wrap {
-    background: #fff !important;
+    background: var(--color-surface,#fff) !important;
     padding: 0 !important;
     margin: 0 !important;
     width: 100% !important;
@@ -4094,7 +4094,7 @@ html.school-loading body {
     min-height: 0 !important;
     margin: 0 !important;
     padding: 0 !important;
-    border: 1px solid #1a4d3e;
+    border: 1px solid var(--color-primary,#1a4d3e);
     box-shadow: none;
     font-size: 10px;
     line-height: 1.25;
@@ -4186,7 +4186,7 @@ html.school-loading body {
   background:
     linear-gradient(120deg, rgba(15, 47, 38, 0.94), rgba(36, 107, 84, 0.88)),
     radial-gradient(ellipse at 88% 20%, rgba(232, 192, 120, 0.32), transparent 52%);
-  color: #fff;
+  color: var(--color-on-primary,#fff);
   padding: 2rem 0 1.75rem;
 }
 
@@ -4216,7 +4216,7 @@ html.school-loading body {
 }
 
 .adm-sheet {
-  background: #fff;
+  background: var(--color-surface,#fff);
   border-radius: 1rem;
   box-shadow: var(--school-shadow);
   padding: clamp(1.1rem, 2.5vw, 2rem);
@@ -4235,11 +4235,11 @@ html.school-loading body {
 }
 
 .adm-block {
-  border: 1px solid #e4eee9;
+  border: 1px solid var(--color-border,#e4eee9);
   border-radius: 0.9rem;
   overflow: hidden;
   margin-bottom: 1.25rem;
-  background: #fff;
+  background: var(--color-surface,#fff);
 }
 
 .adm-block-head {
@@ -4247,7 +4247,7 @@ html.school-loading body {
   gap: 0.85rem;
   align-items: flex-start;
   padding: 0.95rem 1.1rem;
-  background: linear-gradient(90deg, #f3f8f5, #fff);
+  background: linear-gradient(90deg, var(--color-surface-alt,#f3f8f5), var(--color-surface,#fff));
   border-bottom: 1px solid #e8f0ec;
 }
 
@@ -4257,7 +4257,7 @@ html.school-loading body {
   display: grid;
   place-items: center;
   background: var(--school-forest);
-  color: #fff;
+  color: var(--color-on-primary,#fff);
   border-radius: 0.55rem;
   font-weight: 700;
   font-size: 0.95rem;
@@ -4266,7 +4266,7 @@ html.school-loading body {
 .adm-block-head h2 {
   font-size: 1.12rem;
   font-weight: 700;
-  color: var(--school-forest-deep);
+  color: var(--color-primary-text,var(--school-forest-deep));
   margin: 0;
 }
 
@@ -4282,7 +4282,7 @@ html.school-loading body {
 
 .adm-subcard {
   background: var(--school-paper);
-  border: 1px solid #e4eee9;
+  border: 1px solid var(--color-border,#e4eee9);
   border-radius: 0.75rem;
   padding: 1rem 1rem 0.35rem;
   height: 100%;
@@ -4291,10 +4291,10 @@ html.school-loading body {
 .adm-subcard h3 {
   font-size: 1rem;
   font-weight: 700;
-  color: var(--school-forest);
+  color: var(--color-primary-text,var(--school-forest));
   margin: 0 0 0.9rem;
   padding-bottom: 0.45rem;
-  border-bottom: 1px solid #dce8e2;
+  border-bottom: 1px solid var(--color-border,#dce8e2);
 }
 
 .adm-form .form-label {
@@ -4306,11 +4306,11 @@ html.school-loading body {
 
 .adm-form .form-control,
 .adm-form .form-select {
-  border: 1px solid #d5e3dc;
+  border: 1px solid var(--color-border,#d5e3dc);
   border-radius: 0.55rem;
   padding: 0.62rem 0.8rem;
   color: var(--school-ink);
-  background-color: #fff;
+  background-color: var(--color-surface,#fff);
 }
 
 .adm-form .form-control:focus,
@@ -4321,37 +4321,37 @@ html.school-loading body {
 
 .adm-form .form-control.is-valid,
 .adm-form .form-select.is-valid {
-  border-color: var(--bs-form-valid-border-color, #198754);
+  border-color: var(--bs-form-valid-border-color, var(--color-success,#198754));
 }
 
 .adm-form .form-control.is-valid:focus,
 .adm-form .form-select.is-valid:focus {
-  border-color: var(--bs-form-valid-border-color, #198754);
+  border-color: var(--bs-form-valid-border-color, var(--color-success,#198754));
   box-shadow: 0 0 0 0.25rem rgba(var(--bs-success-rgb, 25, 135, 84), 0.25);
 }
 
 .adm-form .form-control.is-invalid,
 .adm-form .form-select.is-invalid {
-  border-color: var(--bs-form-invalid-border-color, #dc3545);
+  border-color: var(--bs-form-invalid-border-color, var(--color-danger,#dc3545));
 }
 
 .adm-form .form-control.is-invalid:focus,
 .adm-form .form-select.is-invalid:focus {
-  border-color: var(--bs-form-invalid-border-color, #dc3545);
+  border-color: var(--bs-form-invalid-border-color, var(--color-danger,#dc3545));
   box-shadow: 0 0 0 0.25rem rgba(var(--bs-danger-rgb, 220, 53, 69), 0.25);
 }
 
 .adm-form .form-check-input.is-valid {
-  border-color: var(--bs-form-valid-border-color, #198754);
+  border-color: var(--bs-form-valid-border-color, var(--color-success,#198754));
 }
 
 .adm-form .form-check-input.is-valid:checked {
-  background-color: var(--bs-form-valid-color, #198754);
-  border-color: var(--bs-form-valid-color, #198754);
+  background-color: var(--bs-form-valid-color, var(--color-success,#198754));
+  border-color: var(--bs-form-valid-color, var(--color-success,#198754));
 }
 
 .adm-form .form-check-input.is-invalid {
-  border-color: var(--bs-form-invalid-border-color, #dc3545);
+  border-color: var(--bs-form-invalid-border-color, var(--color-danger,#dc3545));
 }
 
 .adm-form .form-check-input.is-valid:focus,
@@ -4369,7 +4369,7 @@ html.school-loading body {
 }
 
 .adm-form .required {
-  color: #b42318;
+  color: var(--color-danger,#b42318);
 }
 
 .adm-photo {
@@ -4384,7 +4384,7 @@ html.school-loading body {
   height: 137px;
   border: 1px dashed #b7cfc4;
   border-radius: 0.4rem;
-  background: #f4f8f6;
+  background: var(--color-surface-alt,#f4f8f6);
   overflow: hidden;
   display: grid;
   place-items: center;
@@ -4417,7 +4417,7 @@ html.school-loading body {
 .adm-submit .btn-sweet {
   background: var(--school-forest);
   border-color: var(--school-forest);
-  color: #fff;
+  color: var(--color-on-primary,#fff);
   font-weight: 700;
   border-radius: 999px;
   padding: 0.7rem 1.5rem;
@@ -4427,7 +4427,7 @@ html.school-loading body {
 .adm-submit .btn-sweet:focus {
   background: var(--school-forest-mid);
   border-color: var(--school-forest-mid);
-  color: #fff;
+  color: var(--color-on-primary,#fff);
 }
 
 .adm-submit .btn-sweet:disabled {
@@ -4435,7 +4435,7 @@ html.school-loading body {
 }
 
 .adm-form a {
-  color: var(--school-forest-mid);
+  color: var(--color-primary-text,var(--school-forest-mid));
   font-weight: 600;
 }
 
@@ -4476,7 +4476,7 @@ html.school-loading body {
 .school-attendance-tabs {
   display: flex;
   gap: 0.5rem;
-  background: #fff;
+  background: var(--color-surface,#fff);
   padding: 0.4rem;
   border-radius: 999px;
   width: fit-content;
@@ -4489,27 +4489,27 @@ html.school-loading body {
   min-width: 5.5rem;
   padding: 0.45rem 1.1rem;
   border-radius: 999px;
-  color: var(--school-forest-deep);
+  color: var(--color-primary-text,var(--school-forest-deep));
   text-decoration: none;
   font-weight: 600;
 }
-.school-attendance-tab:hover { color: var(--school-forest-mid); }
+.school-attendance-tab:hover { color: var(--color-primary-text,var(--school-forest-mid)); }
 .school-attendance-tab.is-active {
   background: var(--school-forest);
-  color: #fff;
+  color: var(--color-on-primary,#fff);
 }
 .school-attendance-filters {
   border-radius: var(--school-radius);
 }
 .school-attendance-submit {
   background: var(--school-forest);
-  color: #fff;
+  color: var(--color-on-primary,#fff);
   font-weight: 600;
   padding: 0.55rem 1rem;
 }
-.school-attendance-submit:hover { background: var(--school-forest-deep); color: #fff; }
+.school-attendance-submit:hover { background: var(--school-forest-deep); color: var(--color-on-primary,#fff); }
 .school-attendance-empty {
-  background: #fff;
+  background: var(--color-surface,#fff);
   border-radius: var(--school-radius);
   padding: 2.5rem 1.5rem;
   text-align: center;
@@ -4517,7 +4517,7 @@ html.school-loading body {
   box-shadow: 0 8px 24px rgba(15, 47, 38, 0.06);
 }
 .school-att-stat {
-  background: #fff;
+  background: var(--color-surface,#fff);
   border-radius: var(--school-radius);
   padding: 1rem 1.1rem;
   box-shadow: 0 8px 24px rgba(15, 47, 38, 0.06);
@@ -4531,9 +4531,9 @@ html.school-loading body {
   font-size: 1.7rem;
   line-height: 1.2;
 }
-.school-att-stat.is-present strong { color: #1f7a4d; }
-.school-att-stat.is-absent strong { color: #b42318; }
-.school-att-stat.is-late strong { color: #b54708; }
+.school-att-stat.is-present strong { color: var(--color-success,#1f7a4d); }
+.school-att-stat.is-absent strong { color: var(--color-danger,#b42318); }
+.school-att-stat.is-late strong { color: var(--color-warning,#b54708); }
 .school-att-heading {
   font-size: 1.15rem;
   font-weight: 700;
@@ -4553,7 +4553,7 @@ html.school-loading body {
 }
 .school-att-cal-cell {
   min-height: 4.4rem;
-  background: #fff;
+  background: var(--color-surface,#fff);
   border-radius: 0.7rem;
   padding: 0.4rem;
   text-decoration: none;
@@ -4568,14 +4568,14 @@ html.school-loading body {
 .school-att-cal-num { font-weight: 700; }
 .school-att-cal-dots { display: flex; gap: 0.25rem; font-size: 0.72rem; }
 .school-att-cal-dots i { font-style: normal; font-weight: 700; }
-.school-att-cal-dots .is-present { color: #1f7a4d; }
-.school-att-cal-dots .is-absent { color: #b42318; }
-.school-att-cal-dots .is-late { color: #b54708; }
+.school-att-cal-dots .is-present { color: var(--color-success,#1f7a4d); }
+.school-att-cal-dots .is-absent { color: var(--color-danger,#b42318); }
+.school-att-cal-dots .is-late { color: var(--color-warning,#b54708); }
 .school-att-month-card {
   display: flex;
   flex-direction: column;
   gap: 0.2rem;
-  background: #fff;
+  background: var(--color-surface,#fff);
   border-radius: var(--school-radius);
   padding: 1rem;
   text-decoration: none;
@@ -4587,7 +4587,7 @@ html.school-loading body {
 .school-att-table-card { border-radius: var(--school-radius); overflow: hidden; }
 .school-att-table thead th {
   background: var(--school-forest-deep);
-  color: #fff;
+  color: var(--color-on-primary,#fff);
   font-weight: 600;
   border: 0;
 }
@@ -4598,10 +4598,10 @@ html.school-loading body {
   font-size: 0.85rem;
   font-weight: 600;
 }
-.school-att-badge.is-present { background: #e8f6ee; color: #1f7a4d; }
-.school-att-badge.is-absent { background: #fde8e6; color: #b42318; }
-.school-att-badge.is-late { background: #fef4e6; color: #b54708; }
-.school-att-badge.is-muted { background: #eef1f0; color: #5a6f66; }
+.school-att-badge.is-present { background: #e8f6ee; color: var(--color-success,#1f7a4d); }
+.school-att-badge.is-absent { background: #fde8e6; color: var(--color-danger,#b42318); }
+.school-att-badge.is-late { background: #fef4e6; color: var(--color-warning,#b54708); }
+.school-att-badge.is-muted { background: #eef1f0; color: var(--color-text-muted,#5a6f66); }
 
 @media (max-width: 767px) {
   .school-attendance-tabs { width: 100%; }
@@ -4614,13 +4614,13 @@ html.school-loading body {
 .school-result-filters { border-radius: var(--school-radius); }
 .school-result-submit {
   background: var(--school-forest);
-  color: #fff;
+  color: var(--color-on-primary,#fff);
   font-weight: 600;
   padding: 0.55rem 1rem;
 }
-.school-result-submit:hover { background: var(--school-forest-deep); color: #fff; }
+.school-result-submit:hover { background: var(--school-forest-deep); color: var(--color-on-primary,#fff); }
 .school-result-empty {
-  background: #fff;
+  background: var(--color-surface,#fff);
   border-radius: var(--school-radius);
   padding: 2.5rem 1.5rem;
   text-align: center;
@@ -4628,30 +4628,30 @@ html.school-loading body {
   box-shadow: 0 8px 24px rgba(15, 47, 38, 0.06);
 }
 .school-result-stat {
-  background: #fff;
+  background: var(--color-surface,#fff);
   border-radius: var(--school-radius);
   padding: 1rem 1.15rem;
   box-shadow: 0 8px 24px rgba(15, 47, 38, 0.06);
 }
 .school-result-stat span { display: block; color: var(--school-muted); }
-.school-result-stat strong { font-size: 1.7rem; color: var(--school-forest-deep); }
+.school-result-stat strong { font-size: 1.7rem; color: var(--color-primary-text,var(--school-forest-deep)); }
 .school-result-list-card, .school-marksheet {
   border-radius: var(--school-radius);
-  background: #fff;
+  background: var(--color-surface,#fff);
   overflow: hidden;
 }
 .school-result-table thead th {
   background: var(--school-forest-deep);
-  color: #fff;
+  color: var(--color-on-primary,#fff);
   border: 0;
   white-space: nowrap;
 }
 .school-result-name {
   font-weight: 600;
-  color: var(--school-forest-deep);
+  color: var(--color-primary-text,var(--school-forest-deep));
   text-decoration: none;
 }
-.school-result-name:hover { color: var(--school-forest-mid); }
+.school-result-name:hover { color: var(--color-primary-text,var(--school-forest-mid)); }
 .school-grade-pill {
   display: inline-block;
   min-width: 2.4rem;
@@ -4661,9 +4661,9 @@ html.school-loading body {
   font-weight: 700;
   font-size: 0.85rem;
 }
-.school-grade-pill.is-top { background: #e8f6ee; color: #1f7a4d; }
+.school-grade-pill.is-top { background: #e8f6ee; color: var(--color-success,#1f7a4d); }
 .school-grade-pill.is-pass { background: #eef4ff; color: #1849a9; }
-.school-grade-pill.is-fail { background: #fde8e6; color: #b42318; }
+.school-grade-pill.is-fail { background: #fde8e6; color: var(--color-danger,#b42318); }
 .school-marksheet { padding: 1.4rem 1.5rem 1.7rem; box-shadow: 0 12px 32px rgba(15, 47, 38, 0.08); }
 .school-marksheet-head {
   display: flex;
@@ -4689,7 +4689,7 @@ html.school-loading body {
   height: 110px;
   object-fit: cover;
   border-radius: 0.6rem;
-  border: 1px solid #d5e2db;
+  border: 1px solid var(--color-border,#d5e2db);
 }
 .school-marksheet-meta dl {
   display: grid;
@@ -4713,7 +4713,7 @@ html.school-loading body {
 }
 .school-marksheet-title h2, .school-marksheet-exam-heading h2 {
   margin: 0;
-  color: var(--school-forest-deep);
+  color: var(--color-primary-text,var(--school-forest-deep));
   font-size: 1.05rem;
 }
 .school-marksheet-title span, .school-marksheet-exam-heading span { color: var(--school-muted); font-weight: 600; }
@@ -4725,13 +4725,13 @@ html.school-loading body {
 }
 .school-marksheet-summary > div {
   padding: 0.55rem 0.7rem;
-  border: 1px solid #dbe7e0;
+  border: 1px solid var(--color-border,#dbe7e0);
   border-radius: 0.35rem;
-  background: #fbfdfc;
+  background: var(--color-surface-alt,#fbfdfc);
 }
 .school-marksheet-summary span { display: block; color: var(--school-muted); font-size: 0.78rem; }
-.school-marksheet-summary strong { color: #173c31; font-size: 1rem; }
-.school-marksheet-summary strong.is-fail { color: #b42318; }
+.school-marksheet-summary strong { color: var(--color-primary-text,#173c31); font-size: 1rem; }
+.school-marksheet-summary strong.is-fail { color: var(--color-danger,#b42318); }
 .school-marksheet-summary strong.is-pass { color: #187044; }
 .school-marksheet-exam-heading {
   display: flex;
@@ -4746,7 +4746,7 @@ html.school-loading body {
 .school-marksheet-table th, .school-marksheet-table td { vertical-align: middle; }
 .school-marksheet-table th:not(:first-child), .school-marksheet-table td:not(:first-child) { text-align: center; }
 .school-marksheet-table td:first-child { font-weight: 600; }
-.school-marksheet-table tfoot th { background: #e8f1eb; color: #173c31; }
+.school-marksheet-table tfoot th { background: var(--color-surface-alt,#e8f1eb); color: var(--color-primary-text,#173c31); }
 .school-subject-note { display: block; color: var(--school-muted); font-size: 0.72rem; font-weight: 400; }
 .school-grade-scale {
   display: flex;
@@ -4755,12 +4755,12 @@ html.school-loading body {
   gap: 0.35rem 0.8rem;
   padding: 0.65rem 0.75rem;
   margin-top: 0.8rem;
-  border: 1px solid #dbe7e0;
+  border: 1px solid var(--color-border,#dbe7e0);
   color: #33443a;
   font-size: 0.78rem;
 }
-.school-grade-scale strong { color: var(--school-forest-deep); }
-.school-marksheet-failed { margin: 0.75rem 0 0; color: #b42318; }
+.school-grade-scale strong { color: var(--color-primary-text,var(--school-forest-deep)); }
+.school-marksheet-failed { margin: 0.75rem 0 0; color: var(--color-danger,#b42318); }
 .school-marksheet-note { margin-top: 0.9rem; color: var(--school-muted); }
 @media (max-width: 767px) {
   .school-marksheet-meta, .school-marksheet-meta dl {
@@ -4778,7 +4778,7 @@ html.school-loading body {
   }
   html,
   body.school-site {
-    background: #fff !important;
+    background: var(--color-surface,#fff) !important;
     height: auto !important;
     margin: 0 !important;
     padding: 0 !important;
@@ -4789,7 +4789,7 @@ html.school-loading body {
   .school-shell {
     max-width: none;
     margin: 0;
-    background: #fff !important;
+    background: var(--color-surface,#fff) !important;
     box-shadow: none;
   }
   .school-result .container { max-width: none; width: 100%; padding: 0 !important; }
@@ -4833,8 +4833,8 @@ html.school-loading body {
   .school-marksheet-table th, .school-marksheet-table td { padding: 1.4mm 1.7mm; }
   .school-marksheet-table thead { display: table-header-group; }
   .school-marksheet-table tr { break-inside: avoid; }
-  .school-marksheet-table thead th { background: #e8f1eb !important; color: #173c31 !important; }
-  .school-marksheet-table tfoot th { background: #e8f1eb !important; color: #173c31 !important; }
+  .school-marksheet-table thead th { background: var(--color-surface-alt,#e8f1eb) !important; color: var(--color-primary-text,#173c31) !important; }
+  .school-marksheet-table tfoot th { background: var(--color-surface-alt,#e8f1eb) !important; color: var(--color-primary-text,#173c31) !important; }
   .school-grade-scale { gap: 1mm 4mm; padding: 2mm; margin-top: 2mm; font-size: 7pt; }
   .school-roll-marksheet + .school-roll-marksheet { break-before: page; }
 
@@ -4856,7 +4856,7 @@ html.school-loading body {
     gap: 8px;
     padding-bottom: 4mm;
     margin-bottom: 3mm;
-    border-bottom: 2px solid #1a4d3e;
+    border-bottom: 2px solid var(--color-primary,#1a4d3e);
   }
   .school-profile-print-head img {
     width: 14mm;
@@ -4868,14 +4868,14 @@ html.school-loading body {
     font-family: var(--school-font-display);
     font-size: 14pt;
     font-weight: 700;
-    color: #0f2f26;
+    color: var(--color-primary-text,#0f2f26);
     line-height: 1.2;
   }
   .school-profile-print-en,
   .school-profile-print-meta {
     margin: 1px 0 0;
     font-size: 8.5pt;
-    color: #3d5a50;
+    color: var(--color-text-muted,#3d5a50);
   }
   .school-profile-print-banner {
     display: block;
@@ -4885,7 +4885,7 @@ html.school-loading body {
     font-size: 10pt;
     font-weight: 700;
     letter-spacing: 0.06em;
-    color: #212529;
+    color: var(--color-text-primary,#212529);
     background: #e9ecef;
     border: 1px solid #adb5bd;
   }
@@ -4910,8 +4910,8 @@ html.school-loading body {
     text-align: center;
     margin: 0;
     padding: 3mm;
-    background: #fff !important;
-    color: #212529 !important;
+    background: var(--color-surface,#fff) !important;
+    color: var(--color-text-primary,#212529) !important;
     border: 1px solid #adb5bd;
     border-radius: 0;
   }
@@ -4929,20 +4929,20 @@ html.school-loading body {
   .school-profile-kicker {
     background: #e9ecef;
     border-color: #adb5bd;
-    color: #212529;
+    color: var(--color-text-primary,#212529);
     letter-spacing: 0.04em;
     font-size: 8pt;
   }
   .school-profile-hero h1 {
     margin: 2mm 0 0;
     font-size: 12pt;
-    color: #0f2f26;
+    color: var(--color-primary-text,#0f2f26);
   }
   .school-profile-hero h1::after {
     width: 16mm;
     height: 1.5px;
     margin: 1.5mm auto 0;
-    background: #c4892a;
+    background: var(--color-secondary,#c4892a);
     box-shadow: none;
   }
   .school-profile-subject {
@@ -4959,10 +4959,10 @@ html.school-loading body {
     padding: 0.8mm 2mm;
     background: #f8f9fa;
     border-color: #adb5bd;
-    color: #212529 !important;
+    color: var(--color-text-primary,#212529) !important;
     font-size: 8pt;
   }
-  .school-profile-contacts i { color: #1a4d3e; }
+  .school-profile-contacts i { color: var(--color-primary-text,#1a4d3e); }
   .school-profile-print-body > .row {
     flex: 1 1 auto;
     display: flex;
@@ -4982,7 +4982,7 @@ html.school-loading body {
     padding: 3mm;
     border: 1px solid #adb5bd;
     border-radius: 0;
-    background: #fff;
+    background: var(--color-surface,#fff);
   }
   .school-profile-panel h2 {
     margin: 0 0 2mm;
@@ -5019,10 +5019,10 @@ html.school-loading body {
   .school-profile-print-sign {
     min-width: 38mm;
     padding-top: 10mm;
-    border-top: 1px solid #1a4d3e;
+    border-top: 1px solid var(--color-primary,#1a4d3e);
     text-align: center;
     font-weight: 700;
-    color: #0f2f26;
+    color: var(--color-primary-text,#0f2f26);
   }
 }
 
@@ -5031,7 +5031,7 @@ html.school-loading body {
 .school-routine-tabs {
   display: flex;
   gap: 0.5rem;
-  background: #fff;
+  background: var(--color-surface,#fff);
   padding: 0.4rem;
   border-radius: 999px;
   width: fit-content;
@@ -5044,27 +5044,27 @@ html.school-loading body {
   min-width: 7rem;
   padding: 0.45rem 1.1rem;
   border-radius: 999px;
-  color: var(--school-forest-deep);
+  color: var(--color-primary-text,var(--school-forest-deep));
   text-decoration: none;
   font-weight: 600;
 }
-.school-routine-tab:hover { color: var(--school-forest-mid); }
+.school-routine-tab:hover { color: var(--color-primary-text,var(--school-forest-mid)); }
 .school-routine-tab.is-active {
   background: var(--school-forest);
-  color: #fff;
+  color: var(--color-on-primary,#fff);
 }
 .school-routine-filters { border-radius: var(--school-radius); }
 .school-routine-submit,
 .school-routine-print {
   background: var(--school-forest);
-  color: #fff;
+  color: var(--color-on-primary,#fff);
   font-weight: 600;
   padding: 0.55rem 1rem;
 }
 .school-routine-submit:hover,
-.school-routine-print:hover { background: var(--school-forest-deep); color: #fff; }
+.school-routine-print:hover { background: var(--school-forest-deep); color: var(--color-on-primary,#fff); }
 .school-routine-empty {
-  background: #fff;
+  background: var(--color-surface,#fff);
   border-radius: var(--school-radius);
   padding: 2.5rem 1.5rem;
   text-align: center;
@@ -5072,7 +5072,7 @@ html.school-loading body {
   box-shadow: 0 8px 24px rgba(15, 47, 38, 0.06);
 }
 .school-routine-sheet {
-  background: #fff;
+  background: var(--color-surface,#fff);
   border-radius: var(--school-radius);
   box-shadow: 0 16px 40px rgba(15, 47, 38, 0.08);
   padding: 1.5rem 1.2rem 1.7rem;
@@ -5094,12 +5094,12 @@ html.school-loading body {
   font-family: var(--school-font-display);
   font-size: 1.45rem;
   margin: 0 0 0.15rem;
-  color: var(--school-forest-deep);
+  color: var(--color-primary-text,var(--school-forest-deep));
 }
 .school-routine-head h2 {
   font-size: 1.15rem;
   margin: 0.25rem 0 0;
-  color: var(--school-forest);
+  color: var(--color-primary-text,var(--school-forest));
 }
 .school-routine-head p {
   margin: 0;
@@ -5116,7 +5116,7 @@ html.school-loading body {
   color: #9a3d2a;
 }
 .school-routine-bells .is-today {
-  color: var(--school-forest);
+  color: var(--color-primary-text,var(--school-forest));
 }
 .school-routine-table {
   --bs-table-bg: transparent;
@@ -5128,7 +5128,7 @@ html.school-loading body {
 }
 .school-routine-table thead th {
   background: var(--school-forest-deep);
-  color: #fff;
+  color: var(--color-on-primary,#fff);
   font-weight: 600;
   border: 0;
   text-align: center;
@@ -5142,8 +5142,8 @@ html.school-loading body {
   margin-top: 0.15rem;
 }
 .school-routine-table tbody th {
-  background: #f3f7f5;
-  color: var(--school-forest-deep);
+  background: var(--color-surface-alt,#f3f7f5);
+  color: var(--color-primary-text,var(--school-forest-deep));
   text-align: center;
   vertical-align: middle;
   white-space: nowrap;
@@ -5151,7 +5151,7 @@ html.school-loading body {
 }
 .school-routine-table tbody tr.is-today th {
   background: var(--school-forest);
-  color: #fff;
+  color: var(--color-on-primary,#fff);
 }
 .school-routine-table td {
   min-width: 7.2rem;
@@ -5220,7 +5220,7 @@ html.school-loading body {
 .school-ssc-end-label {
   position: absolute;
   transform: translateY(-50%);
-  color: #1b3c34;
+  color: var(--color-primary-text,#1b3c34);
   font-size: 0.72rem;
   font-weight: 700;
   line-height: 1.25;
@@ -5246,8 +5246,8 @@ html.school-loading body {
 .school-ssc-tip {
   min-width: 11.5rem;
   padding: 0.65rem 0.75rem 0.55rem;
-  background: #12382e;
-  color: #fff;
+  background: var(--color-primary-deep,#12382e);
+  color: var(--color-on-primary,#fff);
   border-radius: 0.7rem;
   box-shadow: 0 10px 24px rgba(15, 47, 38, 0.22);
   font-family: "Noto Sans Bengali", sans-serif;
@@ -5261,12 +5261,12 @@ html.school-loading body {
 
 .school-ssc-tip-rate {
   margin: 0.15rem 0 0.5rem;
-  color: #e8c078;
+  color: var(--color-secondary-soft,#e8c078);
   font-size: 0.82rem;
 }
 
 .school-ssc-tip-rate strong {
-  color: #fff;
+  color: var(--color-on-primary,#fff);
 }
 
 .school-ssc-tip-row {
@@ -5300,7 +5300,7 @@ html.school-loading body {
 
 /* Homepage class/section pie chart */
 .school-class-chart-card {
-  background: #fff;
+  background: var(--color-surface,#fff);
   border-radius: var(--school-radius);
   box-shadow: 0 8px 20px rgba(15, 47, 38, 0.08);
   padding: 0.9rem 0.85rem 0.85rem;
@@ -5359,7 +5359,7 @@ html.school-loading body {
   background: transparent;
   padding: 0.28rem 0.2rem;
   text-align: left;
-  color: #1b3c34;
+  color: var(--color-primary-text,#1b3c34);
   font: inherit;
   font-size: 0.8rem;
   line-height: 1.35;
@@ -5369,7 +5369,7 @@ html.school-loading body {
 
 .school-class-chart-legend button:hover,
 .school-class-chart-legend button:focus-visible {
-  background: #f3f7f5;
+  background: var(--color-surface-alt,#f3f7f5);
   outline: none;
 }
 
@@ -5433,8 +5433,8 @@ html.school-loading body {
   overflow: visible;
   background:
     radial-gradient(circle at 100% 0%, rgba(232, 192, 120, 0.22), transparent 42%),
-    linear-gradient(165deg, #12382e 0%, #1a4d3e 48%, #246b54 100%);
-  color: #fff;
+    linear-gradient(165deg, var(--color-primary-deep,#12382e) 0%, var(--color-primary,#1a4d3e) 48%, var(--color-primary-mid,#246b54) 100%);
+  color: var(--color-on-primary,#fff);
   border-radius: 1.05rem;
   padding: 1.15rem 1.05rem 1.05rem;
   box-shadow:
@@ -5479,7 +5479,7 @@ html.school-loading body {
   font-weight: 700;
   letter-spacing: 0.04em;
   line-height: 1.15;
-  color: #fff;
+  color: var(--color-on-primary,#fff);
 }
 
 .school-home-search-kicker {
@@ -5504,7 +5504,7 @@ html.school-loading body {
   top: 50%;
   left: 0.85rem;
   transform: translateY(-50%);
-  color: var(--school-forest-mid);
+  color: var(--color-primary-text,var(--school-forest-mid));
   font-size: 0.88rem;
   pointer-events: none;
 }
@@ -5516,7 +5516,7 @@ html.school-loading body {
   padding: 0.72rem 0.9rem;
   font-size: 0.94rem;
   color: var(--school-ink);
-  background: #fff;
+  background: var(--color-surface,#fff);
   transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
@@ -5561,7 +5561,7 @@ html.school-loading body {
   border-radius: 0.75rem;
   padding: 0.7rem 1rem;
   background: var(--school-forest);
-  color: #fff;
+  color: var(--color-on-primary,#fff);
   font-weight: 800;
   font-family: inherit;
   letter-spacing: 0.03em;
@@ -5570,8 +5570,8 @@ html.school-loading body {
 }
 
 .school-home-search-card .school-home-search-btn {
-  background: linear-gradient(180deg, #e8c078 0%, #c4892a 100%);
-  color: #2a1a05;
+  background: linear-gradient(180deg, var(--color-secondary-soft,#e8c078) 0%, var(--color-secondary,#c4892a) 100%);
+  color: var(--color-on-secondary,#2a1a05);
   box-shadow: 0 8px 18px rgba(139, 90, 16, 0.28);
 }
 
@@ -5583,13 +5583,13 @@ html.school-loading body {
 .school-home-search-btn:hover,
 .school-home-search-btn:focus-visible {
   background: var(--school-forest-deep);
-  color: #fff;
+  color: var(--color-on-primary,#fff);
 }
 
 .school-home-search-card .school-home-search-btn:hover,
 .school-home-search-card .school-home-search-btn:focus-visible {
-  background: linear-gradient(180deg, #f0d08c 0%, #c4892a 100%);
-  color: #2a1a05;
+  background: linear-gradient(180deg, #f0d08c 0%, var(--color-secondary,#c4892a) 100%);
+  color: var(--color-on-secondary,#2a1a05);
   filter: brightness(1.04);
   box-shadow: 0 10px 22px rgba(139, 90, 16, 0.36);
 }
@@ -5619,7 +5619,7 @@ html.school-loading body {
   padding: 0.55rem 0.7rem;
   border-radius: 0.65rem;
   background: rgba(255, 241, 220, 0.96);
-  color: #6b3a08;
+  color: var(--color-on-secondary,#6b3a08);
   font-size: 0.84rem;
   font-weight: 700;
   line-height: 1.4;
@@ -5660,7 +5660,7 @@ html.school-loading body {
 .school-suggest-panel {
   overflow: hidden;
   border-radius: 0.95rem;
-  background: #fff;
+  background: var(--color-surface,#fff);
   color: var(--school-ink);
   border: 1px solid rgba(26, 77, 62, 0.12);
   box-shadow:
@@ -5674,7 +5674,7 @@ html.school-loading body {
   justify-content: space-between;
   gap: 0.75rem;
   padding: 0.65rem 0.9rem;
-  background: linear-gradient(180deg, #f4faf7 0%, #eef6f2 100%);
+  background: linear-gradient(180deg, #f4faf7 0%, var(--color-surface-alt,#eef6f2) 100%);
   border-bottom: 1px solid rgba(26, 77, 62, 0.08);
   font-size: 0.78rem;
   font-weight: 700;
@@ -5690,7 +5690,7 @@ html.school-loading body {
   padding: 0 0.55rem;
   border-radius: 999px;
   background: rgba(36, 107, 84, 0.1);
-  color: var(--school-forest-mid);
+  color: var(--color-primary-text,var(--school-forest-mid));
   font-size: 0.74rem;
   letter-spacing: 0;
   text-transform: none;
@@ -5711,7 +5711,7 @@ html.school-loading body {
   padding: 0.62rem 0.85rem;
   border: 0;
   border-bottom: 1px solid rgba(26, 77, 62, 0.06);
-  background: #fff;
+  background: var(--color-surface,#fff);
   color: inherit;
   text-align: left;
   font: inherit;
@@ -5744,8 +5744,8 @@ html.school-loading body {
   flex-shrink: 0;
   padding: 0.15rem;
   border-radius: 0.7rem;
-  background: linear-gradient(165deg, #1a4d3e 0%, #246b54 100%);
-  color: #fff;
+  background: linear-gradient(165deg, var(--color-primary,#1a4d3e) 0%, var(--color-primary-mid,#246b54) 100%);
+  color: var(--color-on-primary,#fff);
   font-weight: 800;
   font-size: 0.82rem;
   line-height: 1.05;
@@ -5767,7 +5767,7 @@ html.school-loading body {
   font-size: 0.98rem;
   font-weight: 700;
   line-height: 1.25;
-  color: var(--school-forest-deep);
+  color: var(--color-primary-text,var(--school-forest-deep));
   overflow-wrap: anywhere;
 }
 
@@ -5815,7 +5815,7 @@ html.school-loading body {
   width: 1.55rem;
   height: 1.55rem;
   border-radius: 999px;
-  color: var(--school-forest-mid);
+  color: var(--color-primary-text,var(--school-forest-mid));
   background: rgba(36, 107, 84, 0.08);
   font-size: 0.68rem;
   opacity: 0.75;
@@ -5840,8 +5840,8 @@ html.school-loading body {
   padding: 0.78rem 0.9rem;
   border: 0;
   border-top: 1px solid rgba(26, 77, 62, 0.1);
-  background: linear-gradient(180deg, #f7fbf9 0%, #eef6f2 100%);
-  color: var(--school-forest-deep);
+  background: linear-gradient(180deg, #f7fbf9 0%, var(--color-surface-alt,#eef6f2) 100%);
+  color: var(--color-primary-text,var(--school-forest-deep));
   font: inherit;
   font-weight: 800;
   letter-spacing: 0.02em;
@@ -5852,8 +5852,8 @@ html.school-loading body {
 .school-suggest-all:hover,
 .school-suggest-all:focus-visible,
 .school-suggest-all.is-active {
-  background: linear-gradient(180deg, #eef6f2 0%, #e3f0ea 100%);
-  color: var(--school-forest);
+  background: linear-gradient(180deg, var(--color-surface-alt,#eef6f2) 0%, #e3f0ea 100%);
+  color: var(--color-primary-text,var(--school-forest));
   outline: none;
 }
 
@@ -5915,7 +5915,7 @@ html.school-loading body {
   padding: 0.55rem 0.8rem;
   border-radius: 0.65rem;
   background: #fff6e8;
-  color: #6b3a08;
+  color: var(--color-on-secondary,#6b3a08);
   font-weight: 700;
   font-size: 0.9rem;
 }
@@ -5959,7 +5959,7 @@ html.school-loading body {
 }
 
 .school-student-search-table-wrap {
-  background: #fff;
+  background: var(--color-surface,#fff);
   border-radius: var(--school-radius);
   box-shadow: 0 12px 32px rgba(15, 47, 38, 0.08);
   overflow-x: auto;
@@ -5971,7 +5971,7 @@ html.school-loading body {
 
 .school-student-search-table thead th {
   background: var(--school-forest-deep);
-  color: #fff;
+  color: var(--color-on-primary,#fff);
   border: 0;
   white-space: nowrap;
   font-weight: 600;
@@ -5980,12 +5980,12 @@ html.school-loading body {
 
 .school-student-search-table tbody td {
   padding: 0.75rem 0.8rem;
-  border-color: #e4eee9;
+  border-color: var(--color-border,#e4eee9);
   vertical-align: middle;
 }
 
 .school-student-search-table tbody tr:hover {
-  background: #f3f8f5;
+  background: var(--color-surface-alt,#f3f8f5);
 }
 
 .school-search-view {
@@ -5996,7 +5996,7 @@ html.school-loading body {
   padding: 0.32rem 0.75rem;
   border-radius: 999px;
   background: var(--school-forest);
-  color: #fff !important;
+  color: var(--color-on-primary,#fff) !important;
   font-weight: 700;
   font-size: 0.82rem;
   text-decoration: none;
@@ -6006,7 +6006,7 @@ html.school-loading body {
 .school-search-view:hover,
 .school-search-view:focus-visible {
   background: var(--school-forest-deep);
-  color: #fff !important;
+  color: var(--color-on-primary,#fff) !important;
 }
 
 .school-student-search-cards {
@@ -6015,7 +6015,7 @@ html.school-loading body {
 }
 
 .school-student-search-card {
-  background: #fff;
+  background: var(--color-surface,#fff);
   border-radius: var(--school-radius);
   box-shadow: 0 10px 26px rgba(15, 47, 38, 0.08);
   padding: 1rem 1.05rem 0.85rem;
@@ -6032,7 +6032,7 @@ html.school-loading body {
 .school-student-search-card-head h3 {
   margin: 0;
   font-size: 1.05rem;
-  color: var(--school-forest-deep);
+  color: var(--color-primary-text,var(--school-forest-deep));
 }
 
 .school-student-search-card dl {
@@ -6103,7 +6103,7 @@ html.school-loading body {
 }
 .school-students-table thead th {
   background: var(--school-forest-deep);
-  color: #fff;
+  color: var(--color-on-primary,#fff);
   border: 0;
   white-space: nowrap;
   font-weight: 600;
@@ -6111,11 +6111,11 @@ html.school-loading body {
 }
 .school-students-table tbody td {
   padding: 0.65rem 0.8rem;
-  border-color: #e4eee9;
+  border-color: var(--color-border,#e4eee9);
   vertical-align: middle;
 }
 .school-students-table tbody tr:hover {
-  background: #f3f8f5;
+  background: var(--color-surface-alt,#f3f8f5);
 }
 .school-students-photo {
   width: 46px;
@@ -6132,7 +6132,7 @@ html.school-loading body {
 .school-students-card {
   display: flex;
   gap: 0.9rem;
-  background: #fff;
+  background: var(--color-surface,#fff);
   border-radius: var(--school-radius);
   box-shadow: 0 10px 26px rgba(15, 47, 38, 0.08);
   padding: 1rem 1.05rem 0.85rem;
@@ -6160,7 +6160,7 @@ html.school-loading body {
 .school-students-card-head h3 {
   margin: 0;
   font-size: 1.05rem;
-  color: var(--school-forest-deep);
+  color: var(--color-primary-text,var(--school-forest-deep));
 }
 .school-students-card dl {
   margin: 0;
@@ -6303,7 +6303,7 @@ html.school-loading body {
 }
 
 .school-about-stats {
-  background: var(--school-mist, #eaf3ef);
+  background: var(--school-mist, var(--color-surface-alt,#eaf3ef));
   border-bottom: 1px solid rgba(26, 77, 62, 0.08);
 }
 
@@ -6331,7 +6331,7 @@ html.school-loading body {
   font-family: var(--school-font-bn);
   font-size: 1.2rem;
   font-weight: 700;
-  color: var(--school-forest-deep, #0f2f26);
+  color: var(--school-forest-deep, var(--color-primary-text,#0f2f26));
   line-height: 1.2;
 }
 
@@ -6360,7 +6360,7 @@ html.school-loading body {
   font-size: 1.15rem;
   font-weight: 600;
   line-height: 1.75;
-  color: var(--school-forest-deep, #0f2f26);
+  color: var(--school-forest-deep, var(--color-primary-text,#0f2f26));
 }
 
 .school-about-timeline-list {
@@ -6389,13 +6389,13 @@ html.school-loading body {
   width: 0.55rem;
   height: 0.55rem;
   border-radius: 50%;
-  background: var(--school-amber, #c4892a);
+  background: var(--school-amber, var(--color-secondary,#c4892a));
   box-shadow: 0 0 0 3px rgba(196, 137, 42, 0.2);
 }
 
 .school-about-timeline-year {
   font-weight: 700;
-  color: var(--school-forest, #1a4d3e);
+  color: var(--school-forest, var(--color-primary-text,#1a4d3e));
 }
 
 .school-about-timeline-label {
@@ -6418,13 +6418,13 @@ html.school-loading body {
 
 .school-about-campus-all {
   font-weight: 600;
-  color: var(--school-forest, #1a4d3e);
+  color: var(--school-forest, var(--color-primary-text,#1a4d3e));
   text-decoration: none;
   white-space: nowrap;
 }
 
 .school-about-campus-all:hover {
-  color: var(--school-amber, #c4892a);
+  color: var(--school-amber, var(--color-secondary-text,#c4892a));
 }
 
 .school-about-campus-strip {
@@ -6438,7 +6438,7 @@ html.school-loading body {
   aspect-ratio: 4 / 3;
   overflow: hidden;
   border-radius: 0.85rem;
-  background: var(--school-mist, #eaf3ef);
+  background: var(--school-mist, var(--color-surface-alt,#eaf3ef));
 }
 
 .school-about-campus-shot img {
@@ -6487,7 +6487,7 @@ html.school-loading body {
 .school-contact-info,
 .school-contact-form-card,
 .school-contact-map {
-  background: #fff;
+  background: var(--color-surface,#fff);
   border-radius: 1.1rem;
   box-shadow: 0 16px 36px rgba(15, 47, 38, 0.1);
   padding: 1.35rem 1.3rem 1.45rem;
@@ -6498,7 +6498,7 @@ html.school-loading body {
 .school-contact-form-card h3,
 .school-contact-map h3 {
   margin: 0 0 0.85rem;
-  color: var(--school-forest-deep);
+  color: var(--color-primary-text,var(--school-forest-deep));
   font-size: 1.15rem;
   font-weight: 700;
 }
@@ -6506,7 +6506,7 @@ html.school-loading body {
 .school-contact-lead {
   margin: 0 0 1rem;
   font-weight: 700;
-  color: var(--school-forest);
+  color: var(--color-primary-text,var(--school-forest));
 }
 
 .school-contact-list {
@@ -6532,7 +6532,7 @@ html.school-loading body {
   place-items: center;
   border-radius: 0.55rem;
   background: rgba(26, 77, 62, 0.08);
-  color: var(--school-forest);
+  color: var(--color-primary-text,var(--school-forest));
 }
 
 .school-contact-facebook,
@@ -6547,7 +6547,7 @@ html.school-loading body {
   border: 0;
   border-radius: 0.7rem;
   background: var(--school-forest);
-  color: #fff !important;
+  color: var(--color-on-primary,#fff) !important;
   font-weight: 700;
   text-decoration: none;
   cursor: pointer;
@@ -6557,7 +6557,7 @@ html.school-loading body {
 .school-contact-submit:hover,
 .school-error-home:hover {
   background: var(--school-forest-mid);
-  color: #fff !important;
+  color: var(--color-on-primary,#fff) !important;
 }
 
 .school-contact-form {
@@ -6568,7 +6568,7 @@ html.school-loading body {
 .school-contact-form label {
   margin-top: 0.55rem;
   font-weight: 600;
-  color: var(--school-forest-deep);
+  color: var(--color-primary-text,var(--school-forest-deep));
 }
 
 .school-contact-form input,
@@ -6581,7 +6581,7 @@ html.school-loading body {
 }
 
 .school-contact-form small {
-  color: #9b2c2c;
+  color: var(--color-danger,#9b2c2c);
 }
 
 .school-contact-alert {
@@ -6589,18 +6589,18 @@ html.school-loading body {
   padding: 0.7rem 0.8rem;
   border-radius: 0.7rem;
   background: rgba(196, 137, 42, 0.14);
-  color: #6b3a08;
+  color: var(--color-on-secondary,#6b3a08);
   font-weight: 600;
 }
 
 .school-contact-alert.is-success {
   background: rgba(26, 77, 62, 0.12);
-  color: var(--school-forest-deep);
+  color: var(--color-primary-text,var(--school-forest-deep));
 }
 
 .school-contact-alert.is-error {
   background: rgba(155, 44, 44, 0.12);
-  color: #9b2c2c;
+  color: var(--color-danger,#9b2c2c);
 }
 
 .school-contact-map-frame {
@@ -6620,13 +6620,13 @@ html.school-loading body {
   margin: 0;
   font-size: 3.4rem;
   font-weight: 800;
-  color: var(--school-amber);
+  color: var(--color-secondary-text,var(--school-amber));
   line-height: 1;
 }
 
 .school-error-wrap h3 {
   margin: 0.7rem 0 0.45rem;
-  color: var(--school-forest-deep);
+  color: var(--color-primary-text,var(--school-forest-deep));
 }
 
 @media (max-width: 767px) {
@@ -6646,7 +6646,7 @@ html.school-loading body {
 
 .school-inner-sub {
   margin: 0 0 0.75rem;
-  color: var(--school-forest-deep);
+  color: var(--color-primary-text,var(--school-forest-deep));
   font-size: 1.1rem;
   font-weight: 700;
 }
@@ -6654,7 +6654,7 @@ html.school-loading body {
 .school-inner-empty {
   padding: 1.4rem;
   border-radius: 1rem;
-  background: #fff;
+  background: var(--color-surface,#fff);
   box-shadow: 0 12px 28px rgba(15, 47, 38, 0.08);
   color: var(--school-muted);
   text-align: center;
@@ -6663,7 +6663,7 @@ html.school-loading body {
 .school-back-link {
   display: inline-block;
   margin-bottom: 0.85rem;
-  color: var(--school-forest);
+  color: var(--color-primary-text,var(--school-forest));
   font-weight: 700;
   text-decoration: none;
 }
@@ -6678,8 +6678,8 @@ html.school-loading body {
 .school-chip {
   padding: 0.35rem 0.8rem;
   border-radius: 999px;
-  background: #fff;
-  color: var(--school-forest-deep);
+  background: var(--color-surface,#fff);
+  color: var(--color-primary-text,var(--school-forest-deep));
   text-decoration: none;
   font-weight: 600;
   border: 1px solid rgba(26, 77, 62, 0.12);
@@ -6688,7 +6688,7 @@ html.school-loading body {
 .school-chip.is-active,
 .school-chip:hover {
   background: var(--school-forest);
-  color: #fff;
+  color: var(--color-on-primary,#fff);
   border-color: var(--school-forest);
 }
 
@@ -6709,7 +6709,7 @@ html.school-loading body {
 .school-album-card,
 .school-photo-card,
 .school-file-item {
-  background: #fff;
+  background: var(--color-surface,#fff);
   border-radius: 1rem;
   overflow: hidden;
   box-shadow: 0 12px 28px rgba(15, 47, 38, 0.08);
@@ -6742,13 +6742,13 @@ html.school-loading body {
 
 .school-album-body strong {
   display: block;
-  color: var(--school-forest-deep);
+  color: var(--color-primary-text,var(--school-forest-deep));
   font-size: 1.02rem;
 }
 
 .school-album-body em {
   display: block;
-  color: var(--school-amber);
+  color: var(--color-secondary-text,var(--school-amber));
   font-style: normal;
   font-size: 0.86rem;
 }
@@ -6776,7 +6776,7 @@ html.school-loading body {
 }
 
 .school-file-item i {
-  color: #b42318;
+  color: var(--color-danger,#b42318);
 }
 
 .school-pdf-frame {
@@ -6801,7 +6801,7 @@ html.school-loading body {
 }
 
 .school-cal-nav a {
-  color: var(--school-forest);
+  color: var(--color-primary-text,var(--school-forest));
   font-weight: 700;
   text-decoration: none;
 }
@@ -6822,7 +6822,7 @@ html.school-loading body {
 
 .school-cal-head,
 .school-cal-cell {
-  background: #fff;
+  background: var(--color-surface,#fff);
   border-radius: 0.7rem;
   padding: 0.45rem;
   min-height: 5.2rem;
@@ -6832,11 +6832,11 @@ html.school-loading body {
   min-height: auto;
   text-align: center;
   font-weight: 700;
-  color: var(--school-forest);
+  color: var(--color-primary-text,var(--school-forest));
 }
 
 .school-cal-head.is-weekend {
-  color: #b42318;
+  color: var(--color-danger,#b42318);
   background: rgba(220, 38, 38, 0.12);
 }
 
@@ -6868,7 +6868,7 @@ html.school-loading body {
 .school-cal-num {
   display: block;
   font-weight: 700;
-  color: var(--school-forest-deep);
+  color: var(--color-primary-text,var(--school-forest-deep));
 }
 
 .school-cal-tag {
@@ -6880,7 +6880,7 @@ html.school-loading body {
 }
 
 .school-cal-tag.is-holiday,
-.school-cal-legend .is-holiday { color: #9b2c2c; }
+.school-cal-legend .is-holiday { color: var(--color-danger,#9b2c2c); }
 .school-cal-tag.is-exam,
 .school-cal-legend .is-exam { color: #166534; }
 .school-cal-tag.is-event,
@@ -6924,7 +6924,7 @@ html.school-loading body {
 }
 
 .school-cal-list li {
-  background: #fff;
+  background: var(--color-surface,#fff);
   border-radius: 0.8rem;
   padding: 0.7rem 0.85rem;
   box-shadow: 0 8px 18px rgba(15, 47, 38, 0.06);
@@ -6951,7 +6951,7 @@ html.school-loading body {
 }
 
 .school-cal-workdays {
-  background: #fff;
+  background: var(--color-surface,#fff);
   border-radius: 0.8rem;
   padding: 1.15rem 1.2rem 1.2rem;
   box-shadow: 0 8px 18px rgba(15, 47, 38, 0.06);
@@ -6960,7 +6960,7 @@ html.school-loading body {
 
 .school-cal-workdays strong {
   display: block;
-  color: var(--school-forest-deep);
+  color: var(--color-primary-text,var(--school-forest-deep));
   font-family: var(--school-font-display);
   font-size: clamp(2.4rem, 5vw, 3.4rem);
   line-height: 1;
@@ -6969,7 +6969,7 @@ html.school-loading body {
 .school-cal-workdays span {
   display: inline-block;
   margin-top: 0.2rem;
-  color: var(--school-amber);
+  color: var(--color-secondary-text,var(--school-amber));
   font-weight: 700;
 }
 
@@ -7003,7 +7003,7 @@ html.school-loading body {
 
 .school-merit-en {
   margin: -0.2rem 0 0.55rem;
-  color: var(--school-amber);
+  color: var(--color-secondary-text,var(--school-amber));
   font-size: 0.86rem;
 }
 
@@ -7035,7 +7035,7 @@ html.school-loading body {
 }
 
 .school-merit-facts a {
-  color: var(--school-forest);
+  color: var(--color-primary-text,var(--school-forest));
   text-decoration: none;
 }
 
@@ -7362,7 +7362,7 @@ body.school-site {
   padding: 0.55rem 1rem;
   font-weight: 700;
   text-decoration: none;
-  color: #fff;
+  color: var(--color-on-primary,#fff);
   background: #1877f2;
 }
 
@@ -7404,7 +7404,7 @@ body.school-site {
   .school-marksheet .table.school-marksheet-table tbody { display: block; width: 100%; }
   .school-marksheet .table.school-marksheet-table tbody tr {
     display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.15rem 0.75rem;
-    padding: 0.55rem 0.6rem; border: 1px solid #dbe7e0; border-radius: 0.5rem; margin-bottom: 0.55rem; background: #fbfdfc;
+    padding: 0.55rem 0.6rem; border: 1px solid var(--color-border,#dbe7e0); border-radius: 0.5rem; margin-bottom: 0.55rem; background: var(--color-surface-alt,#fbfdfc);
   }
   .school-marksheet .table.school-marksheet-table tbody td {
     display: flex; justify-content: space-between; gap: 0.4rem; border: 0; padding: 0.1rem 0; text-align: right; font-size: 0.8rem; background: transparent;
@@ -7416,7 +7416,7 @@ body.school-site {
   .school-marksheet .table.school-marksheet-table tbody td:first-child::before { content: none; }
   .school-marksheet .table.school-marksheet-table tfoot { display: block; }
   .school-marksheet .table.school-marksheet-table tfoot tr {
-    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.4rem; padding: 0.55rem; background: #e8f1eb; border-radius: 0.5rem;
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.4rem; padding: 0.55rem; background: var(--color-surface-alt,#e8f1eb); border-radius: 0.5rem;
   }
   .school-marksheet .table.school-marksheet-table tfoot th { display: block; text-align: center !important; border: 0; padding: 0; background: transparent; font-size: 0.95rem; }
   .school-marksheet .table.school-marksheet-table tfoot th:first-child { grid-column: 1 / -1; }
@@ -7429,4 +7429,10 @@ body.school-site {
   .school-marksheet-meta { grid-template-columns: 72px 1fr; align-items: start; }
   .school-marksheet-qr-mobile { display: block; justify-self: end; width: 84px; height: 84px; object-fit: contain; }
   .school-marksheet-meta dl { grid-column: 1 / -1; }
+}
+
+/* Dark mode: page background and surfaces follow the theme variables. */
+html[data-bs-theme="dark"] body.school-site {
+  background: var(--color-bg);
+  color: var(--color-text-primary);
 }

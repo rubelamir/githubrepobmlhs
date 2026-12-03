@@ -641,6 +641,8 @@ function currentScriptPanelModule(): ?string
         'private-media' => null,
         'audit-log' => null,
         'database-backup' => null,
+        'theme-settings' => 'school-settings',
+        'theme-api' => null,
         'bulk-sms' => null,
         'contact-inbox' => null,
         'academic-calendar' => 'events',

@@ -1,10 +1,10 @@
 :root {
-  --school-forest: #1a4d3e;
-  --school-forest-deep: #0f2f26;
-  --school-forest-mid: #246b54;
-  --school-amber: #c4892a;
-  --school-paper: #f7faf8;
-  --school-ink: #1a2a24;
+  --school-forest: var(--color-primary, #1a4d3e);
+  --school-forest-deep: var(--color-primary-deep, #0f2f26);
+  --school-forest-mid: var(--color-primary-mid, #246b54);
+  --school-amber: var(--color-secondary, #c4892a);
+  --school-paper: var(--color-bg, #f7faf8);
+  --school-ink: var(--color-text-primary, #1a2a24);
   --school-space-4: 0.25rem;
   --school-space-8: 0.5rem;
   --school-space-12: 0.75rem;

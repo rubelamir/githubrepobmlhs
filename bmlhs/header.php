@@ -44,6 +44,8 @@ $useAsset['jquery'] = $useAsset['jquery'] || $useAsset['owl'] || $useAsset['data
 <html lang="bn">
     <head>
     <meta charset="utf-8">
+    <?php $schoolTheme = themeFromSettings($school); ?>
+    <script><?= themeBootScript($schoolTheme, false) ?></script>
     <meta name="viewport" content="width=device-width, initial-scale=1">
         <title><?= h($documentTitle) ?></title>
     <meta name="title" content="<?= h($documentTitle) ?>" />
@@ -131,6 +133,7 @@ $useAsset['jquery'] = $useAsset['jquery'] || $useAsset['owl'] || $useAsset['data
         <link rel="stylesheet" href="vendor/apexcharts/apexcharts.css">
         <?php endif; ?>
         <link rel="stylesheet" href="css/school-theme.min.css?v=<?= (int) @filemtime(__DIR__ . '/css/school-theme.min.css') ?>">
+        <style id="bmlhs-theme"><?= themeBaseCss($schoolTheme) ?></style>
         <?php foreach ((isset($pageStylesheets) && is_array($pageStylesheets) ? $pageStylesheets : []) as $pageStylesheet): ?>
         <link rel="stylesheet" href="<?= h((string) $pageStylesheet) ?>?v=<?= (int) @filemtime(__DIR__ . '/' . ltrim((string) $pageStylesheet, '/')) ?>">
         <?php endforeach; ?>

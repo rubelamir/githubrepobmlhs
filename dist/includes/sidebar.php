@@ -330,6 +330,12 @@ $showWebsite = $can('nav-menus') || $can('notices') || $can('headlines') || $can
                   <p>School Settings</p>
                 </a>
               </li>
+              <li class="nav-item">
+                <a href="<?= $basePath ?>pages/theme-settings.php" class="nav-link<?= navActive('theme-settings', $active) ?>">
+                  <i class="nav-icon bi bi-palette"></i>
+                  <p>Theme &amp; Colors</p>
+                </a>
+              </li>
               <?php endif; ?>
               <?php if (auditLogAllowed()): ?>
               <li class="nav-item">
