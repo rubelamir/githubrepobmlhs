@@ -5156,7 +5156,8 @@ html.school-loading body {
 .school-routine-table td {
   min-width: 7.2rem;
   padding: 0.4rem;
-  vertical-align: top;
+  vertical-align: middle;
+  text-align: center;
 }
 .school-routine-teacher { text-align: left !important; min-width: 9rem; }
 .school-routine-cell-group {
@@ -5170,6 +5171,9 @@ html.school-loading body {
   min-height: 4.1rem;
   display: flex;
   flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
   gap: 0.1rem;
   line-height: 1.3;
 }
