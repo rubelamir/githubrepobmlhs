@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-const SCHOOL_SCHEMA_VERSION = 23;
+const SCHOOL_SCHEMA_VERSION = 24;
 
 function schemaMigrationApplied(PDO $db, string $name): bool
 {
@@ -97,6 +97,58 @@ function ensureSubjectRosterStorage(PDO $db): void
             KEY idx_subject_choice_subject (class_subject_id)
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4"
     );
+}
+
+function ensureIndex(PDO $db, string $table, string $indexName, array $columns): void
+{
+    if (!tableExists($db, $table)) {
+        return;
+    }
+    $names = [];
+    foreach ($columns as $column) {
+        $names[] = preg_replace('/\(\d+\)$/', '', $column);
+    }
+    foreach ($names as $name) {
+        if (!columnExists($db, $table, $name)) {
+            return;
+        }
+    }
+    try {
+        $statement = $db->prepare(
+            'SELECT 1 FROM information_schema.STATISTICS
+             WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = :table AND INDEX_NAME = :index LIMIT 1'
+        );
+        $statement->execute(['table' => $table, 'index' => $indexName]);
+        if ($statement->fetchColumn() !== false) {
+            return;
+        }
+        $quoted = array_map(
+            static fn (string $column): string => preg_match('/^(\w+)\((\d+)\)$/', $column, $m) === 1 ? "`{$m[1]}`({$m[2]})" : "`{$column}`",
+            $columns
+        );
+        try {
+            $db->exec("ALTER TABLE `{$table}` ADD INDEX `{$indexName}` (" . implode(', ', $quoted) . ')');
+        } catch (PDOException $exception) {
+            // A prefix is invalid on numeric columns; retry on whole columns.
+            $plain = array_map(static fn (string $name): string => "`{$name}`", $names);
+            $db->exec("ALTER TABLE `{$table}` ADD INDEX `{$indexName}` (" . implode(', ', $plain) . ')');
+        }
+    } catch (PDOException $exception) {
+        error_log('ensureIndex ' . $indexName . ': ' . $exception->getMessage());
+    }
+}
+
+function ensurePerformanceIndexes(PDO $db): void
+{
+    // Prefix lengths keep keys within InnoDB limits on older row formats.
+    ensureIndex($db, 'students_info', 'idx_students_year_status', ['session_year', 'status']);
+    ensureIndex($db, 'students_info', 'idx_students_cls_sections', ['cls', 'sections(20)']);
+    ensureIndex($db, 'students_info', 'idx_students_mobile', ['mobile(20)']);
+    ensureIndex($db, 'students_info', 'idx_students_birth_reg', ['birth_reg_no(30)']);
+    ensureIndex($db, 'main_notice', 'idx_notice_status_time', ['main_notice_status', 'main_notice_creation_time']);
+    ensureIndex($db, 'events', 'idx_events_status', ['events_status']);
+    ensureIndex($db, 'image_gallery', 'idx_gallery_album_status', ['album_id', 'image_gallery_status']);
+    ensureIndex($db, 'gallery_albums', 'idx_albums_status_year', ['album_status', 'album_year']);
 }
 
 function ensureSchoolSchema(PDO $db): void
@@ -523,6 +575,7 @@ function ensureSchoolSchema(PDO $db): void
     ensureEventSortOrder($db);
     ensureCarouselSortOrder($db);
     ensureAttendanceNavMenu($db);
+    ensurePerformanceIndexes($db);
     recordSchemaMigration($db, 'schema_v' . SCHOOL_SCHEMA_VERSION);
 }
 
