@@ -80,7 +80,7 @@ include('navbar&marqueetag.php');
                         ?>
                         <tr data-class="<?= h((string) ($row['cls'] ?? '')) ?>" data-search="<?= h($search) ?>">
                             <td data-label="ক্রম"><span class="sch-sl"><?= h(english_to_bengali((string) ($index + 1))) ?></span></td>
-                            <td data-label="ছবি"><img src="<?= htmlspecialchars(studentPhotoUrl((string) ($row['student_pic'] ?? '')), ENT_QUOTES, 'UTF-8') ?>" class="sch-photo" alt="<?= hText($name) ?>" width="54" height="68" loading="lazy" decoding="async"></td>
+                            <td data-label="ছবি"><img src="<?= htmlspecialchars(studentPhotoUrl((string) ($row['student_pic'] ?? '')), ENT_QUOTES, 'UTF-8') ?>" class="sch-photo" alt="<?= hText($name) ?>" loading="lazy" decoding="async"></td>
                             <td data-label="নাম" class="sch-name"><?= hText($name) ?></td>
                             <td data-label="শ্রেণী"><span class="sch-badge"><?= hText((string) ($row['cls'] ?? '')) ?></span></td>
                             <td data-label="শাখা"><?= hText((string) ($row['section_name_ban'] ?? '')) ?></td>
