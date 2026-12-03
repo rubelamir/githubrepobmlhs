@@ -26,17 +26,13 @@
 .sch-empty, .sch-empty-card { text-align: center; color: #64748b; padding: 2rem 1rem; }
 .sch-empty-card i { font-size: 2.5rem; color: #94a3b8; }
 @media (max-width: 767.98px) {
-  .sch-table thead { display: none; }
-  .sch-table, .sch-table tbody, .sch-table tr, .sch-table td { display: block; width: 100%; }
-  .sch-table tbody tr { padding: .75rem; border-bottom: 8px solid #f1f5f9; }
-  .sch-table tbody tr[hidden] { display: none; }
-  .sch-table td { display: flex; justify-content: space-between; gap: 1rem; border: 0; padding: .3rem .25rem; text-align: right; }
-  .sch-table td::before { content: attr(data-label); color: #64748b; font-weight: 600; text-align: left; }
+  .sch-table { min-width: 720px; }
   .sch-select { flex: 1 1 140px; }
 }
 @media print {
   .no-print, .school-topbar, header.school-header, nav, footer { display: none !important; }
   .sch-card { box-shadow: none; border: 0; }
   .sch-table thead th { background: #fff !important; color: #000; border-bottom: 2px solid #000; position: static; }
+  .sch-table { min-width: 0; font-size: 12px; }
   .sch-table tbody tr[hidden] { display: none !important; }
 }
