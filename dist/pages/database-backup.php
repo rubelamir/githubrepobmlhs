@@ -67,7 +67,7 @@ include __DIR__ . '/../includes/layout-head.php';
           <div class="container-fluid">
             <h3 class="mb-0">Database Backup</h3>
             <p class="text-secondary mb-0">Create backups manually. Files older than <?= (int) $keepDays ?> days are deleted automatically.</p>
-            <a href="orphan-photos.php" class="small">অব্যবহৃত শিক্ষার্থীর ছবি পরিষ্কার করুন</a>
+            <a href="orphan-photos.php" class="small">অব্যবহৃত শিক্ষার্থীর ছবি পরিষ্কার করুন</a> &middot; <a href="duplicate-mobiles.php" class="small">ডুপ্লিকেট মোবাইল নম্বর</a>
           </div>
         </div>
         <div class="app-content">
