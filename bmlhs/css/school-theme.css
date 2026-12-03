@@ -7436,3 +7436,44 @@ html[data-bs-theme="dark"] body.school-site {
   background: var(--color-bg);
   color: var(--color-text-primary);
 }
+
+/* Dark mode surfaces that use fixed light fills in the base rules. */
+html[data-bs-theme="dark"] .school-shell {
+  background: color-mix(in srgb, var(--color-surface) 94%, transparent);
+}
+html[data-bs-theme="dark"] .school-navbar {
+  background: color-mix(in srgb, var(--color-surface) 96%, transparent);
+}
+html[data-bs-theme="dark"] .school-home-aside,
+html[data-bs-theme="dark"] .school-staff-card,
+html[data-bs-theme="dark"] .school-suggest-head,
+html[data-bs-theme="dark"] .school-suggest-all,
+html[data-bs-theme="dark"] .school-suggest-all.is-active {
+  background: var(--color-surface-alt);
+  color: var(--color-text-primary);
+}
+html[data-bs-theme="dark"] .school-staff-card-name,
+html[data-bs-theme="dark"] .school-staff-card-body,
+html[data-bs-theme="dark"] .school-navbar .nav-link {
+  color: var(--color-text-primary);
+}
+html[data-bs-theme="dark"] .school-staff-card-photo,
+html[data-bs-theme="dark"] .school-staff-card-fallback {
+  background: var(--color-surface);
+}
+html[data-bs-theme="dark"] .school-site .text-muted,
+html[data-bs-theme="dark"] .school-site .text-secondary {
+  color: var(--color-text-muted) !important;
+}
+html[data-bs-theme="dark"] .school-site img {
+  filter: brightness(0.92);
+}
+html[data-bs-theme="dark"] .school-staff-card-role {
+  background: var(--color-surface);
+  color: var(--color-secondary-text, var(--color-text-primary));
+  border: 1px solid var(--color-border);
+}
+html[data-bs-theme="dark"] .school-staff-card-facts,
+html[data-bs-theme="dark"] .school-staff-card-facts * {
+  color: var(--color-text-muted);
+}

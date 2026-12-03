@@ -117,7 +117,7 @@ function themeMix(string $hex, string $target, float $amount): string
 function themeReadableOn(string $hex, string $surface, float $ratio = 4.5): string
 {
     $target = themeLuminance($surface) > 0.4 ? '#000000' : '#ffffff';
-    for ($step = 0; $step < 20 && themeContrast($hex, $surface) < $ratio; $step++) {
+    for ($step = 0; $step < 30 && themeContrast($hex, $surface) < $ratio; $step++) {
         $hex = themeMix($hex, $target, 0.1);
     }
 
@@ -190,12 +190,14 @@ function themePrimaryFills(string $primary): array
 function themeColorVariables(array $colors, string $surface): array
 {
     $vars = [];
+    // Dark surfaces get a stricter target so coloured text stays crisp, not just legal.
+    $ratio = themeLuminance($surface) < 0.4 ? 7.0 : 4.5;
     if ($colors['primary'] !== null) {
         [$p, $deep] = themePrimaryFills($colors['primary']);
         $vars['--color-primary'] = $p;
         $vars['--color-primary-deep'] = $deep;
         $vars['--color-primary-mid'] = themeMix($p, $deep, 0.3);
-        $vars['--color-primary-text'] = themeReadableOn($colors['primary'], $surface);
+        $vars['--color-primary-text'] = themeReadableOn($colors['primary'], $surface, $ratio);
         $vars['--color-on-primary'] = themeOnColor($p);
         $vars['--color-primary-rgb'] = implode(', ', themeRgb($p));
     }
@@ -203,7 +205,7 @@ function themeColorVariables(array $colors, string $surface): array
         $s = $colors['secondary'];
         $vars['--color-secondary'] = $s;
         $vars['--color-secondary-soft'] = themeMix($s, '#ffffff', 0.35);
-        $vars['--color-secondary-text'] = themeReadableOn($s, $surface);
+        $vars['--color-secondary-text'] = themeReadableOn($s, $surface, $ratio);
         $vars['--color-on-secondary'] = themeOnColor($s);
     }
     if ($colors['sidebar'] !== null) {
@@ -254,6 +256,19 @@ function themeBaseCss(array $theme): string
     ];
     foreach ($dark as $name => $value) {
         $darkVars['--color-' . $name] = $value;
+    }
+    // Without a saved colour the dark mode still needs light-enough text variants of the defaults.
+    $effective = $theme['colors'];
+    foreach (themeDefaultColors() as $key => $default) {
+        $effective[$key] ??= $default;
+    }
+    $darkAll = themeColorVariables($effective, $dark['surface']);
+    foreach ($darkAll as $name => $value) {
+        if ($theme['colors'][str_replace(['--color-', '-text'], '', $name)] ?? null) {
+            $darkVars[$name] = $value;
+        } elseif (in_array($name, ['--color-primary-text', '--color-secondary-text'], true)) {
+            $darkVars[$name] = $value;
+        }
     }
     $darkVars += themeColorVariables($theme['colors'], $dark['surface']);
 
