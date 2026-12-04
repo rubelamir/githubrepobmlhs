@@ -188,8 +188,50 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         redirectWithMessage($fullAdmission ? signedRecordUrl('student-form.php', $newId, 'student') : 'student-form.php', 'success', 'Admission completed. Token: ' . $payload['admission_token'] . '. Initial password is the last 6 digits of the mobile number.');
     } catch (Throwable $exception) {
         $_SESSION['flash_type'] = 'danger';
-        $_SESSION['flash_message'] = userFacingError($exception);
+        $_SESSION['flash_message'] = studentSaveErrorMessage($exception);
     }
+}
+
+function studentSaveErrorMessage(Throwable $exception): string
+{
+    if ($exception instanceof RuntimeException && trim($exception->getMessage()) !== '') {
+        return trim($exception->getMessage());
+    }
+    error_log($exception::class . ': ' . $exception->getMessage());
+    $raw = $exception->getMessage();
+    $field = static function (string $column): string {
+        $labels = [
+            'cls' => 'Class', 'sections' => 'Section', 'cls_roll' => 'Class roll', 'session_year' => 'Session',
+            'name_ban' => 'Name (Bangla)', 'name_eng' => 'Name (English)', 'gender' => 'Gender', 'religion' => 'Religion',
+            'status' => 'Status', 'birth_date' => 'Date of birth', 'mobile' => 'Mobile', 'reg_no' => 'Registration no.',
+            'birth_reg_no' => 'Birth registration no.', 'student_pic' => 'Student photo', 'birth_reg_pic' => 'Birth registration copy',
+        ];
+        return $labels[$column] ?? $column;
+    };
+    if ($exception instanceof PDOException) {
+        if (preg_match("/Duplicate entry '([^']*)' for key '([^']*)'/", $raw, $m) === 1) {
+            return 'Duplicate record: the value "' . $m[1] . '" already exists (' . $m[2] . '). Please use a different value.';
+        }
+        if (preg_match("/Column '([^']+)' cannot be null/", $raw, $m) === 1) {
+            return $field($m[1]) . ' is required and cannot be empty.';
+        }
+        if (preg_match("/Data too long for column '([^']+)'/", $raw, $m) === 1) {
+            return $field($m[1]) . ' is too long. Please shorten it.';
+        }
+        if (preg_match("/Incorrect (?:date|datetime|integer|decimal)[^']*value: '([^']*)' for column '([^']+)'/", $raw, $m) === 1
+            || preg_match("/Incorrect \w+ value: '([^']*)' for column `?[^`']*`?\.?`?[^`']*`?\.?`?([^`' ]+)`?/", $raw, $m) === 1) {
+            return $field($m[2]) . ' has an invalid value ("' . $m[1] . '"). Please correct it.';
+        }
+        if (preg_match("/Out of range value for column '([^']+)'/", $raw, $m) === 1) {
+            return $field($m[1]) . ' value is out of the allowed range.';
+        }
+        if (preg_match("/Field '([^']+)' doesn't have a default value/", $raw, $m) === 1) {
+            return $field($m[1]) . ' is required but missing.';
+        }
+        return 'Database error while saving the student: ' . mb_substr(preg_replace('/\s+/', ' ', $raw), 0, 300);
+    }
+
+    return 'Could not save the student (' . $exception::class . '): ' . mb_substr(preg_replace('/\s+/', ' ', $raw), 0, 300);
 }
 
 $pageScripts = [<<<'JS'
