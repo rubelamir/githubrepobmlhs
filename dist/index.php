@@ -39,7 +39,7 @@ if ($showClassTeacherAttendance) {
         $classRosterFilters[] = '(' . $clause . ')';
     }
 }
-$studentCount = tableCount($db, 'students_info');
+$studentCount = tableCount($db, 'students_info', 'status = 1 AND session_year = ?', [date('Y')]);
 if ($classRosterFilters !== [] && tableExists($db, 'students_info')) {
     $classStudentRows = fetchRows(
         $db,
