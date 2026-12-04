@@ -73,7 +73,7 @@ include 'navbar&marqueetag.php';
 
 $resultCount = count($students);
 ?>
-<?php schoolPageHero('সার্চ ফলাফল', 'নাম, রোল, পিতা/মাতার নাম বা মোবাইল দিয়ে খুঁজে পাওয়া ছাত্র-ছাত্রী'); ?>
+<?php schoolPageHero('সার্চ ফলাফল', 'নাম, রোল, পিতা বা মাতার নাম লিখে সরাসরি খুঁজুন'); ?>
 
 <div class="school-student-search">
     <div class="container py-4 py-lg-5">
