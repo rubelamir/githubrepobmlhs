@@ -35,6 +35,15 @@
   .sch-table thead th { background: #fff !important; color: #000; border-bottom: 2px solid #000; position: static; }
   .sch-table { min-width: 0; font-size: 12px; }
   .sch-table tbody tr[hidden] { display: none !important; }
+  @page { size: A4 landscape; margin: 10mm; }
+  html, body { height: auto !important; overflow: visible !important; }
+  .sch-list { max-width: none; margin: 0; padding: 0; }
+  .sch-card, .sch-card .table-responsive { overflow: visible !important; border-radius: 0; }
+  .sch-table { width: 100% !important; min-width: 0 !important; table-layout: auto; }
+  .sch-table th, .sch-table td { white-space: normal !important; padding: 4px 6px; color: #000 !important; background: #fff !important; word-break: break-word; }
+  .sch-table tr { page-break-inside: avoid; }
+  .sch-photo { width: 40px; }
+  .sch-badge { background: none; color: #000; padding: 0; }
 }
 @media screen {
   html[data-bs-theme="dark"] .sch-title,
