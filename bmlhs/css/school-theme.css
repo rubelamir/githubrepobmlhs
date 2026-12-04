@@ -7700,4 +7700,17 @@ html[data-bs-theme="dark"] .school-about-stats {
   .school-ssr-grid {
     grid-template-columns: 1fr;
   }
+/* Dark: search suggestion chips (class/section) used a fixed light fill. */
+html[data-bs-theme="dark"] .school-suggest-chip {
+  background: var(--color-surface-alt, var(--color-surface));
+  border-color: var(--color-border);
+}
+html[data-bs-theme="dark"] .school-suggest-chip-label {
+  color: var(--color-text-muted);
+}
+html[data-bs-theme="dark"] .school-suggest-chip-sep {
+  color: var(--color-text-muted);
+}
+html[data-bs-theme="dark"] .school-suggest-chip-value {
+  color: var(--color-text-primary);
 }
