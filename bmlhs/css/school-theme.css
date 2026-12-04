@@ -7807,3 +7807,12 @@ html[data-bs-theme="dark"] .school-cal-workdays p { color: #c9d4e0; }
   .school-students .school-students-table tr { page-break-inside: avoid; }
   .school-students .school-students-photo { width: 36px; height: auto; }
 }
+
+.school-print-pad, .school-print-caption { display: none; }
+@media print {
+  .school-students .school-print-pad { display: flex !important; align-items: center; gap: 14px; border-bottom: 2px solid #000; padding-bottom: 8px; margin-bottom: 8px; color: #000; }
+  .school-students .school-print-pad img { width: 70px; height: 70px; object-fit: contain; }
+  .school-students .school-print-pad h1 { font-size: 22px; font-weight: 800; margin: 0; color: #000; }
+  .school-students .school-print-pad p { font-size: 12px; margin: 2px 0 0; color: #000; }
+  .school-students .school-print-caption { display: block !important; text-align: center; font-weight: 700; margin: 0 0 8px; color: #000; }
+}
