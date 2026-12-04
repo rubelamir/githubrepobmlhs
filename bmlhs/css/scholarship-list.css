@@ -36,3 +36,21 @@
   .sch-table { min-width: 0; font-size: 12px; }
   .sch-table tbody tr[hidden] { display: none !important; }
 }
+@media screen {
+  html[data-bs-theme="dark"] .sch-title,
+  html[data-bs-theme="dark"] .sch-name { color: var(--color-primary-text, #e6edf3); }
+  html[data-bs-theme="dark"] .sch-sub,
+  html[data-bs-theme="dark"] .sch-empty,
+  html[data-bs-theme="dark"] .sch-empty-card { color: var(--school-muted, #9fb0c3); }
+  html[data-bs-theme="dark"] .sch-stat,
+  html[data-bs-theme="dark"] .sch-badge { background: rgba(96, 165, 250, .18); color: #93c5fd; }
+  html[data-bs-theme="dark"] .sch-search input,
+  html[data-bs-theme="dark"] .sch-select { background: var(--color-surface, #161b22); color: var(--color-primary-text, #e6edf3); border-color: var(--color-border, #30363d); }
+  html[data-bs-theme="dark"] .sch-card { background: var(--color-surface, #161b22); border-color: var(--color-border, #30363d); box-shadow: none; }
+  html[data-bs-theme="dark"] .sch-table { color: var(--color-primary-text, #e6edf3); }
+  html[data-bs-theme="dark"] .sch-table thead th { background: #1f3a5f; color: #fff; }
+  html[data-bs-theme="dark"] .sch-table td { color: var(--color-primary-text, #e6edf3); border-bottom-color: var(--color-border, #30363d); }
+  html[data-bs-theme="dark"] .sch-table tbody tr:nth-child(even) { background: rgba(255, 255, 255, .04); }
+  html[data-bs-theme="dark"] .sch-table tbody tr:hover { background: rgba(96, 165, 250, .12); }
+  html[data-bs-theme="dark"] .sch-photo { border-color: var(--color-border, #30363d); }
+}
