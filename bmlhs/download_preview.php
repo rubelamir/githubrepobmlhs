@@ -52,7 +52,7 @@ include('navbar&marqueetag.php');
     ?>
     <?php if ($currentFolder !== null): ?>
     <div class="w-75 m-auto mb-3 d-flex align-items-center gap-3">
-        <a class="btn btn-outline-dark btn-sm" href="download_preview.php">&larr; সব ফোল্ডার</a>
+        <a class="btn btn-outline-dark btn-sm school-dl-back" href="download_preview.php">&larr; সব ফোল্ডার</a>
         <h4 class="mb-0"><?php echo h((string) $currentFolder['folder_name']); ?></h4>
     </div>
     <?php endif; ?>
@@ -60,7 +60,7 @@ include('navbar&marqueetag.php');
     <div class="row g-3 w-75 m-auto mb-4">
         <?php foreach ($folderRows as $folderRow): ?>
         <div class="col-6 col-md-4">
-            <a class="d-block text-decoration-none border border-dark rounded p-3 bg-info-subtle text-dark h-100" href="download_preview.php?folder=<?php echo (int) $folderRow['id']; ?>">
+            <a class="d-block text-decoration-none border border-dark rounded p-3 bg-info-subtle text-dark h-100 school-dl-folder" href="download_preview.php?folder=<?php echo (int) $folderRow['id']; ?>">
                 <div class="fs-1">&#128193;</div>
                 <div class="fw-bold"><?php echo h((string) $folderRow['folder_name']); ?></div>
                 <small><?php echo english_to_bengali((int) $folderRow['file_count']); ?> টি ফাইল</small>
@@ -74,7 +74,7 @@ include('navbar&marqueetag.php');
     $sl = 0; ?>
 
 <div class="table-responsive mb-5">
-        <table class="table table-striped table-hover border-3 table-info table-bordered border-dark align-middle w-75 m-auto">
+        <table class="table table-striped table-hover border-3 table-info table-bordered border-dark align-middle w-75 m-auto school-dl-table">
            
             <thead class="table-dark text-center">
                 <tr>
