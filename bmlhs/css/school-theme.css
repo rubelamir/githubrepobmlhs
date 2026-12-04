@@ -6075,9 +6075,6 @@ html.school-loading body {
   .school-student-search-form .school-home-search-btn {
     width: 100%;
   }
-  .school-student-search-table-wrap {
-    display: none;
-  }
 }
 
 @media (min-width: 768px) {

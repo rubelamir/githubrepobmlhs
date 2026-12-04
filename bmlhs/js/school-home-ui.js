@@ -100,7 +100,7 @@
   }
 
   function bindStudentSuggest() {
-    var forms = document.querySelectorAll('#homeStudentSearch, #resultStudentSearch');
+    var forms = document.querySelectorAll('#homeStudentSearch');
     Array.prototype.forEach.call(forms, function (form) {
       var input = form.querySelector('input[type="search"], input[name="q"]');
       if (!input) {

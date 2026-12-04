@@ -3,6 +3,24 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/includes/site.php';
 
+function studentSearchRow(array $student, string $query): array
+{
+    $dash = static fn (string $v): string => $v !== '' ? $v : '—';
+    $birth = publicStaffDate($student['birth_date'] ?? null);
+    $mobile = publicStaffMobileDisplay((string) ($student['mobile'] ?? ''));
+    return [
+        'class' => $dash(publicStudentClassLabel($student)),
+        'section' => $dash(publicStudentSectionLabel($student)),
+        'roll' => publicHasDisplayValue($student['cls_roll'] ?? '') ? bnDigits((string) $student['cls_roll']) : '—',
+        'name' => $dash(publicStudentDisplayName($student)),
+        'father' => $dash(trim((string) ($student['fname_ban'] ?: $student['fname_eng'] ?? ''))),
+        'mother' => $dash(trim((string) ($student['mname_ban'] ?: $student['mname_eng'] ?? ''))),
+        'birth' => $birth !== '' ? bnDigits($birth) : '—',
+        'mobile' => $mobile !== '' ? bnDigits($mobile) : '—',
+        'url' => publicStudentProfileUrl((int) $student['id'], $query),
+    ];
+}
+
 $db = publicDatabase();
 $searchQuery = publicStudentSearchQuery((string) ($_GET['q'] ?? ''));
 
@@ -10,6 +28,19 @@ if (isset($_GET['check'])) {
     header('Content-Type: application/json; charset=utf-8');
     header('Cache-Control: no-store, no-cache, must-revalidate');
     echo json_encode(['found' => publicStudentSearchExists($db, $searchQuery)], JSON_UNESCAPED_UNICODE);
+    exit;
+}
+
+if (isset($_GET['live'])) {
+    header('Content-Type: application/json; charset=utf-8');
+    header('Cache-Control: no-store, no-cache, must-revalidate');
+    $rows = [];
+    if ($searchQuery !== '') {
+        foreach (searchPublicStudents($db, $searchQuery) as $student) {
+            $rows[] = studentSearchRow($student, $searchQuery);
+        }
+    }
+    echo json_encode(['rows' => $rows], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
     exit;
 }
 
@@ -34,10 +65,6 @@ if (isset($_GET['suggest'])) {
 }
 
 $students = $searchQuery !== '' ? searchPublicStudents($db, $searchQuery) : [];
-if ($students === []) {
-    header('Location: ./?search=empty#student-search', true, 303);
-    exit;
-}
 
 $pageAssets = [];
 $pageMeta = [
@@ -55,72 +82,52 @@ $resultCount = count($students);
     <div class="container py-4 py-lg-5">
         <div class="school-student-search-toolbar">
             <a class="school-staff-back" href="./#student-search">← হোমে ফিরুন</a>
-            <form class="school-student-search-form" id="resultStudentSearch" action="student_search" method="get" role="search">
+            <form class="school-student-search-form" id="resultStudentSearch" action="student_search" method="get" role="search" data-live-url="student_search">
                 <label class="visually-hidden" for="resultStudentSearchInput">ছাত্র-ছাত্রীর তথ্য খুজুন</label>
                 <div class="school-home-search-field">
-                <input class="school-home-search-input" type="search" id="resultStudentSearchInput" name="q" value="<?= h($searchQuery) ?>" placeholder="নাম, রোল, পিতা/মাতা বা মোবাইল" maxlength="120" autocomplete="off" enterkeyhint="search" aria-autocomplete="list" aria-controls="resultStudentSuggest" aria-describedby="resultStudentSearchMessage">
-                </div>
-                <div class="school-suggest" id="resultStudentSuggest" hidden role="listbox" aria-label="সার্চ সাজেশন"></div>
-                <button class="school-home-search-btn" type="submit">
                     <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
-                    <span>Search</span>
-                </button>
+                    <input class="school-home-search-input" type="search" id="resultStudentSearchInput" name="q" value="<?= h($searchQuery) ?>" placeholder="নাম, রোল, পিতা/মাতা বা মোবাইল" maxlength="120" autocomplete="off" enterkeyhint="search" aria-controls="resultStudentTable" autofocus>
+                </div>
             </form>
-            <p class="school-student-search-message" id="resultStudentSearchMessage" role="status" aria-live="polite" hidden></p>
         </div>
 
-        <div class="school-ssr-summary">
-            <p class="school-ssr-count mb-0">
-                <span class="school-ssr-count-num"><?= h(bnDigits((string) $resultCount)) ?></span>
-                <span>জন ছাত্র-ছাত্রী পাওয়া গেছে</span>
-            </p>
-            <p class="school-ssr-query mb-0"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i> <?= h($searchQuery) ?></p>
-        </div>
+        <p class="school-student-search-meta" id="resultStudentCount" role="status" aria-live="polite"><?= $searchQuery === '' ? 'খুঁজতে নাম, রোল, পিতা/মাতার নাম বা মোবাইল নম্বর লিখুন' : 'এর সাথে মিলেছে ' . h(bnDigits((string) count($students))) . ' জন ছাত্র-ছাত্রী' ?></p>
 
-        <div class="school-ssr-grid">
-            <?php foreach ($students as $student):
-                $name = publicStudentDisplayName($student);
-                $class = publicStudentClassLabel($student);
-                $section = publicStudentSectionLabel($student);
-                $roll = publicHasDisplayValue($student['cls_roll'] ?? '') ? bnDigits((string) $student['cls_roll']) : '';
-                $father = trim((string) ($student['fname_ban'] ?: $student['fname_eng'] ?? ''));
-                $mother = trim((string) ($student['mname_ban'] ?: $student['mname_eng'] ?? ''));
-                $birth = publicStaffDate($student['birth_date'] ?? null);
-                $mobile = publicStaffMobileDisplay((string) ($student['mobile'] ?? ''));
-                $details = [
-                    'পিতার নাম' => $father,
-                    'মাতার নাম' => $mother,
-                    'জন্ম তারিখ' => $birth !== '' ? bnDigits($birth) : '',
-                    'মোবাইল নম্বর' => $mobile !== '' ? bnDigits($mobile) : '',
-                ];
-                $profileUrl = publicStudentProfileUrl((int) $student['id'], $searchQuery);
-            ?>
-            <article class="school-ssr-card">
-                <header class="school-ssr-card-head">
-                    <span class="school-ssr-roll" title="রোল">
-                        <small>রোল</small>
-                        <strong><?= h($roll !== '' ? $roll : '—') ?></strong>
-                    </span>
-                    <div class="school-ssr-id">
-                        <h3 class="school-ssr-name"><?= h($name !== '' ? $name : '—') ?></h3>
-                        <div class="school-ssr-tags">
-                            <?php if ($class !== ''): ?><span class="school-ssr-tag">শ্রেণী: <?= h($class) ?></span><?php endif; ?>
-                            <?php if ($section !== ''): ?><span class="school-ssr-tag">শাখা: <?= h($section) ?></span><?php endif; ?>
-                        </div>
-                    </div>
-                </header>
-                <dl class="school-ssr-details">
-                    <?php foreach ($details as $label => $value): ?>
-                    <div><dt><?= h($label) ?></dt><dd><?= h($value !== '' ? $value : '—') ?></dd></div>
+        <div class="school-student-search-table-wrap">
+            <table class="table school-student-search-table align-middle mb-0" id="resultStudentTable">
+                <thead>
+                    <tr>
+                        <th>শ্রেণী</th>
+                        <th>শাখা</th>
+                        <th>রোল</th>
+                        <th>নাম</th>
+                        <th>পিতার নাম</th>
+                        <th>মাতার নাম</th>
+                        <th>জন্ম তারিখ</th>
+                        <th>মোবাইল নম্বর</th>
+                        <th>View</th>
+                    </tr>
+                </thead>
+                <tbody id="resultStudentBody">
+                    <?php foreach ($students as $student): $row = studentSearchRow($student, $searchQuery); ?>
+                    <tr>
+                        <td><?= h($row['class']) ?></td>
+                        <td><?= h($row['section']) ?></td>
+                        <td><?= h($row['roll']) ?></td>
+                        <td><?= h($row['name']) ?></td>
+                        <td><?= h($row['father']) ?></td>
+                        <td><?= h($row['mother']) ?></td>
+                        <td><?= h($row['birth']) ?></td>
+                        <td><?= h($row['mobile']) ?></td>
+                        <td><a class="school-search-view" href="<?= h($row['url']) ?>">View</a></td>
+                    </tr>
                     <?php endforeach; ?>
-                </dl>
-                <a class="school-search-view school-ssr-view" href="<?= h($profileUrl) ?>">বিস্তারিত দেখুন <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
-            </article>
-            <?php endforeach; ?>
+                </tbody>
+            </table>
         </div>
     </div>
 </div>
 <?php $keepDocumentOpen = true; include 'footer.php'; ?>
-<script src="js/school-home-ui.js?v=<?= (int) @filemtime(__DIR__ . '/js/school-home-ui.js') ?>"></script>
+<script src="js/student-search-live.js?v=<?= (int) @filemtime(__DIR__ . '/js/student-search-live.js') ?>"></script>
 </body>
 </html>
