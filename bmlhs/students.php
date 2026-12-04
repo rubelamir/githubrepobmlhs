@@ -114,7 +114,17 @@ $totalCount = count($students);
         <?php elseif ($students === []): ?>
             <div class="school-result-empty">এই ফিল্টারে কোনো ছাত্র-ছাত্রীর তথ্য পাওয়া যায়নি।</div>
         <?php else: ?>
-            <div class="row g-3 mb-3">
+            <?php $padSchool = currentSchool(); ?>
+            <div class="school-print-pad d-none">
+                <img src="<?= h(schoolLogoUrl($padSchool)) ?>" alt="">
+                <div>
+                    <h1><?= h((string) ($padSchool['school_name_bn'] ?? '')) ?></h1>
+                    <p><?= h((string) ($padSchool['address'] ?? '')) ?></p>
+                    <p>ইআইআইএন: <?= h(bnDigits((string) ($padSchool['eiin'] ?? ''))) ?> · মোবাইল: <?= h((string) ($padSchool['mobile'] ?? '')) ?> · ইমেইল: <?= h((string) ($padSchool['email'] ?? '')) ?></p>
+                </div>
+            </div>
+            <p class="school-print-caption d-none"><?= h(classLabel($db, $classId)) ?><?= $sectionId > 0 ? ' · ' . h(sectionLabel($db, $sectionId)) : '' ?> · সেশন <?= h(bnDigits($sessionYear)) ?></p>
+            <div class="row g-3 mb-3 no-print">
                 <div class="col-6 col-md-3">
                     <div class="school-result-stat">
                         <span>মোট শিক্ষার্থী</span>
