@@ -6070,6 +6070,7 @@ html.school-loading body {
     align-items: stretch;
   }
   .school-student-search-form {
+    flex: 0 0 auto;
     max-width: none;
   }
   .school-student-search-form .school-home-search-btn {
