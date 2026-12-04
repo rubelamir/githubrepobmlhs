@@ -193,11 +193,13 @@
   const nameInput = document.getElementById('theme-name');
   const updateBtn = document.getElementById('theme-update');
   let editingId = null;
+  let background = null;
   const findTheme = (id) => (config.themes || []).find((t) => String(t.id) === String(id));
   const effective = () => {
     const colors = current();
     const out = {};
     Object.keys(config.defaults).forEach((key) => { out[key] = colors[key] || config.defaults[key]; });
+    if (background) out.background = background;
     return out;
   };
   const reloadSoon = (message) => {
@@ -224,6 +226,7 @@
         return;
       }
       Object.entries(item.colors).forEach(([key, value]) => setRow(key, value));
+      background = item.colors.background || null;
       render();
       if (button.dataset.act === 'edit') {
         editingId = item.id;

@@ -37,6 +37,28 @@ function themePresets(): array
     ];
 }
 
+/** Presets that also carry a page background colour ('background'). */
+function themePresetsExtra(): array
+{
+    $t = static fn (string $label, string $p, string $s, string $side, string $btn, string $bg, ?string $header = null): array => [
+        'label' => $label,
+        'colors' => ['primary' => $p, 'secondary' => $s, 'sidebar' => $side, 'header' => $header ?? $p, 'button' => $btn, 'background' => $bg],
+    ];
+
+    return [
+        'navy' => $t('Royal Navy', '#14305c', '#c9a227', '#0d2144', '#14305c', '#f7f8fc'),
+        'campus' => $t('Emerald Campus', '#0f5c45', '#e0a100', '#0a3f30', '#0f5c45', '#f4faf7'),
+        'heritage' => $t('Crimson Heritage', '#8b1e2d', '#d99a3d', '#4a0f18', '#8b1e2d', '#fff9f5'),
+        'oceanteal' => $t('Ocean Teal', '#0b6670', '#ff8a5b', '#073a40', '#0b6670', '#f3fbfc'),
+        'royalpurple' => $t('Royal Purple', '#4b2a7b', '#e8a838', '#2a1745', '#4b2a7b', '#faf7ff'),
+        'terracotta' => $t('Sunset Terracotta', '#9c432a', '#2f6f6a', '#4a1f12', '#9c432a', '#fff8f2'),
+        'modernindigo' => $t('Modern Indigo', '#3538a8', '#14b8a6', '#1c1e5c', '#3538a8', '#f6f7ff'),
+        'olive' => $t('Forest Olive', '#3f5a2a', '#c7772e', '#22331a', '#3f5a2a', '#f8faf3'),
+        'slateminimal' => $t('Slate Minimal', '#263445', '#2563eb', '#111a24', '#263445', '#f8fafc'),
+        'midnight' => $t('Midnight Dark', '#7db4ff', '#ffc857', '#0a0f1d', '#7db4ff', '#0f172a', '#16233d'),
+    ];
+}
+
 function themeSanitizeHex(mixed $value): ?string
 {
     $value = strtolower(trim((string) $value));
@@ -234,6 +256,20 @@ function themeColorVariables(array $colors, string $surface): array
         $vars['--color-button-rgb'] = implode(', ', themeRgb($b));
     }
 
+    $bg = themeSanitizeHex($colors['background'] ?? '');
+    if ($bg !== null) {
+        $surfaceDark = themeLuminance($surface) < 0.4;
+        if ($surfaceDark && themeLuminance($bg) < 0.2) {
+            $vars['--color-bg'] = $bg;
+            $vars['--color-surface'] = themeMix($bg, '#ffffff', 0.06);
+            $vars['--color-surface-alt'] = themeMix($bg, '#ffffff', 0.1);
+            $vars['--color-border'] = themeMix($bg, '#ffffff', 0.2);
+        } elseif (!$surfaceDark && themeLuminance($bg) >= 0.2) {
+            $vars['--color-bg'] = $bg;
+            $vars['--color-surface-alt'] = themeMix($bg, '#000000', 0.03);
+        }
+    }
+
     return $vars;
 }
 
@@ -276,7 +312,14 @@ function themeBaseCss(array $theme): string
             $darkVars[$name] = $value;
         }
     }
-    $darkVars += themeColorVariables($theme['colors'], $dark['surface']);
+    $themed = themeColorVariables($theme['colors'], $dark['surface']);
+    // A dark-native theme (e.g. Midnight Dark) replaces the neutral dark palette.
+    foreach (['--color-bg', '--color-surface', '--color-surface-alt', '--color-border'] as $neutral) {
+        if (isset($themed[$neutral])) {
+            $darkVars[$neutral] = $themed[$neutral];
+        }
+    }
+    $darkVars += $themed;
 
     return ':root{' . themeDeclarations($lightVars) . '}'
         . 'html[data-bs-theme="dark"]{' . themeDeclarations($darkVars) . '}';
@@ -372,18 +415,23 @@ function themeSchemaColumns(PDO $db): void
             color_sidebar VARCHAR(7) NOT NULL,
             color_header VARCHAR(7) NOT NULL,
             color_button VARCHAR(7) NOT NULL,
+            color_background VARCHAR(7) DEFAULT NULL,
             is_active TINYINT(1) NOT NULL DEFAULT 1,
             sort_order INT NOT NULL DEFAULT 0,
             created_at TIMESTAMP NULL DEFAULT CURRENT_TIMESTAMP,
             UNIQUE KEY uq_site_themes_slug (slug)
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4"
     );
-    if (!$existed) {
-        $insert = $db->prepare('INSERT IGNORE INTO site_themes (slug, name, color_primary, color_secondary, color_sidebar, color_header, color_button, sort_order) VALUES (?,?,?,?,?,?,?,?)');
-        $order = 0;
-        foreach (themePresets() as $slug => $preset) {
+    $hadBackground = $existed && $db->query("SHOW COLUMNS FROM site_themes LIKE 'color_background'")->fetchColumn() !== false;
+    ensureColumn($db, 'site_themes', 'color_background', 'VARCHAR(7) DEFAULT NULL');
+    // Built-in presets are seeded once: a fresh table gets all, an older table only the new batch.
+    if (!$hadBackground) {
+        $insert = $db->prepare('INSERT IGNORE INTO site_themes (slug, name, color_primary, color_secondary, color_sidebar, color_header, color_button, color_background, sort_order) VALUES (?,?,?,?,?,?,?,?,?)');
+        $order = (int) $db->query('SELECT COALESCE(MAX(sort_order),0) FROM site_themes')->fetchColumn();
+        $all = $existed ? themePresetsExtra() : themePresets() + themePresetsExtra();
+        foreach ($all as $slug => $preset) {
             $c = $preset['colors'];
-            $insert->execute([$slug, $preset['label'], $c['primary'], $c['secondary'], $c['sidebar'], $c['header'], $c['button'], ++$order]);
+            $insert->execute([$slug, $preset['label'], $c['primary'], $c['secondary'], $c['sidebar'], $c['header'], $c['button'], $c['background'] ?? null, ++$order]);
         }
     }
 }
@@ -402,6 +450,7 @@ function themeList(PDO $db, bool $activeOnly = false): array
         foreach (THEME_COLOR_KEYS as $key) {
             $colors[$key] = themeSanitizeHex($row['color_' . $key] ?? '') ?? themeDefaultColors()[$key];
         }
+        $colors['background'] = themeSanitizeHex($row['color_background'] ?? '');
         $list[] = ['id' => (int) $row['id'], 'name' => (string) $row['name'], 'active' => (int) $row['is_active'] === 1, 'colors' => $colors];
     }
 
@@ -443,6 +492,10 @@ function themeApplyRandom(PDO $db, array $theme): array
         header('Vary: Cookie', false);
     }
     $theme['colors'] = $byId[$id]['colors'];
+    $bg = $theme['colors']['background'] ?? null;
+    if ($bg !== null && themeLuminance($bg) < 0.2) {
+        $theme['mode'] = 'dark';
+    }
 
     return $theme;
 }
@@ -463,6 +516,8 @@ function themeValidateEntry(array $input): array|string
         $colors[$key] = $hex;
     }
 
+    $colors['background'] = themeSanitizeHex($input['colors']['background'] ?? '');
+
     return [$name, $colors];
 }
 
@@ -473,9 +528,10 @@ function themeEntrySave(PDO $db, ?int $id, string $name, array $colors): int
     foreach (THEME_COLOR_KEYS as $key) {
         $values[] = $colors[$key];
     }
+    $values[] = $colors['background'] ?? null;
     if ($id !== null) {
         $values[] = $id;
-        $db->prepare('UPDATE site_themes SET name=?, color_primary=?, color_secondary=?, color_sidebar=?, color_header=?, color_button=? WHERE id=?')->execute($values);
+        $db->prepare('UPDATE site_themes SET name=?, color_primary=?, color_secondary=?, color_sidebar=?, color_header=?, color_button=?, color_background=? WHERE id=?')->execute($values);
 
         return $id;
     }
@@ -483,7 +539,7 @@ function themeEntrySave(PDO $db, ?int $id, string $name, array $colors): int
         throw new RuntimeException('Theme limit reached.');
     }
     $values[] = (int) $db->query('SELECT COALESCE(MAX(sort_order),0)+1 FROM site_themes')->fetchColumn();
-    $db->prepare('INSERT INTO site_themes (name, color_primary, color_secondary, color_sidebar, color_header, color_button, sort_order) VALUES (?,?,?,?,?,?,?)')->execute($values);
+    $db->prepare('INSERT INTO site_themes (name, color_primary, color_secondary, color_sidebar, color_header, color_button, color_background, sort_order) VALUES (?,?,?,?,?,?,?,?)')->execute($values);
 
     return (int) $db->lastInsertId();
 }
