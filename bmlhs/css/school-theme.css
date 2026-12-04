@@ -7711,3 +7711,16 @@ html[data-bs-theme="dark"] .school-suggest-chip-sep {
 html[data-bs-theme="dark"] .school-suggest-chip-value {
   color: var(--color-text-primary);
 }
+
+.school-search-photo {
+  display: block;
+  width: 44px;
+  height: 54px;
+  object-fit: cover;
+  border-radius: 0.45rem;
+  border: 1px solid var(--color-border, #e4eee9);
+  background: var(--color-surface-alt, #eef4f1);
+}
+.school-search-photo.is-broken {
+  visibility: hidden;
+}

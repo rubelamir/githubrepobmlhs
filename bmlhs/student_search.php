@@ -6,16 +6,15 @@ require_once __DIR__ . '/includes/site.php';
 function studentSearchRow(array $student, string $query): array
 {
     $dash = static fn (string $v): string => $v !== '' ? $v : '—';
-    $birth = publicStaffDate($student['birth_date'] ?? null);
     $mobile = publicStaffMobileDisplay((string) ($student['mobile'] ?? ''));
     return [
+        'photo' => studentPhotoUrl((string) ($student['student_pic'] ?? '')),
         'class' => $dash(publicStudentClassLabel($student)),
         'section' => $dash(publicStudentSectionLabel($student)),
         'roll' => publicHasDisplayValue($student['cls_roll'] ?? '') ? bnDigits((string) $student['cls_roll']) : '—',
         'name' => $dash(publicStudentDisplayName($student)),
         'father' => $dash(trim((string) ($student['fname_ban'] ?: $student['fname_eng'] ?? ''))),
         'mother' => $dash(trim((string) ($student['mname_ban'] ?: $student['mname_eng'] ?? ''))),
-        'birth' => $birth !== '' ? bnDigits($birth) : '—',
         'mobile' => $mobile !== '' ? bnDigits($mobile) : '—',
         'url' => publicStudentProfileUrl((int) $student['id'], $query),
     ];
@@ -97,13 +96,13 @@ $resultCount = count($students);
             <table class="table school-student-search-table align-middle mb-0" id="resultStudentTable">
                 <thead>
                     <tr>
+                        <th>ছবি</th>
                         <th>শ্রেণী</th>
                         <th>শাখা</th>
                         <th>রোল</th>
                         <th>নাম</th>
                         <th>পিতার নাম</th>
                         <th>মাতার নাম</th>
-                        <th>জন্ম তারিখ</th>
                         <th>মোবাইল নম্বর</th>
                         <th>View</th>
                     </tr>
@@ -111,13 +110,13 @@ $resultCount = count($students);
                 <tbody id="resultStudentBody">
                     <?php foreach ($students as $student): $row = studentSearchRow($student, $searchQuery); ?>
                     <tr>
+                        <td><img class="school-search-photo" src="<?= h($row['photo']) ?>" alt="<?= h($row['name']) ?>" width="44" height="54" loading="lazy" onerror="this.classList.add('is-broken')"></td>
                         <td><?= h($row['class']) ?></td>
                         <td><?= h($row['section']) ?></td>
                         <td><?= h($row['roll']) ?></td>
                         <td><?= h($row['name']) ?></td>
                         <td><?= h($row['father']) ?></td>
                         <td><?= h($row['mother']) ?></td>
-                        <td><?= h($row['birth']) ?></td>
                         <td><?= h($row['mobile']) ?></td>
                         <td><a class="school-search-view" href="<?= h($row['url']) ?>">View</a></td>
                     </tr>

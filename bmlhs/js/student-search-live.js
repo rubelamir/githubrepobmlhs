@@ -9,7 +9,7 @@
 
   var timer = null;
   var seq = 0;
-  var cols = ['class', 'section', 'roll', 'name', 'father', 'mother', 'birth', 'mobile'];
+  var cols = ['class', 'section', 'roll', 'name', 'father', 'mother', 'mobile'];
 
   function toBn(value) {
     return String(value).replace(/[0-9]/g, function (d) { return '০১২৩৪৫৬৭৮৯'.charAt(Number(d)); });
@@ -25,6 +25,17 @@
     body.textContent = '';
     rows.forEach(function (row) {
       var tr = document.createElement('tr');
+      var pic = document.createElement('td');
+      var img = document.createElement('img');
+      img.className = 'school-search-photo';
+      img.src = row.photo;
+      img.alt = row.name;
+      img.width = 44;
+      img.height = 54;
+      img.loading = 'lazy';
+      img.onerror = function () { img.classList.add('is-broken'); };
+      pic.appendChild(img);
+      tr.appendChild(pic);
       cols.forEach(function (key) { tr.appendChild(cell(row[key])); });
       var td = document.createElement('td');
       var a = document.createElement('a');
