@@ -7468,6 +7468,20 @@ html[data-bs-theme="dark"] .school-site .text-secondary {
 html[data-bs-theme="dark"] .school-site img {
   filter: brightness(0.92);
 }
+/* Dark: tone down the homepage cards' glow, overlay and image brightness. */
+html[data-bs-theme="dark"] .school-card {
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+}
+html[data-bs-theme="dark"] .school-card-media {
+  background: var(--color-surface-alt, var(--color-surface));
+  box-shadow: inset 0 0 0 1px var(--color-border);
+}
+html[data-bs-theme="dark"] .school-card-media::after {
+  background: linear-gradient(180deg, transparent, rgba(0, 0, 0, 0.6));
+}
+html[data-bs-theme="dark"] .school-card-media img {
+  filter: brightness(0.8) saturate(0.85);
+}
 html[data-bs-theme="dark"] .school-staff-card-role {
   background: var(--color-surface);
   color: var(--color-secondary-text, var(--color-text-primary));
@@ -7521,4 +7535,24 @@ html[data-bs-theme="dark"] .school-notice-table thead th {
 }
 html[data-bs-theme="dark"] .school-notice-table tbody a:not(.school-notice-file-link) {
   color: var(--color-primary-text, var(--color-text-primary));
+}
+
+/* Dark: about page text that used fixed dark-green shades. */
+html[data-bs-theme="dark"] .school-about-stat-label {
+  color: var(--school-muted);
+}
+html[data-bs-theme="dark"] .school-about-stat-value,
+html[data-bs-theme="dark"] .school-about-lead,
+html[data-bs-theme="dark"] .school-about-text,
+html[data-bs-theme="dark"] .school-about-timeline-label {
+  color: var(--color-primary-text, var(--color-text-primary));
+}
+html[data-bs-theme="dark"] .school-about-timeline-year,
+html[data-bs-theme="dark"] .school-about-campus-all,
+html[data-bs-theme="dark"] .school-text-more {
+  color: var(--color-secondary-text, var(--color-text-primary));
+}
+html[data-bs-theme="dark"] .school-about-stats {
+  background: var(--color-surface-alt, var(--color-surface));
+  border-bottom-color: var(--color-border);
 }
