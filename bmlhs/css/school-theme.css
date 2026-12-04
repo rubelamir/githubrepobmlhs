@@ -7764,3 +7764,11 @@ html[data-bs-theme="dark"] .school-dl-table {
   --bs-table-border-color: var(--color-border);
   border-color: var(--color-border) !important;
 }
+
+html[data-bs-theme="dark"] .school-cal-tag.is-holiday,
+html[data-bs-theme="dark"] .school-cal-legend .is-holiday { color: #fca5a5; }
+html[data-bs-theme="dark"] .school-cal-tag.is-exam,
+html[data-bs-theme="dark"] .school-cal-legend .is-exam { color: #86efac; }
+html[data-bs-theme="dark"] .school-cal-tag.is-event,
+html[data-bs-theme="dark"] .school-cal-legend .is-event { color: #fde047; }
+html[data-bs-theme="dark"] .school-cal-head.is-weekend { color: #fca5a5; }
