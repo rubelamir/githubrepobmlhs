@@ -105,8 +105,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $values['name_ban'] === '' || $values['name_eng'] === '' || $values['session_year'] === '' || $values['gender'] === ''
             || $values['cls'] === '' || $values['sections'] === '' || $values['cls_roll'] === ''
             || $values['religion'] === '' || $values['status'] === ''
+            || (int) $values['division'] <= 0 || (int) $values['district'] <= 0 || (int) $values['upazilla'] <= 0
         ) {
-            throw new RuntimeException('Session, class, section, roll, name (Bangla and English), gender, religion and status are required.');
+            throw new RuntimeException('Session, class, section, roll, name (Bangla and English), gender, religion, status, division, district and upazila are required.');
         }
         $picData = (string) ($_POST['student_pic_data'] ?? '');
         $birthData = (string) ($_POST['birth_reg_pic_data'] ?? '');
@@ -407,24 +408,24 @@ include __DIR__ . '/../includes/layout-head.php';
                   <div class="col-md-8"><label class="form-label">Mother profession / মাতার পেশা</label><input class="form-control" name="mprofession" maxlength="255" value="<?= h($values['mprofession']) ?>"></div>
 
                   <div class="col-12"><h2 class="h6 text-primary mt-2">Address</h2></div>
-                  <div class="col-md-4"><label class="form-label">Division</label>
-                    <select class="form-select" name="division" id="division">
+                  <div class="col-md-4"><label class="form-label">Division <span class="text-danger fw-bold">*</span></label>
+                    <select class="form-select" name="division" id="division" required>
                       <option value="">Select</option>
                       <?php foreach ($divisions as $row): ?>
                         <option value="<?= (int) $row['id'] ?>" <?= $values['division'] === (string) $row['id'] ? 'selected' : '' ?>><?= h((string) $row['name']) ?></option>
                       <?php endforeach; ?>
                     </select>
                   </div>
-                  <div class="col-md-4"><label class="form-label">District</label>
-                    <select class="form-select" name="district" id="district" data-selected="<?= h($values['district']) ?>"<?= $values['division'] === '' ? ' disabled' : '' ?>>
+                  <div class="col-md-4"><label class="form-label">District <span class="text-danger fw-bold">*</span></label>
+                    <select class="form-select" name="district" id="district" required data-selected="<?= h($values['district']) ?>"<?= $values['division'] === '' ? ' disabled' : '' ?>>
                       <option value="">Select</option>
                       <?php if ($values['district'] !== ''): ?>
                         <option value="<?= h($values['district']) ?>" selected><?= h($districtLabel !== '' ? $districtLabel : $values['district']) ?></option>
                       <?php endif; ?>
                     </select>
                   </div>
-                  <div class="col-md-4"><label class="form-label">Upazila</label>
-                    <select class="form-select" name="upazilla" id="upazilla" data-selected="<?= h($values['upazilla']) ?>"<?= $values['district'] === '' ? ' disabled' : '' ?>>
+                  <div class="col-md-4"><label class="form-label">Upazila <span class="text-danger fw-bold">*</span></label>
+                    <select class="form-select" name="upazilla" id="upazilla" required data-selected="<?= h($values['upazilla']) ?>"<?= $values['district'] === '' ? ' disabled' : '' ?>>
                       <option value="">Select</option>
                       <?php if ($values['upazilla'] !== ''): ?>
                         <option value="<?= h($values['upazilla']) ?>" selected><?= h($upazilaLabel !== '' ? $upazilaLabel : $values['upazilla']) ?></option>
