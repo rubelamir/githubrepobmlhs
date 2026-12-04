@@ -69,73 +69,52 @@ $resultCount = count($students);
             <p class="school-student-search-message" id="resultStudentSearchMessage" role="status" aria-live="polite" hidden></p>
         </div>
 
-        <div class="school-student-search-meta">
-            <p class="mb-0">“<?= h($searchQuery) ?>” এর সাথে মিলেছে <strong><?= h(bnDigits((string) $resultCount)) ?></strong> জন ছাত্র-ছাত্রী</p>
+        <div class="school-ssr-summary">
+            <p class="school-ssr-count mb-0">
+                <span class="school-ssr-count-num"><?= h(bnDigits((string) $resultCount)) ?></span>
+                <span>জন ছাত্র-ছাত্রী পাওয়া গেছে</span>
+            </p>
+            <p class="school-ssr-query mb-0"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i> <?= h($searchQuery) ?></p>
         </div>
 
-        <div class="school-student-search-table-wrap">
-            <table class="table school-student-search-table align-middle mb-0">
-                <thead>
-                    <tr>
-                        <th>শ্রেণী</th>
-                        <th>শাখা</th>
-                        <th>রোল</th>
-                        <th>নাম</th>
-                        <th>পিতার নাম</th>
-                        <th>মাতার নাম</th>
-                        <th>জন্ম তারিখ</th>
-                        <th>মোবাইল নম্বর</th>
-                        <th>View</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <?php foreach ($students as $student):
-                        $name = publicStudentDisplayName($student);
-                        $father = trim((string) ($student['fname_ban'] ?: $student['fname_eng'] ?? ''));
-                        $mother = trim((string) ($student['mname_ban'] ?: $student['mname_eng'] ?? ''));
-                        $birth = publicStaffDate($student['birth_date'] ?? null);
-                        $mobile = publicStaffMobileDisplay((string) ($student['mobile'] ?? ''));
-                    ?>
-                    <tr>
-                        <td><?= h(publicStudentClassLabel($student) !== '' ? publicStudentClassLabel($student) : '—') ?></td>
-                        <td><?= h(publicStudentSectionLabel($student) !== '' ? publicStudentSectionLabel($student) : '—') ?></td>
-                        <td><?= h(publicHasDisplayValue($student['cls_roll'] ?? '') ? bnDigits((string) $student['cls_roll']) : '—') ?></td>
-                        <td><?= h($name !== '' ? $name : '—') ?></td>
-                        <td><?= h($father !== '' ? $father : '—') ?></td>
-                        <td><?= h($mother !== '' ? $mother : '—') ?></td>
-                        <td><?= h($birth !== '' ? bnDigits($birth) : '—') ?></td>
-                        <td><?= h($mobile !== '' ? bnDigits($mobile) : '—') ?></td>
-                        <td>
-                            <a class="school-search-view" href="<?= h(publicStudentProfileUrl((int) $student['id'], $searchQuery)) ?>">View</a>
-                        </td>
-                    </tr>
-                    <?php endforeach; ?>
-                </tbody>
-            </table>
-        </div>
-
-        <div class="school-student-search-cards d-md-none">
+        <div class="school-ssr-grid">
             <?php foreach ($students as $student):
                 $name = publicStudentDisplayName($student);
+                $class = publicStudentClassLabel($student);
+                $section = publicStudentSectionLabel($student);
+                $roll = publicHasDisplayValue($student['cls_roll'] ?? '') ? bnDigits((string) $student['cls_roll']) : '';
                 $father = trim((string) ($student['fname_ban'] ?: $student['fname_eng'] ?? ''));
                 $mother = trim((string) ($student['mname_ban'] ?: $student['mname_eng'] ?? ''));
                 $birth = publicStaffDate($student['birth_date'] ?? null);
                 $mobile = publicStaffMobileDisplay((string) ($student['mobile'] ?? ''));
+                $details = [
+                    'পিতার নাম' => $father,
+                    'মাতার নাম' => $mother,
+                    'জন্ম তারিখ' => $birth !== '' ? bnDigits($birth) : '',
+                    'মোবাইল নম্বর' => $mobile !== '' ? bnDigits($mobile) : '',
+                ];
+                $profileUrl = publicStudentProfileUrl((int) $student['id'], $searchQuery);
             ?>
-            <article class="school-student-search-card">
-                <div class="school-student-search-card-head">
-                    <h3><?= h($name !== '' ? $name : '—') ?></h3>
-                    <a class="school-search-view" href="<?= h(publicStudentProfileUrl((int) $student['id'], $searchQuery)) ?>">View</a>
-                </div>
-                <dl>
-                    <div><dt>শ্রেণী</dt><dd><?= h(publicStudentClassLabel($student) !== '' ? publicStudentClassLabel($student) : '—') ?></dd></div>
-                    <div><dt>শাখা</dt><dd><?= h(publicStudentSectionLabel($student) !== '' ? publicStudentSectionLabel($student) : '—') ?></dd></div>
-                    <div><dt>রোল</dt><dd><?= h(publicHasDisplayValue($student['cls_roll'] ?? '') ? bnDigits((string) $student['cls_roll']) : '—') ?></dd></div>
-                    <div><dt>পিতার নাম</dt><dd><?= h($father !== '' ? $father : '—') ?></dd></div>
-                    <div><dt>মাতার নাম</dt><dd><?= h($mother !== '' ? $mother : '—') ?></dd></div>
-                    <div><dt>জন্ম তারিখ</dt><dd><?= h($birth !== '' ? bnDigits($birth) : '—') ?></dd></div>
-                    <div><dt>মোবাইল নম্বর</dt><dd><?= h($mobile !== '' ? bnDigits($mobile) : '—') ?></dd></div>
+            <article class="school-ssr-card">
+                <header class="school-ssr-card-head">
+                    <span class="school-ssr-roll" title="রোল">
+                        <small>রোল</small>
+                        <strong><?= h($roll !== '' ? $roll : '—') ?></strong>
+                    </span>
+                    <div class="school-ssr-id">
+                        <h3 class="school-ssr-name"><?= h($name !== '' ? $name : '—') ?></h3>
+                        <div class="school-ssr-tags">
+                            <?php if ($class !== ''): ?><span class="school-ssr-tag">শ্রেণী: <?= h($class) ?></span><?php endif; ?>
+                            <?php if ($section !== ''): ?><span class="school-ssr-tag">শাখা: <?= h($section) ?></span><?php endif; ?>
+                        </div>
+                    </div>
+                </header>
+                <dl class="school-ssr-details">
+                    <?php foreach ($details as $label => $value): ?>
+                    <div><dt><?= h($label) ?></dt><dd><?= h($value !== '' ? $value : '—') ?></dd></div>
+                    <?php endforeach; ?>
                 </dl>
+                <a class="school-search-view school-ssr-view" href="<?= h($profileUrl) ?>">বিস্তারিত দেখুন <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
             </article>
             <?php endforeach; ?>
         </div>
