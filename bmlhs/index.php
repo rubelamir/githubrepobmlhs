@@ -273,10 +273,6 @@ endif;
                     <input class="school-home-search-input" type="search" id="homeStudentSearchInput" name="q" value="" placeholder="নাম, রোল, পিতা/মাতা বা মোবাইল" maxlength="120" autocomplete="off" enterkeyhint="search" aria-autocomplete="list" aria-controls="homeStudentSuggest" aria-describedby="homeStudentSearchHint homeStudentSearchMessage"<?= $homeSearchEmpty ? ' aria-invalid="true"' : '' ?>>
                 </div>
                 <div class="school-suggest" id="homeStudentSuggest" hidden role="listbox" aria-label="সার্চ সাজেশন"></div>
-                <button class="school-home-search-btn" type="submit">
-                    <span>Search</span>
-                    <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
-                </button>
             </form>
             <p class="school-home-search-message" id="homeStudentSearchMessage" role="status" aria-live="polite"<?= $homeSearchEmpty ? '' : ' hidden' ?>><?= $homeSearchEmpty ? 'কোন তথ্য খুঁজে পাওয়া যায় নাই' : '' ?></p>
             <p class="school-home-search-hint" id="homeStudentSearchHint">নাম, পিতা/মাতার নাম, রোল অথবা মোবাইল নাম্বার দিয়ে খুঁজুন</p>
