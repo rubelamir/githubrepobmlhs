@@ -175,7 +175,7 @@ function publicStudentSearchFromSql(): string
             LEFT JOIN sections sec ON CAST(s.sections AS CHAR) = CAST(sec.id AS CHAR)';
 }
 
-function publicStudentSearchMatchSql(string $query): array
+function publicStudentSearchMatchSql(string $query, bool $includeMobile = true): array
 {
     $needle = mb_strtolower($query, 'UTF-8');
     $like = publicStudentSearchLike($needle);
@@ -186,16 +186,18 @@ function publicStudentSearchMatchSql(string $query): array
                 s.name_ban, s.name_eng,
                 s.fname_ban, s.fname_eng,
                 s.mname_ban, s.mname_eng,
-                s.mobile, s.cls_roll
+                ' . ($includeMobile ? 's.mobile, ' : '') . 's.cls_roll
             )) LIKE :q ESCAPE \'\\\\\')';
     $params = ['q' => $like];
 
     if ($digits !== '') {
         $digitLike = publicStudentSearchLike($digits);
-        $sql .= ' OR REPLACE(REPLACE(REPLACE(IFNULL(s.mobile, \'\'), \'-\', \'\'), \' \', \'\'), \'+\', \'\') LIKE :d1 ESCAPE \'\\\\\''
-            . ' OR CAST(s.cls_roll AS CHAR) LIKE :d2 ESCAPE \'\\\\\'';
-        $params['d1'] = $digitLike;
+        $sql .= ' OR CAST(s.cls_roll AS CHAR) LIKE :d2 ESCAPE \'\\\\\'';
         $params['d2'] = $digitLike;
+        if ($includeMobile) {
+            $sql .= ' OR REPLACE(REPLACE(REPLACE(IFNULL(s.mobile, \'\'), \'-\', \'\'), \' \', \'\'), \'+\', \'\') LIKE :d1 ESCAPE \'\\\\\'';
+            $params['d1'] = $digitLike;
+        }
     }
 
     return ['(' . $sql . ')', $params];
@@ -217,14 +219,14 @@ function publicStudentSearchExists(PDO $db, string $rawQuery): bool
     return $rows !== [];
 }
 
-function searchPublicStudents(PDO $db, string $rawQuery, int $limit = 150): array
+function searchPublicStudents(PDO $db, string $rawQuery, int $limit = 150, bool $includeMobile = true): array
 {
     $query = publicStudentSearchQuery($rawQuery);
     if ($query === '' || !tableExists($db, 'students_info')) {
         return [];
     }
     $limit = max(1, min(200, $limit));
-    [$matchSql, $params] = publicStudentSearchMatchSql($query);
+    [$matchSql, $params] = publicStudentSearchMatchSql($query, $includeMobile);
     $sql = 'SELECT s.id, s.cls_roll, s.session_year, s.name_ban, s.name_eng,
                    s.fname_ban, s.fname_eng, s.mname_ban, s.mname_eng,
                    s.birth_date, s.mobile, s.student_pic,

@@ -6,7 +6,6 @@ require_once __DIR__ . '/includes/site.php';
 function studentSearchRow(array $student, string $query): array
 {
     $dash = static fn (string $v): string => $v !== '' ? $v : '—';
-    $mobile = publicStaffMobileDisplay((string) ($student['mobile'] ?? ''));
     return [
         'photo' => studentPhotoUrl((string) ($student['student_pic'] ?? '')),
         'class' => $dash(publicStudentClassLabel($student)),
@@ -15,7 +14,6 @@ function studentSearchRow(array $student, string $query): array
         'name' => $dash(publicStudentDisplayName($student)),
         'father' => $dash(trim((string) ($student['fname_ban'] ?: $student['fname_eng'] ?? ''))),
         'mother' => $dash(trim((string) ($student['mname_ban'] ?: $student['mname_eng'] ?? ''))),
-        'mobile' => $mobile !== '' ? bnDigits($mobile) : '—',
         'url' => publicStudentProfileUrl((int) $student['id'], $query),
     ];
 }
@@ -35,7 +33,7 @@ if (isset($_GET['live'])) {
     header('Cache-Control: no-store, no-cache, must-revalidate');
     $rows = [];
     if ($searchQuery !== '') {
-        foreach (searchPublicStudents($db, $searchQuery) as $student) {
+        foreach (searchPublicStudents($db, $searchQuery, 150, false) as $student) {
             $rows[] = studentSearchRow($student, $searchQuery);
         }
     }
@@ -63,7 +61,7 @@ if (isset($_GET['suggest'])) {
     exit;
 }
 
-$students = $searchQuery !== '' ? searchPublicStudents($db, $searchQuery) : [];
+$students = $searchQuery !== '' ? searchPublicStudents($db, $searchQuery, 150, false) : [];
 
 $pageAssets = [];
 $pageMeta = [
@@ -85,25 +83,24 @@ $resultCount = count($students);
                 <label class="visually-hidden" for="resultStudentSearchInput">ছাত্র-ছাত্রীর তথ্য খুজুন</label>
                 <div class="school-home-search-field">
                     <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
-                    <input class="school-home-search-input" type="search" id="resultStudentSearchInput" name="q" value="<?= h($searchQuery) ?>" placeholder="নাম, রোল, পিতা/মাতা বা মোবাইল" maxlength="120" autocomplete="off" enterkeyhint="search" aria-controls="resultStudentTable" autofocus>
+                    <input class="school-home-search-input" type="search" id="resultStudentSearchInput" name="q" value="<?= h($searchQuery) ?>" placeholder="নাম, রোল, পিতা বা মাতার নাম" maxlength="120" autocomplete="off" enterkeyhint="search" aria-controls="resultStudentTable" autofocus>
                 </div>
             </form>
         </div>
 
-        <p class="school-student-search-meta" id="resultStudentCount" role="status" aria-live="polite"><?= $searchQuery === '' ? 'খুঁজতে নাম, রোল, পিতা/মাতার নাম বা মোবাইল নম্বর লিখুন' : 'এর সাথে মিলেছে ' . h(bnDigits((string) count($students))) . ' জন ছাত্র-ছাত্রী' ?></p>
+        <p class="school-student-search-meta" id="resultStudentCount" role="status" aria-live="polite"><?= $searchQuery === '' ? 'খুঁজতে নাম, রোল, পিতা বা মাতার নাম লিখুন' : 'এর সাথে মিলেছে ' . h(bnDigits((string) count($students))) . ' জন ছাত্র-ছাত্রী' ?></p>
 
         <div class="school-student-search-table-wrap">
             <table class="table school-student-search-table align-middle mb-0" id="resultStudentTable">
                 <thead>
                     <tr>
                         <th>ছবি</th>
-                        <th>শ্রেণী</th>
-                        <th>শাখা</th>
-                        <th>রোল</th>
+                        <th class="school-ssr-col-fit">শ্রেণী</th>
+                        <th class="school-ssr-col-fit">শাখা</th>
+                        <th class="school-ssr-col-fit">রোল</th>
                         <th>নাম</th>
                         <th>পিতার নাম</th>
                         <th>মাতার নাম</th>
-                        <th>মোবাইল নম্বর</th>
                         <th>View</th>
                     </tr>
                 </thead>
@@ -111,13 +108,12 @@ $resultCount = count($students);
                     <?php foreach ($students as $student): $row = studentSearchRow($student, $searchQuery); ?>
                     <tr>
                         <td><img class="school-search-photo" src="<?= h($row['photo']) ?>" alt="<?= h($row['name']) ?>" width="44" height="54" loading="lazy" onerror="this.classList.add('is-broken')"></td>
-                        <td><?= h($row['class']) ?></td>
-                        <td><?= h($row['section']) ?></td>
-                        <td><?= h($row['roll']) ?></td>
+                        <td class="school-ssr-col-fit"><?= h($row['class']) ?></td>
+                        <td class="school-ssr-col-fit"><?= h($row['section']) ?></td>
+                        <td class="school-ssr-col-fit"><?= h($row['roll']) ?></td>
                         <td><?= h($row['name']) ?></td>
                         <td><?= h($row['father']) ?></td>
                         <td><?= h($row['mother']) ?></td>
-                        <td><?= h($row['mobile']) ?></td>
                         <td><a class="school-search-view" href="<?= h($row['url']) ?>">View</a></td>
                     </tr>
                     <?php endforeach; ?>

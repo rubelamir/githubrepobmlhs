@@ -36,7 +36,11 @@
       img.onerror = function () { img.classList.add('is-broken'); };
       pic.appendChild(img);
       tr.appendChild(pic);
-      cols.forEach(function (key) { tr.appendChild(cell(row[key])); });
+      cols.forEach(function (key) {
+        var td = cell(row[key]);
+        if (fit[key]) { td.className = 'school-ssr-col-fit'; }
+        tr.appendChild(td);
+      });
       var td = document.createElement('td');
       var a = document.createElement('a');
       a.className = 'school-search-view';

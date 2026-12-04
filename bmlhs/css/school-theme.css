@@ -7724,3 +7724,14 @@ html[data-bs-theme="dark"] .school-suggest-chip-value {
 .school-search-photo.is-broken {
   visibility: hidden;
 }
+
+.school-student-search-table {
+  min-width: 720px;
+}
+.school-student-search-table .school-ssr-col-fit {
+  width: 1%;
+  white-space: nowrap;
+  text-align: center;
+  padding-left: 0.5rem;
+  padding-right: 0.5rem;
+}
