@@ -7557,6 +7557,149 @@ html[data-bs-theme="dark"] .school-about-stats {
   border-bottom-color: var(--color-border);
 }
 
+/* Student search results (bmlhs/student_search.php) */
+.school-student-search-toolbar {
+  padding: 0.9rem 1rem;
+  border-radius: var(--school-radius);
+  background: var(--color-surface, #fff);
+  border: 1px solid var(--color-border, #e4eee9);
+  box-shadow: var(--school-shadow-sm);
+}
+.school-ssr-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem 1rem;
+  margin-bottom: 1rem;
+}
+.school-ssr-count {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--school-muted);
+  font-weight: 600;
+}
+.school-ssr-count-num {
+  min-width: 2.1rem;
+  padding: 0.15rem 0.6rem;
+  border-radius: 999px;
+  text-align: center;
+  font-weight: 800;
+  background: var(--school-forest);
+  color: var(--color-on-primary, #fff);
+}
+.school-ssr-query {
+  max-width: 100%;
+  padding: 0.3rem 0.8rem;
+  border-radius: 999px;
+  background: var(--color-surface-alt, #eef4f1);
+  border: 1px solid var(--color-border, #e4eee9);
+  color: var(--school-ink);
+  font-size: 0.88rem;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.school-ssr-query i {
+  margin-right: 0.3rem;
+  color: var(--color-primary-text, var(--school-forest-mid));
+}
+.school-ssr-grid {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fill, minmax(20rem, 1fr));
+}
+.school-ssr-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  padding: 1.05rem;
+  border-radius: var(--school-radius);
+  background: var(--color-surface, #fff);
+  border: 1px solid var(--color-border, #e4eee9);
+  box-shadow: var(--school-shadow-sm);
+  transition: transform var(--school-motion, 0.2s) var(--school-motion-ease, ease), box-shadow var(--school-motion, 0.2s) var(--school-motion-ease, ease);
+}
+.school-ssr-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--school-shadow-md);
+}
+.school-ssr-card-head {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+}
+.school-ssr-roll {
+  display: grid;
+  place-items: center;
+  flex: 0 0 3.4rem;
+  height: 3.4rem;
+  border-radius: 0.85rem;
+  background: linear-gradient(165deg, var(--color-primary, #1a4d3e), var(--color-primary-mid, #246b54));
+  color: var(--color-on-primary, #fff);
+  line-height: 1.1;
+  text-align: center;
+}
+.school-ssr-roll small {
+  font-size: 0.62rem;
+  opacity: 0.85;
+}
+.school-ssr-roll strong {
+  font-size: 1.15rem;
+}
+.school-ssr-id {
+  min-width: 0;
+}
+.school-ssr-name {
+  margin: 0 0 0.35rem;
+  font-size: 1.05rem;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--color-primary-text, var(--school-forest-deep));
+  overflow-wrap: anywhere;
+}
+.school-ssr-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+.school-ssr-tag {
+  padding: 0.15rem 0.6rem;
+  border-radius: 999px;
+  font-size: 0.76rem;
+  font-weight: 700;
+  background: var(--color-surface-alt, #eef4f1);
+  border: 1px solid var(--color-border, #e4eee9);
+  color: var(--school-ink);
+}
+.school-ssr-details {
+  margin: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.6rem 0.9rem;
+  padding-top: 0.85rem;
+  border-top: 1px solid var(--color-border, #e4eee9);
+}
+.school-ssr-details dt {
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: var(--school-muted);
+}
+.school-ssr-details dd {
+  margin: 0.1rem 0 0;
+  font-weight: 600;
+  color: var(--school-ink);
+  overflow-wrap: anywhere;
+}
+.school-ssr-view {
+  margin-top: auto;
+  gap: 0.4rem;
+  padding: 0.5rem 0.9rem;
+}
+@media (max-width: 575px) {
+  .school-ssr-grid {
+    grid-template-columns: 1fr;
+  }
 /* Dark: search suggestion chips (class/section) used a fixed light fill. */
 html[data-bs-theme="dark"] .school-suggest-chip {
   background: var(--color-surface-alt, var(--color-surface));
