@@ -25,10 +25,15 @@ function themePresets(): array
 {
     return [
         'ocean' => ['label' => 'Ocean Blue', 'colors' => ['primary' => '#0b66c3', 'secondary' => '#00a6c8', 'sidebar' => '#0a2a4a', 'header' => '#0b66c3', 'button' => '#0b66c3']],
-        'emerald' => ['label' => 'Emerald Green', 'colors' => ['primary' => '#0f8a5f', 'secondary' => '#f2a900', 'sidebar' => '#0b3d2e', 'header' => '#0f8a5f', 'button' => '#0f8a5f']],
-        'coral' => ['label' => 'Sunset Coral', 'colors' => ['primary' => '#e5533d', 'secondary' => '#f5a623', 'sidebar' => '#3b1f1a', 'header' => '#e5533d', 'button' => '#d9432e']],
+        'emerald' => ['label' => 'Emerald Green', 'colors' => ['primary' => '#0f8a5f', 'secondary' => '#f2a900', 'sidebar' => '#0b3d2e', 'header' => '#0f8a5f', 'button' => '#0c7f58']],
+        'coral' => ['label' => 'Sunset Coral', 'colors' => ['primary' => '#e5533d', 'secondary' => '#f5a623', 'sidebar' => '#3b1f1a', 'header' => '#e5533d', 'button' => '#cb3a26']],
         'purple' => ['label' => 'Royal Purple', 'colors' => ['primary' => '#6b3fa0', 'secondary' => '#d4a017', 'sidebar' => '#2a1745', 'header' => '#6b3fa0', 'button' => '#6b3fa0']],
         'slate' => ['label' => 'Minimal Slate', 'colors' => ['primary' => '#334155', 'secondary' => '#64748b', 'sidebar' => '#0f172a', 'header' => '#f1f5f9', 'button' => '#334155']],
+        'indigo' => ['label' => 'Midnight Indigo', 'colors' => ['primary' => '#4338ca', 'secondary' => '#06b6d4', 'sidebar' => '#1e1b4b', 'header' => '#4338ca', 'button' => '#4f46e5']],
+        'teal' => ['label' => 'Teal Lagoon', 'colors' => ['primary' => '#0f766e', 'secondary' => '#f59e0b', 'sidebar' => '#134e4a', 'header' => '#0f766e', 'button' => '#0f766e']],
+        'crimson' => ['label' => 'Crimson Heritage', 'colors' => ['primary' => '#9f1239', 'secondary' => '#d97706', 'sidebar' => '#4c0519', 'header' => '#9f1239', 'button' => '#be123c']],
+        'rose' => ['label' => 'Rose Quartz', 'colors' => ['primary' => '#be185d', 'secondary' => '#7c3aed', 'sidebar' => '#4a0d2a', 'header' => '#be185d', 'button' => '#be185d']],
+        'amber' => ['label' => 'Desert Amber', 'colors' => ['primary' => '#b45309', 'secondary' => '#0e7490', 'sidebar' => '#3b1d08', 'header' => '#b45309', 'button' => '#b45309']],
     ];
 }
 
@@ -61,6 +66,7 @@ function themeFromSettings(array $settings): array
         'mode' => themeSanitizeMode($settings['theme_mode'] ?? ''),
         'colors' => $colors,
         'version' => (int) ($settings['theme_version'] ?? 0),
+        'random' => !empty($settings['theme_random']),
     ];
 }
 
@@ -354,6 +360,148 @@ function themeSchemaColumns(PDO $db): void
         ensureColumn($db, 'school_settings', 'theme_' . $key, 'VARCHAR(7) DEFAULT NULL');
     }
     ensureColumn($db, 'school_settings', 'theme_version', 'INT NOT NULL DEFAULT 0');
+    ensureColumn($db, 'school_settings', 'theme_random', 'TINYINT(1) NOT NULL DEFAULT 0');
+    $existed = $db->query("SHOW TABLES LIKE 'site_themes'")->fetchColumn() !== false;
+    $db->exec(
+        "CREATE TABLE IF NOT EXISTS site_themes (
+            id INT AUTO_INCREMENT PRIMARY KEY,
+            slug VARCHAR(40) DEFAULT NULL,
+            name VARCHAR(60) NOT NULL,
+            color_primary VARCHAR(7) NOT NULL,
+            color_secondary VARCHAR(7) NOT NULL,
+            color_sidebar VARCHAR(7) NOT NULL,
+            color_header VARCHAR(7) NOT NULL,
+            color_button VARCHAR(7) NOT NULL,
+            is_active TINYINT(1) NOT NULL DEFAULT 1,
+            sort_order INT NOT NULL DEFAULT 0,
+            created_at TIMESTAMP NULL DEFAULT CURRENT_TIMESTAMP,
+            UNIQUE KEY uq_site_themes_slug (slug)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4"
+    );
+    if (!$existed) {
+        $insert = $db->prepare('INSERT IGNORE INTO site_themes (slug, name, color_primary, color_secondary, color_sidebar, color_header, color_button, sort_order) VALUES (?,?,?,?,?,?,?,?)');
+        $order = 0;
+        foreach (themePresets() as $slug => $preset) {
+            $c = $preset['colors'];
+            $insert->execute([$slug, $preset['label'], $c['primary'], $c['secondary'], $c['sidebar'], $c['header'], $c['button'], ++$order]);
+        }
+    }
+}
+
+/** @return list<array{id: int, name: string, active: bool, colors: array<string, string>}> */
+function themeList(PDO $db, bool $activeOnly = false): array
+{
+    try {
+        $rows = $db->query('SELECT * FROM site_themes' . ($activeOnly ? ' WHERE is_active = 1' : '') . ' ORDER BY sort_order, id')->fetchAll(PDO::FETCH_ASSOC);
+    } catch (Throwable $e) {
+        return [];
+    }
+    $list = [];
+    foreach ($rows as $row) {
+        $colors = [];
+        foreach (THEME_COLOR_KEYS as $key) {
+            $colors[$key] = themeSanitizeHex($row['color_' . $key] ?? '') ?? themeDefaultColors()[$key];
+        }
+        $list[] = ['id' => (int) $row['id'], 'name' => (string) $row['name'], 'active' => (int) $row['is_active'] === 1, 'colors' => $colors];
+    }
+
+    return $list;
+}
+
+/**
+ * Public site only: when random mode is on, each visit (30 minutes of inactivity ends it) gets one
+ * active theme that is kept across pages and never equals the previous visit's theme.
+ */
+function themeApplyRandom(PDO $db, array $theme): array
+{
+    if (empty($theme['random'])) {
+        return $theme;
+    }
+    $byId = [];
+    foreach (themeList($db, true) as $item) {
+        $byId[$item['id']] = $item;
+    }
+    if ($byId === []) {
+        return $theme;
+    }
+    $id = (int) ($_COOKIE['bmlhs_theme'] ?? 0);
+    $last = (int) ($_COOKIE['bmlhs_theme_last'] ?? 0);
+    $fresh = !isset($byId[$id]);
+    if ($fresh) {
+        $pool = array_keys($byId);
+        if (count($pool) > 1) {
+            $pool = array_values(array_diff($pool, [$last]));
+        }
+        $id = $pool[random_int(0, count($pool) - 1)];
+    }
+    if (!headers_sent()) {
+        $opts = ['path' => '/', 'secure' => !empty($_SERVER['HTTPS']), 'httponly' => true, 'samesite' => 'Lax'];
+        setcookie('bmlhs_theme', (string) $id, ['expires' => time() + 1800] + $opts);
+        if ($fresh) {
+            setcookie('bmlhs_theme_last', (string) $id, ['expires' => time() + 31536000] + $opts);
+        }
+        header('Vary: Cookie', false);
+    }
+    $theme['colors'] = $byId[$id]['colors'];
+
+    return $theme;
+}
+
+/** Validates admin input; returns [name, colors] or an error string. */
+function themeValidateEntry(array $input): array|string
+{
+    $name = trim((string) ($input['name'] ?? ''));
+    if ($name === '' || mb_strlen($name) > 60) {
+        return 'থিমের নাম ১–৬০ অক্ষরের হতে হবে।';
+    }
+    $colors = [];
+    foreach (THEME_COLOR_KEYS as $key) {
+        $hex = themeSanitizeHex($input['colors'][$key] ?? '');
+        if ($hex === null) {
+            return 'Invalid colour for ' . $key . '.';
+        }
+        $colors[$key] = $hex;
+    }
+
+    return [$name, $colors];
+}
+
+function themeEntrySave(PDO $db, ?int $id, string $name, array $colors): int
+{
+    themeSchemaColumns($db);
+    $values = [$name];
+    foreach (THEME_COLOR_KEYS as $key) {
+        $values[] = $colors[$key];
+    }
+    if ($id !== null) {
+        $values[] = $id;
+        $db->prepare('UPDATE site_themes SET name=?, color_primary=?, color_secondary=?, color_sidebar=?, color_header=?, color_button=? WHERE id=?')->execute($values);
+
+        return $id;
+    }
+    if ((int) $db->query('SELECT COUNT(*) FROM site_themes')->fetchColumn() >= 60) {
+        throw new RuntimeException('Theme limit reached.');
+    }
+    $values[] = (int) $db->query('SELECT COALESCE(MAX(sort_order),0)+1 FROM site_themes')->fetchColumn();
+    $db->prepare('INSERT INTO site_themes (name, color_primary, color_secondary, color_sidebar, color_header, color_button, sort_order) VALUES (?,?,?,?,?,?,?)')->execute($values);
+
+    return (int) $db->lastInsertId();
+}
+
+function themeEntrySetActive(PDO $db, int $id, bool $active): void
+{
+    $db->prepare('UPDATE site_themes SET is_active = ? WHERE id = ?')->execute([$active ? 1 : 0, $id]);
+}
+
+function themeEntryDelete(PDO $db, int $id): void
+{
+    $db->prepare('DELETE FROM site_themes WHERE id = ?')->execute([$id]);
+}
+
+function themeSetRandom(PDO $db, bool $enabled): void
+{
+    themeSchemaColumns($db);
+    $db->exec('UPDATE school_settings SET theme_random = ' . ($enabled ? 1 : 0));
 }
 
 /** Saves the theme; null mode/colours mean "built-in default". Returns the stored theme. */
