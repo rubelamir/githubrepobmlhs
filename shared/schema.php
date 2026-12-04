@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-const SCHOOL_SCHEMA_VERSION = 25;
+const SCHOOL_SCHEMA_VERSION = 26;
 
 function schemaMigrationApplied(PDO $db, string $name): bool
 {

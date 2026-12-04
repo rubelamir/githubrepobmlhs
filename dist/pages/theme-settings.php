@@ -20,6 +20,9 @@ $fields = [
     'header' => ['Header Color', 'অ্যাডমিন হেডার বারের ব্যাকগ্রাউন্ড'],
     'button' => ['Button Color', 'প্রধান বাটন (hover/active স্বয়ংক্রিয়)'],
 ];
+$themeList = themeList($db);
+$randomOn = $theme['random'];
+$activeCount = count(array_filter($themeList, static fn (array $t): bool => $t['active']));
 $modes = [
     'light' => ['Light', 'bi-sun', 'সবসময় হালকা থিম'],
     'dark' => ['Dark', 'bi-moon-stars', 'সবসময় গাঢ় থিম'],
@@ -29,7 +32,7 @@ $config = [
     'api' => 'theme-api.php',
     'csrf' => csrfToken(),
     'defaults' => $defaults,
-    'presets' => themePresets(),
+    'themes' => $themeList,
 ];
 
 include __DIR__ . '/../includes/layout-head.php';
@@ -66,18 +69,51 @@ include __DIR__ . '/../includes/layout-head.php';
                   </div>
 
                   <div class="card stat-card mb-3">
-                    <div class="card-header fw-semibold">কালার প্রিসেট</div>
-                    <div class="card-body d-flex flex-wrap gap-2" id="preset-list">
-                      <?php foreach (themePresets() as $key => $preset): ?>
-                        <button type="button" class="btn btn-outline-secondary d-inline-flex align-items-center gap-2" data-preset="<?= h($key) ?>">
-                          <span class="d-inline-flex">
-                            <?php foreach (['primary', 'secondary', 'sidebar'] as $swatch): ?>
-                              <span style="width:14px;height:14px;border-radius:50%;margin-right:-4px;border:1px solid rgba(128,128,128,.5);background:<?= h($preset['colors'][$swatch]) ?>"></span>
-                            <?php endforeach; ?>
-                          </span>
-                          <?= h($preset['label']) ?>
-                        </button>
-                      <?php endforeach; ?>
+                    <div class="card-header fw-semibold">র‍্যান্ডম থিম মোড (পাবলিক ওয়েবসাইট)</div>
+                    <div class="card-body">
+                      <div class="form-check form-switch">
+                        <input class="form-check-input" type="checkbox" role="switch" id="random-toggle"<?= $randomOn ? ' checked' : '' ?>>
+                        <label class="form-check-label fw-semibold" for="random-toggle">প্রতি নতুন ভিজিটে চালু থাকা থিমগুলো থেকে একটি র‍্যান্ডম থিম দেখাও</label>
+                      </div>
+                      <p class="form-text mb-0 mt-2">পরপর দুবার একই থিম আসবে না; একই ভিজিটে পেজ বদলালেও থিম একই থাকে (৩০ মিনিট নিষ্ক্রিয় থাকলে নতুন ভিজিট ধরা হয়)। অ্যাডমিন প্যানেলে এটি প্রযোজ্য নয়। বন্ধ থাকলে নিচের "আলাদা রং" সেটিং ব্যবহৃত হবে।<?= $randomOn && $activeCount === 0 ? ' <strong class="text-danger">সতর্কতা: কোনো থিম চালু নেই, তাই সংরক্ষিত রং ব্যবহৃত হচ্ছে।</strong>' : '' ?></p>
+                    </div>
+                  </div>
+
+                  <div class="card stat-card mb-3">
+                    <div class="card-header fw-semibold d-flex justify-content-between align-items-center">
+                      <span>থিম লাইব্রেরি (<?= count($themeList) ?>টি, চালু <?= $activeCount ?>টি)</span>
+                    </div>
+                    <div class="card-body">
+                      <div class="list-group mb-3" id="theme-library">
+                        <?php foreach ($themeList as $item): ?>
+                          <div class="list-group-item d-flex flex-wrap align-items-center gap-2" data-theme-id="<?= (int) $item['id'] ?>">
+                            <span class="d-inline-flex flex-shrink-0">
+                              <?php foreach (['primary', 'secondary', 'sidebar'] as $swatch): ?>
+                                <span style="width:18px;height:18px;border-radius:50%;margin-right:-5px;border:1px solid rgba(128,128,128,.5);background:<?= h($item['colors'][$swatch]) ?>"></span>
+                              <?php endforeach; ?>
+                            </span>
+                            <span class="fw-semibold flex-grow-1 ms-2"><?= h($item['name']) ?></span>
+                            <div class="form-check form-switch mb-0" title="র‍্যান্ডম তালিকায় চালু/বন্ধ">
+                              <input class="form-check-input" type="checkbox" role="switch" data-act="toggle" id="th-<?= (int) $item['id'] ?>"<?= $item['active'] ? ' checked' : '' ?> aria-label="<?= h($item['name']) ?> চালু/বন্ধ">
+                            </div>
+                            <button type="button" class="btn btn-sm btn-outline-secondary" data-act="use">ব্যবহার</button>
+                            <button type="button" class="btn btn-sm btn-outline-primary" data-act="edit">সম্পাদনা</button>
+                            <button type="button" class="btn btn-sm btn-outline-danger" data-act="delete" aria-label="মুছুন"><i class="bi bi-trash"></i></button>
+                          </div>
+                        <?php endforeach; ?>
+                        <?php if ($themeList === []): ?><div class="list-group-item text-secondary">কোনো থিম নেই।</div><?php endif; ?>
+                      </div>
+                      <div class="row g-2 align-items-end">
+                        <div class="col-md-5">
+                          <label class="form-label mb-1" for="theme-name">থিমের নাম</label>
+                          <input type="text" class="form-control" id="theme-name" maxlength="60" placeholder="যেমন: Ocean Blue">
+                        </div>
+                        <div class="col-md-7 d-flex flex-wrap gap-2">
+                          <button type="button" class="btn btn-success" id="theme-add"><i class="bi bi-plus-circle me-1"></i> নতুন থিম যোগ করুন</button>
+                          <button type="button" class="btn btn-outline-primary d-none" id="theme-update"><i class="bi bi-pencil-square me-1"></i> সম্পাদিত থিম আপডেট</button>
+                        </div>
+                      </div>
+                      <p class="form-text mb-0 mt-2">"ব্যবহার"/"সম্পাদনা" চাপলে রংগুলো নিচের পিকারে বসে; রং বদলে নাম দিয়ে নতুন থিম যোগ বা আপডেট করুন। "সংরক্ষণ করুন" শুধু সাইটের ডিফল্ট রং ও মোড সেভ করে।</p>
                     </div>
                   </div>
 

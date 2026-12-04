@@ -139,16 +139,6 @@
     });
   });
 
-  document.querySelectorAll('[data-preset]').forEach((button) => {
-    button.addEventListener('click', () => {
-      const preset = config.presets[button.dataset.preset];
-      if (!preset) return;
-      Object.entries(preset.colors).forEach(([key, value]) => setRow(key, value));
-      render();
-      showAlert('info', '"' + preset.label + '" প্রিসেট বসানো হয়েছে। প্রয়োজনে রং বদলে "সংরক্ষণ করুন" চাপুন।');
-    });
-  });
-
   const send = async (payload) => {
     const response = await fetch(config.api, {
       method: 'POST',
@@ -197,6 +187,73 @@
     } catch (error) {
       showAlert('danger', error.message);
     }
+  });
+
+  const library = document.getElementById('theme-library');
+  const nameInput = document.getElementById('theme-name');
+  const updateBtn = document.getElementById('theme-update');
+  let editingId = null;
+  const findTheme = (id) => (config.themes || []).find((t) => String(t.id) === String(id));
+  const effective = () => {
+    const colors = current();
+    const out = {};
+    Object.keys(config.defaults).forEach((key) => { out[key] = colors[key] || config.defaults[key]; });
+    return out;
+  };
+  const reloadSoon = (message) => {
+    showAlert('success', message);
+    setTimeout(() => location.reload(), 600);
+  };
+  const run = async (payload, message) => {
+    try {
+      await send(payload);
+      reloadSoon(message);
+    } catch (error) {
+      showAlert('danger', error.message);
+    }
+  };
+
+  if (library) {
+    library.addEventListener('click', (event) => {
+      const button = event.target.closest('[data-act]');
+      if (!button || button.dataset.act === 'toggle') return;
+      const item = findTheme(button.closest('[data-theme-id]').dataset.themeId);
+      if (!item) return;
+      if (button.dataset.act === 'delete') {
+        if (confirm('"' + item.name + '" থিমটি মুছে ফেলবেন?')) run({ action: 'theme_delete', id: item.id }, 'থিম মুছে ফেলা হয়েছে।');
+        return;
+      }
+      Object.entries(item.colors).forEach(([key, value]) => setRow(key, value));
+      render();
+      if (button.dataset.act === 'edit') {
+        editingId = item.id;
+        nameInput.value = item.name;
+        updateBtn.classList.remove('d-none');
+        showAlert('info', '"' + item.name + '" সম্পাদনার জন্য লোড হয়েছে। রং/নাম বদলে "সম্পাদিত থিম আপডেট" চাপুন।');
+      } else {
+        showAlert('info', '"' + item.name + '" এর রং বসানো হয়েছে। প্রয়োজনে বদলে "সংরক্ষণ করুন" চাপুন।');
+      }
+    });
+    library.addEventListener('change', (event) => {
+      const box = event.target.closest('[data-act=toggle]');
+      if (!box) return;
+      run({ action: 'theme_toggle', id: box.closest('[data-theme-id]').dataset.themeId, active: box.checked }, 'থিমের অবস্থা আপডেট হয়েছে।');
+    });
+  }
+  const entryPayload = () => ({ name: nameInput.value.trim(), colors: effective() });
+  const needName = () => {
+    if (nameInput.value.trim() !== '') return true;
+    showAlert('danger', 'থিমের নাম লিখুন।');
+    return false;
+  };
+  document.getElementById('theme-add').addEventListener('click', () => {
+    if (needName()) run({ action: 'theme_save', ...entryPayload() }, 'নতুন থিম যোগ হয়েছে।');
+  });
+  updateBtn.addEventListener('click', () => {
+    if (editingId && needName()) run({ action: 'theme_save', id: editingId, ...entryPayload() }, 'থিম আপডেট হয়েছে।');
+  });
+  document.getElementById('random-toggle').addEventListener('change', (event) => {
+    run({ action: 'random', enabled: event.target.checked }, event.target.checked ? 'র‍্যান্ডম থিম চালু হয়েছে।' : 'র‍্যান্ডম থিম বন্ধ হয়েছে।');
   });
 
   render();

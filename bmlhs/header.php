@@ -44,7 +44,7 @@ $useAsset['jquery'] = $useAsset['jquery'] || $useAsset['owl'] || $useAsset['data
 <html lang="bn">
     <head>
     <meta charset="utf-8">
-    <?php $schoolTheme = themeFromSettings($school); ?>
+    <?php $schoolTheme = themeApplyRandom(publicDatabase(), themeFromSettings($school)); ?>
     <script><?= themeBootScript($schoolTheme, false) ?></script>
     <meta name="viewport" content="width=device-width, initial-scale=1">
         <title><?= h($documentTitle) ?></title>

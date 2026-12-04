@@ -26,7 +26,7 @@ $db = getDatabaseConnection();
 $method = (string) ($_SERVER['REQUEST_METHOD'] ?? 'GET');
 
 if ($method === 'GET') {
-    themeApiRespond(200, ['ok' => true, 'theme' => themeFromSettings(schoolSettings($db)), 'defaults' => themeDefaultColors()]);
+    themeApiRespond(200, ['ok' => true, 'theme' => themeFromSettings(schoolSettings($db)), 'defaults' => themeDefaultColors(), 'themes' => themeList($db)]);
 }
 if ($method !== 'POST') {
     themeApiRespond(405, ['ok' => false, 'error' => 'Method not allowed.']);
@@ -42,7 +42,33 @@ if (str_contains((string) ($_SERVER['CONTENT_TYPE'] ?? ''), 'application/json'))
 }
 
 try {
-    if (($input['action'] ?? 'save') === 'reset') {
+    $action = (string) ($input['action'] ?? 'save');
+    if ($action === 'random') {
+        themeSetRandom($db, filter_var($input['enabled'] ?? false, FILTER_VALIDATE_BOOLEAN));
+        themeApiRespond(200, ['ok' => true, 'theme' => themeFromSettings(schoolSettings($db))]);
+    }
+    if ($action === 'theme_save') {
+        $entry = themeValidateEntry($input);
+        if (is_string($entry)) {
+            themeApiRespond(422, ['ok' => false, 'error' => $entry]);
+        }
+        $id = (int) ($input['id'] ?? 0);
+        themeEntrySave($db, $id > 0 ? $id : null, $entry[0], $entry[1]);
+        themeApiRespond(200, ['ok' => true, 'themes' => themeList($db)]);
+    }
+    if ($action === 'theme_toggle' || $action === 'theme_delete') {
+        $id = (int) ($input['id'] ?? 0);
+        if ($id < 1) {
+            themeApiRespond(422, ['ok' => false, 'error' => 'Invalid theme.']);
+        }
+        if ($action === 'theme_delete') {
+            themeEntryDelete($db, $id);
+        } else {
+            themeEntrySetActive($db, $id, filter_var($input['active'] ?? false, FILTER_VALIDATE_BOOLEAN));
+        }
+        themeApiRespond(200, ['ok' => true, 'themes' => themeList($db)]);
+    }
+    if ($action === 'reset') {
         $theme = themeSave($db, null, []);
         themeApiRespond(200, ['ok' => true, 'theme' => $theme, 'reset' => true]);
     }
