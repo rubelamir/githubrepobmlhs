@@ -101,8 +101,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 throw new RuntimeException('You can admit students only to the class assigned to you as class teacher.');
             }
         }
-        if ($values['name_ban'] === '' || $values['name_eng'] === '' || $values['session_year'] === '' || $values['gender'] === '') {
-            throw new RuntimeException('Name, gender and session are required.');
+        if (
+            $values['name_ban'] === '' || $values['name_eng'] === '' || $values['session_year'] === '' || $values['gender'] === ''
+            || $values['cls'] === '' || $values['sections'] === '' || $values['cls_roll'] === ''
+            || $values['religion'] === '' || $values['status'] === ''
+        ) {
+            throw new RuntimeException('Session, class, section, roll, name (Bangla and English), gender, religion and status are required.');
         }
         $picData = (string) ($_POST['student_pic_data'] ?? '');
         $birthData = (string) ($_POST['birth_reg_pic_data'] ?? '');
@@ -271,7 +275,7 @@ include __DIR__ . '/../includes/layout-head.php';
                 <div class="row g-3">
                   <div class="col-12"><h2 class="h6 text-primary">Photograph</h2></div>
                   <div class="col-md-6">
-                    <?php renderCropperField('studentPic', 'student_pic_data', 'Student photo', 'Output: 108×137px JPEG, maximum 100KB.', $id === 0); ?>
+                    <?php renderCropperField('studentPic', 'student_pic_data', 'Student photo', 'Output: 108×137px JPEG, maximum 100KB.', $id === 0, true); ?>
                     <?php if (!empty($student['student_pic'])): ?>
                       <img src="<?= h(studentPhotoUrl((string) $student['student_pic'])) ?>" width="54" height="68" class="border" alt="">
                     <?php endif; ?>
@@ -285,12 +289,12 @@ include __DIR__ . '/../includes/layout-head.php';
 
                   <div class="col-12"><h2 class="h6 text-primary mt-2">Academic placement</h2></div>
                   <div class="col-md-3">
-                    <label class="form-label">Session</label>
+                    <label class="form-label">Session <span class="text-danger fw-bold">*</span></label>
                     <input class="form-control" name="session_year" value="<?= h($values['session_year']) ?>" required<?= $fullAdmission ? '' : ' readonly' ?>>
                   </div>
                   <div class="col-md-3">
-                    <label class="form-label">Class</label>
-                    <select class="form-select" name="cls" id="cls">
+                    <label class="form-label">Class <span class="text-danger fw-bold">*</span></label>
+                    <select class="form-select" name="cls" id="cls" required>
                       <option value="">Select</option>
                       <?php foreach ($classes as $class): ?>
                         <option value="<?= (int) $class['id'] ?>" <?= (string) $class['id'] === $values['cls'] ? 'selected' : '' ?>><?= h($class['class_name_ban'] . ' / ' . $class['class_name']) ?></option>
@@ -298,8 +302,8 @@ include __DIR__ . '/../includes/layout-head.php';
                     </select>
                   </div>
                   <div class="col-md-3">
-                    <label class="form-label">Section</label>
-                    <select class="form-select" name="sections" id="sections" data-selected="<?= h($values['sections']) ?>" data-scoped="<?= $fullAdmission ? '0' : '1' ?>">
+                    <label class="form-label">Section <span class="text-danger fw-bold">*</span></label>
+                    <select class="form-select" name="sections" id="sections" data-selected="<?= h($values['sections']) ?>" data-scoped="<?= $fullAdmission ? '0' : '1' ?>" required>
                       <option value="">Select</option>
                       <?php foreach ($sections as $section): ?>
                         <option value="<?= (int) $section['id'] ?>" <?= (string) $section['id'] === $values['sections'] ? 'selected' : '' ?>><?= h($section['section_name_ban']) ?></option>
@@ -307,8 +311,8 @@ include __DIR__ . '/../includes/layout-head.php';
                     </select>
                   </div>
                   <div class="col-md-2">
-                    <label class="form-label">Class roll</label>
-                    <input class="form-control" name="cls_roll" value="<?= h($values['cls_roll']) ?>">
+                    <label class="form-label">Class roll <span class="text-danger fw-bold">*</span></label>
+                    <input class="form-control" name="cls_roll" value="<?= h($values['cls_roll']) ?>" required>
                   </div>
                   <?php if ($hasRegNo): ?>
                   <div class="col-md-3">
@@ -317,8 +321,8 @@ include __DIR__ . '/../includes/layout-head.php';
                   </div>
                   <?php endif; ?>
                   <div class="col-md-1">
-                    <label class="form-label">Status</label>
-                    <select class="form-select" name="status">
+                    <label class="form-label">Status <span class="text-danger fw-bold">*</span></label>
+                    <select class="form-select" name="status" required>
                       <option value="0" <?= $values['status'] === '0' ? 'selected' : '' ?>>Pending</option>
                       <option value="1" <?= $values['status'] === '1' ? 'selected' : '' ?>>Admitted</option>
                       <option value="2" <?= $values['status'] === '2' ? 'selected' : '' ?>>Rejected</option>
@@ -326,9 +330,9 @@ include __DIR__ . '/../includes/layout-head.php';
                   </div>
 
                   <div class="col-12"><h2 class="h6 text-primary mt-2">Student information</h2></div>
-                  <div class="col-md-6"><label class="form-label">Name (Bangla) *</label><input class="form-control" name="name_ban" value="<?= h($values['name_ban']) ?>" required></div>
-                  <div class="col-md-6"><label class="form-label">Name (English) *</label><input class="form-control" name="name_eng" value="<?= h($values['name_eng']) ?>" required></div>
-                  <div class="col-md-4"><label class="form-label">Gender *</label>
+                  <div class="col-md-6"><label class="form-label">Name (Bangla) <span class="text-danger fw-bold">*</span></label><input class="form-control" name="name_ban" value="<?= h($values['name_ban']) ?>" required></div>
+                  <div class="col-md-6"><label class="form-label">Name (English) <span class="text-danger fw-bold">*</span></label><input class="form-control" name="name_eng" value="<?= h($values['name_eng']) ?>" required></div>
+                  <div class="col-md-4"><label class="form-label">Gender <span class="text-danger fw-bold">*</span></label>
                     <select class="form-select" name="gender" required>
                       <option value="">Select</option>
                       <?php foreach (['male' => 'Male / ছাত্র', 'female' => 'Female / ছাত্রী'] as $key => $label): ?>
@@ -336,8 +340,8 @@ include __DIR__ . '/../includes/layout-head.php';
                       <?php endforeach; ?>
                     </select>
                   </div>
-                  <div class="col-md-4"><label class="form-label">Religion</label>
-                    <select class="form-select" name="religion">
+                  <div class="col-md-4"><label class="form-label">Religion <span class="text-danger fw-bold">*</span></label>
+                    <select class="form-select" name="religion" required>
                       <?php foreach (['Islam', 'Hindu', 'Buddhist', 'Christian'] as $religion): ?>
                         <option <?= $values['religion'] === $religion ? 'selected' : '' ?>><?= h($religion) ?></option>
                       <?php endforeach; ?>

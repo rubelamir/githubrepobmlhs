@@ -3188,11 +3188,11 @@ function certificateDocumentBody(array $student, string $type, array $settings, 
     return $bodies[$type] ?? $bodies['studentship'];
 }
 
-function renderCropperField(string $id, string $hiddenName, string $label, string $hint, bool $required = false): void
+function renderCropperField(string $id, string $hiddenName, string $label, string $hint, bool $required = false, bool $showStar = false): void
 {
     ?>
     <div class="mb-3">
-      <label class="form-label" for="<?= h($id) ?>"><?= h($label) ?><?php if ($required): ?> <span class="text-danger">*</span><?php endif; ?></label>
+      <label class="form-label" for="<?= h($id) ?>"><?= h($label) ?><?php if ($required || $showStar): ?> <span class="text-danger fw-bold">*</span><?php endif; ?></label>
       <input class="form-control" type="file" id="<?= h($id) ?>" accept="image/jpeg,image/png,image/webp" <?= $required ? 'required' : '' ?>>
       <input type="hidden" name="<?= h($hiddenName) ?>" id="<?= h($id) ?>Data">
       <small class="text-secondary d-block"><?= h($hint) ?></small>
