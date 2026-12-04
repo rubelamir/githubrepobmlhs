@@ -139,9 +139,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $payload['birth_reg_pic'] = $birthName;
         $payload['cls'] = $payload['cls'] !== '' ? (int) $payload['cls'] : null;
         $payload['cls_roll'] = $payload['cls_roll'] !== '' ? (int) $payload['cls_roll'] : null;
-        $payload['division'] = (int) ($payload['division'] ?: 0);
-        $payload['district'] = (int) ($payload['district'] ?: 0);
-        $payload['upazilla'] = (int) ($payload['upazilla'] ?: 0);
+        $payload['division'] = (int) ($payload['division'] ?: 0) > 0 ? (int) $payload['division'] : null;
+        $payload['district'] = (int) ($payload['district'] ?: 0) > 0 ? (int) $payload['district'] : null;
+        $payload['upazilla'] = (int) ($payload['upazilla'] ?: 0) > 0 ? (int) $payload['upazilla'] : null;
         $payload['status'] = in_array($payload['status'], ['0', '1', '2'], true) ? (int) $payload['status'] : 1;
         foreach (array_keys($payload) as $column) {
             if (!columnExists($db, 'students_info', $column)) {
@@ -203,7 +203,7 @@ function studentSaveErrorMessage(Throwable $exception): string
         $labels = [
             'cls' => 'Class', 'sections' => 'Section', 'cls_roll' => 'Class roll', 'session_year' => 'Session',
             'name_ban' => 'Name (Bangla)', 'name_eng' => 'Name (English)', 'gender' => 'Gender', 'religion' => 'Religion',
-            'status' => 'Status', 'birth_date' => 'Date of birth', 'mobile' => 'Mobile', 'reg_no' => 'Registration no.',
+            'status' => 'Status', 'division' => 'Division', 'district' => 'District', 'upazilla' => 'Upazila', 'birth_date' => 'Date of birth', 'mobile' => 'Mobile', 'reg_no' => 'Registration no.',
             'birth_reg_no' => 'Birth registration no.', 'student_pic' => 'Student photo', 'birth_reg_pic' => 'Birth registration copy',
         ];
         return $labels[$column] ?? $column;
@@ -211,6 +211,9 @@ function studentSaveErrorMessage(Throwable $exception): string
     if ($exception instanceof PDOException) {
         if (preg_match("/Duplicate entry '([^']*)' for key '([^']*)'/", $raw, $m) === 1) {
             return 'Duplicate record: the value "' . $m[1] . '" already exists (' . $m[2] . '). Please use a different value.';
+        }
+        if (preg_match('/foreign key constraint fails.*FOREIGN KEY \(`([^`]+)`\)/s', $raw, $m) === 1) {
+            return $field($m[1]) . ' has an invalid selection. Please choose a valid option.';
         }
         if (preg_match("/Column '([^']+)' cannot be null/", $raw, $m) === 1) {
             return $field($m[1]) . ' is required and cannot be empty.';
