@@ -9,7 +9,8 @@
 
   var timer = null;
   var seq = 0;
-  var cols = ['class', 'section', 'roll', 'name', 'father', 'mother', 'mobile'];
+  var cols = ['class', 'section', 'roll', 'name', 'father', 'mother'];
+  var fit = { 'class': true, section: true, roll: true };
 
   function toBn(value) {
     return String(value).replace(/[0-9]/g, function (d) { return '০১২৩৪৫৬৭৮৯'.charAt(Number(d)); });
