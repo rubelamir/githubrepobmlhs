@@ -137,6 +137,7 @@ $totalCount = count($students);
                     <p class="text-secondary mb-0">
                         <?= h(classLabel($db, $classId)) ?><?= $sectionId > 0 ? ' · ' . h(sectionLabel($db, $sectionId)) : '' ?> · সেশন <?= h(bnDigits($sessionYear)) ?>
                     </p>
+                    <button type="button" class="btn school-routine-print ms-auto no-print" onclick="window.print()"><i class="fas fa-print" aria-hidden="true"></i> প্রিন্ট</button>
                 </div>
             </div>
 
