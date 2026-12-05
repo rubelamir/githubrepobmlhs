@@ -1,6 +1,8 @@
 <?php
 declare(strict_types=1);
 
+require_once __DIR__ . '/head-seal.php';
+
 /**
  * Shared Testimonial certificate sheet for screen/print and mPDF.
  * Screen uses CSS rings; PDF paints matching rings and the same content stage.
@@ -406,8 +408,8 @@ function certificateTestimonialSheetHtml(array $student, array $context, string 
         . '<td class="certificate-sign-left">' . h((string) ($sheetCopy['date'] ?? 'Date')) . ': ' . h($issueDate) . '</td>'
         . '<td class="certificate-sign-head" nowrap="nowrap" style="white-space:nowrap;">'
         . ($mode === 'html' ? '<span class="certificate-sign-block">' : '')
-        . h((string) ($sheetCopy['headTeacher'] ?? 'Head Teacher'))
-        . '<br><span class="certificate-sign-school" style="white-space:nowrap;">' . h($schoolNameDisplay) . '</span>'
+        . headTeacherSignatureHtml(11)
+        . '<div style="border-top:0.3mm solid #333;padding-top:1mm;font-size:9pt;">' . headTeacherSealHtml() . '</div>'
         . ($mode === 'html' ? '</span>' : '')
         . '</td>'
         . '</tr></table>';

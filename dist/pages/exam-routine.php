@@ -351,7 +351,7 @@ $pageStyles = <<<'CSS'
   .routine-sign {
     display: flex !important;
     justify-content: flex-end;
-    margin-top: 22mm;
+    margin-top: 10mm;
     font-family: "Hind Siliguri", "Noto Sans Bengali", "Segoe UI", sans-serif;
     font-size: 11pt;
     font-weight: 700;
@@ -638,8 +638,9 @@ include __DIR__ . '/../includes/layout-head.php';
                     </table>
                   </div>
                 </div>
+                <?php require_once dirname(__DIR__, 2) . '/shared/head-seal.php'; ?>
                 <div class="routine-sign">
-                  <div>প্রধান শিক্ষক</div>
+                  <div style="border-top:0;padding-top:0;"><?= headTeacherSignatureHtml(12) ?><div style="border-top:0.3mm solid #0f2f26;padding-top:1mm;font-size:9pt;"><?= headTeacherSealHtml() ?></div></div>
                 </div>
               <?php endif; ?>
 

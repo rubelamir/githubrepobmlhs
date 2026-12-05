@@ -1,6 +1,8 @@
 <?php
 declare(strict_types=1);
 
+require_once __DIR__ . '/head-seal.php';
+
 require_once __DIR__ . '/mpdf-bangla.php';
 require_once __DIR__ . '/certificate-border.php';
 if (!function_exists('publicStudentProfileUrl')) {
@@ -292,7 +294,8 @@ function certificatePdfSheetHtml(array $student, string $type, array $settings, 
         . '<td class="sign-left">' . h($dateLabel) . ': ' . h((string) ($context['issueDate'] ?? '')) . '</td>'
         . '<td class="sign-right">'
         . '<table class="sign-head-wrap" align="right"><tr><td nowrap="nowrap" style="white-space:nowrap;text-align:center;">'
-        . h($headLabel) . '<br><span class="sign-school-name" style="white-space:nowrap;">' . h($schoolNameDisplay) . '</span>'
+        . headTeacherSignatureHtml(11)
+        . '<div style="border-top:0.3mm solid #333;padding-top:1mm;font-size:9pt;">' . headTeacherSealHtml() . '</div>'
         . '</td></tr></table>'
         . '</td>'
         . '</tr></table>'
