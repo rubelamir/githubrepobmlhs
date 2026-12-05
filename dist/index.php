@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/includes/auth.php';
 require_once __DIR__ . '/includes/dashboard-cards.php';
+require_once dirname(__DIR__) . '/shared/Accounting/bootstrap.php';
 requireAuthentication('examples/login-v2.php');
 
 $db = getDatabaseConnection();
@@ -53,19 +54,8 @@ $classLabels = dashboardClassLabels($db);
 $sectionLabels = dashboardSectionLabels($db);
 
 $stats = [];
-if (canAccessModule('teachers')) {
-    $stats[] = ['label' => 'Teachers & Staff', 'count' => tableCount($db, 'teacher_info'), 'icon' => 'bi-people', 'color' => 'primary', 'href' => 'pages/view_all_teacherlist.php'];
-}
-$stats[] = ['label' => 'Students', 'count' => $studentCount, 'icon' => 'bi-mortarboard', 'color' => 'success', 'href' => canAccessModule('students') ? 'pages/students.php' : 'index.php'];
 if ($role !== 'teacher') {
     $stats[] = ['label' => 'Notices', 'count' => tableCount($db, 'main_notice'), 'icon' => 'bi-megaphone', 'color' => 'warning', 'href' => canAccessModule('notices') ? 'pages/notices.php' : 'index.php'];
-    $stats[] = ['label' => 'Events', 'count' => tableCount($db, 'events'), 'icon' => 'bi-calendar-event', 'color' => 'info', 'href' => canAccessModule('events') ? 'pages/events.php' : 'index.php'];
-}
-if (canAccessModule('committee')) {
-    $stats[] = ['label' => 'Committee', 'count' => count(publicCommitteeMembers($db, false)), 'icon' => 'bi-diagram-3', 'color' => 'danger', 'href' => 'pages/committee.php'];
-}
-if (canAccessModule('cms-gallery')) {
-    $stats[] = ['label' => 'Gallery Photos', 'count' => tableCount($db, 'image_gallery'), 'icon' => 'bi-camera', 'color' => 'secondary', 'href' => 'pages/cms-gallery.php'];
 }
 $stats[] = ['label' => 'My subjects', 'count' => count($assignedSubjects), 'icon' => 'bi-journal-check', 'color' => 'success', 'href' => 'pages/results.php'];
 $classTeacherAttendanceHref = 'pages/attendance.php';
@@ -178,9 +168,6 @@ include __DIR__ . '/includes/layout-head.php';
               <?php endif; ?>
               <?php if ($role !== 'teacher'): ?>
               <?= dashboardStatCard('pages/result-publication.php', 'Unpublished results', (string) $unpublishedExams, 'bi-clipboard-x', 'warning', 'col-sm-6 col-xl-3') ?>
-              <?php if (contactInboxAllowed()): ?>
-              <?= dashboardStatCard('pages/contact-inbox.php', 'Unread messages', (string) $unreadMessages, 'bi-envelope', 'danger', 'col-sm-6 col-xl-3') ?>
-              <?php endif; ?>
               <?php endif; ?>
             </div>
             <?php endif; ?>
@@ -192,6 +179,18 @@ include __DIR__ . '/includes/layout-head.php';
                 <?= dashboardStatCard($classTeacherAttendanceHref, "Today's attendance", $classTodayPresent . ' present', 'bi-calendar-check', 'info', 'col-sm-6 col-xl-3', 'fs-5', $classTodayAbsent . ' absent') ?>
               <?php endif; ?>
             </div>
+
+            <?php
+              $linkCardCounts = ['students' => null, 'committee' => null, 'attendance' => null];
+              try {
+                  $linkCardCounts['students'] = $studentCount;
+                  $linkCardCounts['committee'] = canAccessModule('committee') ? count(publicCommitteeMembers($db, false)) : null;
+                  $linkCardCounts['attendance'] = tableExists($db, 'student_attendance') ? ($showClassTeacherAttendance ? $classTodayPresent : $todayPresent) : null;
+              } catch (Throwable $exception) {
+                  error_log('Dashboard link counts: ' . $exception->getMessage());
+              }
+              echo renderDashboardLinkSections($db, $basePath, $linkCardCounts);
+            ?>
 
             <?php if ($showCharts): ?>
             <div class="row g-3 mb-4">
