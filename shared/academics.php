@@ -3230,12 +3230,15 @@ function studentsQueryFilters(array $get): array
     $rollFilter = trim((string) ($get['cls_roll'] ?? ''));
 
     if ($search !== '') {
-        $where[] = '(s.name_ban LIKE :q_name_ban OR s.name_eng LIKE :q_name_eng OR s.mobile LIKE :q_mobile OR s.cls_roll LIKE :q_roll OR s.admission_token LIKE :q_token)';
+        $searchMobile = ($get['search_mobile'] ?? true) !== false;
+        $where[] = '(s.name_ban LIKE :q_name_ban OR s.name_eng LIKE :q_name_eng' . ($searchMobile ? ' OR s.mobile LIKE :q_mobile' : '') . ' OR s.cls_roll LIKE :q_roll OR s.admission_token LIKE :q_token)';
         $like = '%' . $search . '%';
         $digitLike = '%' . strtr($search, ['০' => '0', '১' => '1', '২' => '2', '৩' => '3', '৪' => '4', '৫' => '5', '৬' => '6', '৭' => '7', '৮' => '8', '৯' => '9']) . '%';
         $params['q_name_ban'] = $like;
         $params['q_name_eng'] = $like;
-        $params['q_mobile'] = $digitLike;
+        if ($searchMobile) {
+            $params['q_mobile'] = $digitLike;
+        }
         $params['q_roll'] = $digitLike;
         $params['q_token'] = $digitLike;
     }
