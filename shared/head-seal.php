@@ -109,13 +109,13 @@ function headTeacherStoreAsset(string $kind, string $field): bool
 function headTeacherSignatureHtml(float $heightMm = 12.0): string
 {
     $src = headTeacherSignatureSrc();
-    $box = 'padding-top:5mm;height:' . $heightMm . 'mm;text-align:center;';
+    $box = 'box-sizing:content-box;padding-top:5mm;height:' . $heightMm . 'mm;line-height:0;text-align:center;overflow:hidden;';
     if ($src === '') {
         return '<div style="' . $box . '"></div>';
     }
 
     return '<div style="' . $box . '"><img src="' . $src
-        . '" alt="" style="height:' . $heightMm . 'mm;max-width:34mm;"></div>';
+        . '" alt="" style="height:' . $heightMm . 'mm;max-width:34mm;vertical-align:bottom;"></div>';
 }
 
 /** Blue text seal shown below the signature line, same look as the public admission preview. */
