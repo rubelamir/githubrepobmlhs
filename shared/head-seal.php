@@ -2,12 +2,15 @@
 
 declare(strict_types=1);
 
-/** Path of the uploaded signature image (any common image extension), or '' when missing. */
-function headTeacherSignatureFile(): string
+const HEAD_TEACHER_ASSETS = ['signature' => 'head_signature', 'seal' => 'head_seal'];
+
+/** Path of an uploaded head-teacher image ("signature" or "seal"), or '' when missing. */
+function headTeacherAssetFile(string $kind): string
 {
+    $base = HEAD_TEACHER_ASSETS[$kind] ?? '';
     foreach (['png', 'jpg', 'jpeg', 'webp', 'gif', 'PNG', 'JPG', 'JPEG'] as $ext) {
-        $file = dirname(__DIR__) . '/bmlhs/image/head_signature.' . $ext;
-        if (is_file($file)) {
+        $file = dirname(__DIR__) . '/bmlhs/image/' . $base . '.' . $ext;
+        if ($base !== '' && is_file($file)) {
             return $file;
         }
     }
@@ -15,9 +18,9 @@ function headTeacherSignatureFile(): string
     return '';
 }
 
-function headTeacherSignatureSrc(): string
+function headTeacherAssetSrc(string $kind): string
 {
-    $file = headTeacherSignatureFile();
+    $file = headTeacherAssetFile($kind);
     $raw = $file !== '' ? @file_get_contents($file) : false;
     if ($raw === false || $raw === '') {
         return '';
@@ -25,6 +28,81 @@ function headTeacherSignatureSrc(): string
     $mime = ['jpg' => 'image/jpeg', 'jpeg' => 'image/jpeg', 'webp' => 'image/webp', 'gif' => 'image/gif'][strtolower(pathinfo($file, PATHINFO_EXTENSION))] ?? 'image/png';
 
     return 'data:' . $mime . ';base64,' . base64_encode($raw);
+}
+
+function headTeacherSignatureSrc(): string
+{
+    return headTeacherAssetSrc('signature');
+}
+
+function headTeacherSealImageSrc(): string
+{
+    return headTeacherAssetSrc('seal');
+}
+
+function headTeacherDeleteAsset(string $kind): void
+{
+    $base = HEAD_TEACHER_ASSETS[$kind] ?? '';
+    foreach (['png', 'jpg', 'jpeg', 'webp', 'gif', 'PNG', 'JPG', 'JPEG'] as $ext) {
+        $file = dirname(__DIR__) . '/bmlhs/image/' . $base . '.' . $ext;
+        if ($base !== '' && is_file($file)) {
+            @unlink($file);
+        }
+    }
+}
+
+/** Saves the uploaded image from $_FILES[$field] as a transparent-friendly PNG. Returns false when nothing was uploaded. */
+function headTeacherStoreAsset(string $kind, string $field): bool
+{
+    $base = HEAD_TEACHER_ASSETS[$kind] ?? '';
+    $file = $_FILES[$field] ?? null;
+    if ($base === '' || !is_array($file) || (int) ($file['error'] ?? UPLOAD_ERR_NO_FILE) === UPLOAD_ERR_NO_FILE) {
+        return false;
+    }
+    if ((int) $file['error'] !== UPLOAD_ERR_OK || (int) $file['size'] > 3 * 1024 * 1024) {
+        throw new RuntimeException('Image upload failed or is larger than 3 MB.');
+    }
+    $tmp = (string) $file['tmp_name'];
+    $info = @getimagesize($tmp);
+    if ($info === false || !in_array($info[2], [IMAGETYPE_PNG, IMAGETYPE_JPEG, IMAGETYPE_WEBP, IMAGETYPE_GIF], true)) {
+        throw new RuntimeException('Please upload a PNG, JPG, WEBP or GIF image.');
+    }
+    $directory = dirname(__DIR__) . '/bmlhs/image';
+    if (!is_dir($directory) || !is_writable($directory)) {
+        throw new RuntimeException('The image folder is not writable.');
+    }
+    $target = $directory . '/' . $base . '.png';
+    $saved = false;
+    if (function_exists('imagecreatefromstring') && function_exists('imagepng')) {
+        $source = @imagecreatefromstring((string) file_get_contents($tmp));
+        if ($source !== false) {
+            $width = imagesx($source);
+            $height = imagesy($source);
+            $scale = min(1.0, 800 / max(1, $width));
+            $newWidth = max(1, (int) round($width * $scale));
+            $newHeight = max(1, (int) round($height * $scale));
+            $canvas = imagecreatetruecolor($newWidth, $newHeight);
+            imagealphablending($canvas, false);
+            imagesavealpha($canvas, true);
+            imagefill($canvas, 0, 0, imagecolorallocatealpha($canvas, 255, 255, 255, 127));
+            imagecopyresampled($canvas, $source, 0, 0, 0, 0, $newWidth, $newHeight, $width, $height);
+            $saved = imagepng($canvas, $target . '.tmp');
+            if ($saved) {
+                headTeacherDeleteAsset($kind);
+                $saved = rename($target . '.tmp', $target);
+            }
+        }
+    } elseif ($info[2] === IMAGETYPE_PNG) {
+        headTeacherDeleteAsset($kind);
+        $saved = saveUploadedTempFile($tmp, $target);
+    } else {
+        throw new RuntimeException('This server can only accept PNG images.');
+    }
+    if (!$saved) {
+        throw new RuntimeException('Unable to save the image.');
+    }
+
+    return true;
 }
 
 /** Signature slot above the signature line; shows the signature image when the file exists. */
@@ -43,6 +121,11 @@ function headTeacherSignatureHtml(float $heightMm = 12.0): string
 /** Blue text seal shown below the signature line, same look as the public admission preview. */
 function headTeacherSealHtml(): string
 {
+    $sealSrc = headTeacherSealImageSrc();
+    if ($sealSrc !== '') {
+        return '<div style="text-align:center;padding-top:1mm;"><img src="' . $sealSrc . '" alt="" style="max-width:48mm;max-height:24mm;"></div>';
+    }
+
     $line = static fn(string $t): string => '<span style="display:block;font-size:8.5px;font-weight:700;">' . $t . '</span>';
 
     return '<div style="color:#1a1a8c;line-height:1.3;font-weight:700;text-align:center;padding-top:1mm;'
