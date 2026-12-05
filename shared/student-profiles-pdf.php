@@ -1,6 +1,8 @@
 <?php
 declare(strict_types=1);
 
+require_once __DIR__ . '/head-seal.php';
+
 require_once __DIR__ . '/mpdf-bangla.php';
 
 /**
@@ -147,7 +149,7 @@ function studentProfilePdfSheetHtml(array $vars): string
         'জেলা' => $display($row['district'] ?? ''),
     ]));
 
-    return $html . '<table class="sp-foot"><tr><td><div class="sp-line"></div>অভিভাবকের স্বাক্ষর</td>'
+    return $html . '<table class="sp-foot"><tr><td><div style="height:10mm"></div><div class="sp-line"></div>অভিভাবকের স্বাক্ষর</td>'
         . '<td>মুদ্রণ: ' . h(bnDigits(date('d-m-Y'))) . '</td>'
-        . '<td><div class="sp-line"></div>প্রধান শিক্ষক</td></tr></table>';
+        . '<td>' . headTeacherSignatureHtml(10) . '<div class="sp-line"></div>' . headTeacherSealHtml() . '</td></tr></table>';
 }

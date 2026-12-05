@@ -1,6 +1,8 @@
 <?php
 declare(strict_types=1);
 
+require_once __DIR__ . '/head-seal.php';
+
 require_once __DIR__ . '/mpdf-bangla.php';
 if (!function_exists('schoolPlainAddress')) {
     require_once dirname(__DIR__) . '/bmlhs/includes/site.php';
@@ -118,7 +120,7 @@ body {
 .routine-sign {
   width: 100%;
   border-collapse: collapse;
-  margin-top: 22mm;
+  margin-top: 10mm;
   font-size: 11pt;
   font-weight: 700;
 }
@@ -215,7 +217,8 @@ function examRoutinePdfHtml(
     $html .= '</tbody></table>';
 
     $html .= '<table class="routine-sign"><tr>'
-        . '<td></td><td class="sign">প্রধান শিক্ষক</td>'
+        . '<td></td><td style="text-align:center;">' . headTeacherSignatureHtml(12) . '</td></tr><tr>'
+        . '<td></td><td class="sign" style="font-size:9pt;">' . headTeacherSealHtml() . '</td>'
         . '</tr></table>';
 
     return $html;

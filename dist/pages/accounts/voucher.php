@@ -164,8 +164,9 @@ include __DIR__ . '/../../includes/layout-head.php';
                   <?php if ((string) $voucher['decision_remark'] !== ''): ?><div class="col-12 text-danger-emphasis">ফেরতের কারণ: <?= h((string) $voucher['decision_remark']) ?></div><?php endif; ?>
                   <?php if ((string) $voucher['reversal_reason'] !== ''): ?><div class="col-12">রিভার্সালের কারণ: <?= h((string) $voucher['reversal_reason']) ?></div><?php endif; ?>
                 </div>
-                <div class="d-none d-print-flex justify-content-between mt-5 pt-4 small">
-                  <span class="border-top px-4">প্রস্তুতকারী</span><span class="border-top px-4">হিসাবরক্ষক</span><span class="border-top px-4">প্রধান শিক্ষক</span>
+                <?php require_once dirname(__DIR__, 3) . '/shared/head-seal.php'; ?>
+                <div class="d-none d-print-flex justify-content-between align-items-end mt-5 pt-4 small">
+                  <span class="border-top px-4">প্রস্তুতকারী</span><span class="border-top px-4">হিসাবরক্ষক</span><span class="px-4 text-center"><?= headTeacherSignatureHtml(10) ?><span class="d-block border-top pt-1"><?= headTeacherSealHtml(true) ?></span></span>
                 </div>
               </div>
             </div>
