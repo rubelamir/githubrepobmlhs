@@ -168,7 +168,7 @@ function admitCardUiCss(): string
   text-align: center;
 }
 .admit-sign div { min-width: 38mm; }
-.admit-sign strong {
+.admit-sign > div > strong {
   display: block;
   border-top: 0.3mm solid #0f2f26;
   padding-top: 1mm;
@@ -346,7 +346,7 @@ function renderAdmitCardSheets(
                   }
                   $studentPapers = $uniquePapers;
                 ?>
-                <article class="admit-card">
+                <article class="admit-card" data-seal-page="262" data-seal-single="1">
                   <div class="admit-card-inner">
                     <div class="admit-head">
                       <?php if ($logo !== ''): ?>
@@ -426,12 +426,13 @@ function renderAdmitCardSheets(
                     <p class="admit-note">নির্দেশনা: পরীক্ষার হলে প্রবেশপত্র ও বিদ্যালয়ের পরিচয়পত্র সঙ্গে রাখতে হবে। পরীক্ষা চলাকালীন কোনো প্রকার অসদুপায় গ্রহণযোগ্য নয়।</p>
 
                     <div class="admit-sign">
-                      <div><strong>শ্রেণী শিক্ষক</strong></div>
-                      <div><strong>প্রধান শিক্ষক</strong></div>
+                      <div><strong style="margin-top:12mm;">শ্রেণী শিক্ষক</strong></div>
+                      <div><?= headTeacherSignatureHtml(12, 0) ?><div style="border-top:0.3mm solid #0f2f26;padding-top:1mm;"><?= headTeacherSealHtml() ?></div></div>
                     </div>
                   </div>
                 </article>
               <?php endforeach; ?>
+              <?= headTeacherSealFitScript() ?>
             </div>
     <?php
 }

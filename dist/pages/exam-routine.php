@@ -357,7 +357,7 @@ $pageStyles = <<<'CSS'
     font-weight: 700;
     color: #0f2f26;
   }
-  .routine-sign div {
+  .routine-sign > div {
     min-width: 45mm;
     text-align: center;
     border-top: 0.3mm solid #0f2f26;
@@ -582,6 +582,7 @@ include __DIR__ . '/../includes/layout-head.php';
                     : 'এই শ্রেণী ও শাখায় এখনো কোনো রুটিন নেই।' ?></div>
                 </div>
               <?php else: ?>
+                <div data-seal-page="255">
                 <div class="routine-table-wrap">
                   <div class="table-responsive">
                     <table class="routine-table">
@@ -639,8 +640,10 @@ include __DIR__ . '/../includes/layout-head.php';
                   </div>
                 </div>
                 <?php require_once dirname(__DIR__, 2) . '/shared/head-seal.php'; ?>
+                <?= headTeacherSealFitScript() ?>
                 <div class="routine-sign">
                   <div style="border-top:0;padding-top:0;"><?= headTeacherSignatureHtml(12) ?><div style="border-top:0.3mm solid #0f2f26;padding-top:1mm;font-size:9pt;"><?= headTeacherSealHtml() ?></div></div>
+                </div>
                 </div>
               <?php endif; ?>
 
