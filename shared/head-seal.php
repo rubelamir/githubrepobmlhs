@@ -128,10 +128,10 @@ function headTeacherStoreAsset(string $kind, string $field): bool
     return true;
 }
 
-/** The signature block (with its line) is shown only while a visible signature or seal image exists. */
+/** The whole signature block (signature, seal and line) is shown only while a visible seal image exists. */
 function headTeacherSealActive(): bool
 {
-    return headTeacherSealImageSrc() !== '' || headTeacherSignatureSrc() !== '';
+    return headTeacherSealImageSrc() !== '';
 }
 
 /** Returns the given line CSS only while the head-teacher block is active. */

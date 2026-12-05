@@ -123,7 +123,7 @@ include __DIR__ . '/../includes/layout-head.php';
               <input type="hidden" name="head_assets_form" value="1">
               <div class="card-body">
                 <div class="fw-semibold mb-1">Head teacher seal &amp; signature</div>
-                <div class="form-text mb-3">Printed on the admission form, student profile, certificates, exam routine and vouchers. Use a PNG with a transparent background if possible (max 3 MB). Use the switches to show or hide each one on printed pages without deleting the image.</div>
+                <div class="form-text mb-3">Printed on the admission form, student profile, certificates, exam routine and vouchers. Use a PNG with a transparent background if possible (max 3 MB). Use the switches to show or hide them on printed pages without deleting the images. If the seal is hidden or missing, the whole block (signature, seal and line) stays empty.</div>
                 <div class="row g-3">
                   <div class="col-md-6">
                     <label class="form-label">Signature</label>
