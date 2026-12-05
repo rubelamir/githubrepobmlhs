@@ -7824,7 +7824,7 @@ html[data-bs-theme="dark"] .school-cal-workdays p { color: #c9d4e0; }
   .school-students .school-print-pad { margin-bottom: 4px; padding-bottom: 6px; }
 }
 
-.adm-a4-head-sign { position: relative; text-align: center; }
+.adm-a4-head-sign { position: relative; text-align: center; padding-top: 5mm; }
 .adm-a4-head-sign-img { display: block; height: 12mm; width: auto; max-width: 34mm; margin: 0 auto -13mm; position: relative; z-index: 1; object-fit: contain; }
 .adm-a4-line-head { margin-top: 15mm; }
 .adm-a4-head-seal { color: #1a1a8c; line-height: 1.3; font-weight: 700; padding-top: 1mm; }
