@@ -2,25 +2,41 @@
 
 declare(strict_types=1);
 
+/** Path of the uploaded signature image (any common image extension), or '' when missing. */
+function headTeacherSignatureFile(): string
+{
+    foreach (['png', 'jpg', 'jpeg', 'webp', 'gif', 'PNG', 'JPG', 'JPEG'] as $ext) {
+        $file = dirname(__DIR__) . '/bmlhs/image/head_signature.' . $ext;
+        if (is_file($file)) {
+            return $file;
+        }
+    }
+
+    return '';
+}
+
 function headTeacherSignatureSrc(): string
 {
-    $file = dirname(__DIR__) . '/bmlhs/image/head_signature.png';
-    $raw = is_file($file) ? @file_get_contents($file) : false;
+    $file = headTeacherSignatureFile();
+    $raw = $file !== '' ? @file_get_contents($file) : false;
+    if ($raw === false || $raw === '') {
+        return '';
+    }
+    $mime = ['jpg' => 'image/jpeg', 'jpeg' => 'image/jpeg', 'webp' => 'image/webp', 'gif' => 'image/gif'][strtolower(pathinfo($file, PATHINFO_EXTENSION))] ?? 'image/png';
 
-    return $raw === false || $raw === '' ? '' : 'data:image/png;base64,' . base64_encode($raw);
+    return 'data:' . $mime . ';base64,' . base64_encode($raw);
 }
 
 /** Signature slot above the signature line; shows the signature image when the file exists. */
 function headTeacherSignatureHtml(float $heightMm = 12.0): string
 {
-    $file = dirname(__DIR__) . '/bmlhs/image/head_signature.png';
-    $raw = is_file($file) ? @file_get_contents($file) : false;
+    $src = headTeacherSignatureSrc();
     $box = 'padding-top:5mm;height:' . $heightMm . 'mm;text-align:center;';
-    if ($raw === false || $raw === '') {
+    if ($src === '') {
         return '<div style="' . $box . '"></div>';
     }
 
-    return '<div style="' . $box . '"><img src="data:image/png;base64,' . base64_encode($raw)
+    return '<div style="' . $box . '"><img src="' . $src
         . '" alt="" style="height:' . $heightMm . 'mm;max-width:34mm;"></div>';
 }
 

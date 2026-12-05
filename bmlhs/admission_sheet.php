@@ -176,10 +176,10 @@ $pdfFile = ($isAdmitted ? 'student-profile-' : 'admission-form-') . $pdfFile . '
                 </div>
                 <div class="adm-a4-date">মুদ্রণ: <?= h(english_to_bengali(date('d-m-Y'))) ?></div>
                 <?php if ($showHeadSeal): ?>
-                <?php $headSignFile = __DIR__ . '/image/head_signature.png'; ?>
+                <?php require_once dirname(__DIR__) . '/shared/head-seal.php'; $headSignSrc = headTeacherSignatureSrc(); ?>
                 <div class="adm-a4-head-sign">
-                    <?php if (is_file($headSignFile)): ?>
-                    <img class="adm-a4-head-sign-img" src="image/head_signature.png?v=<?= (int) @filemtime($headSignFile) ?>" alt="প্রধান শিক্ষকের স্বাক্ষর">
+                    <?php if ($headSignSrc !== ''): ?>
+                    <img class="adm-a4-head-sign-img" src="<?= h($headSignSrc) ?>" alt="প্রধান শিক্ষকের স্বাক্ষর">
                     <?php endif; ?>
                     <span class="adm-a4-line adm-a4-line-head"></span>
                     <div class="adm-a4-head-seal">
