@@ -108,8 +108,8 @@ $backLabel = $searchQuery !== '' ? '← সার্চ ফলাফলে ফ�
 
           ob_start();
           $personalCount = 0;
-          $personalCount += (int) echoPublicProfileRow('পিতার নাম', $row['fname_ban'] ?: ($row['fname_eng'] ?? ''));
-          $personalCount += (int) echoPublicProfileRow('মাতার নাম', $row['mname_ban'] ?: ($row['mname_eng'] ?? ''));
+          $personalCount += (int) echoPublicProfileRowWithEnglish('পিতার নাম', (string) ($row['fname_ban'] ?? ''), (string) ($row['fname_eng'] ?? ''));
+          $personalCount += (int) echoPublicProfileRowWithEnglish('মাতার নাম', (string) ($row['mname_ban'] ?? ''), (string) ($row['mname_eng'] ?? ''));
           $personalCount += (int) echoPublicProfileRow('পিতার পেশা', $row['fprofession'] ?? '');
           $personalCount += (int) echoPublicProfileRow('মাতার পেশা', $row['mprofession'] ?? '');
           $personalCount += (int) echoPublicProfileRow('লিঙ্গ', $gender);
@@ -140,7 +140,6 @@ $backLabel = $searchQuery !== '' ? '← সার্চ ফলাফলে ফ�
       <footer class="school-profile-print-foot">
         <div class="school-profile-print-signs">
           <span>মুদ্রণের তারিখ: <?= h(bnDigits(date('d-m-Y'))) ?></span>
-          <span class="school-profile-print-sign">প্রধান শিক্ষক</span>
         </div>
       </footer>
       </div>
