@@ -70,7 +70,7 @@ function outputAdmitCardsPdf(
             $mpdf->AddPage();
         }
         $mpdf->WriteHTML(
-            admitCardPdfSheetHtml($student, $context),
+            mpdfClearBnDigitsHtml(admitCardPdfSheetHtml($student, $context)),
             \Mpdf\HTMLParserMode::HTML_BODY
         );
     }
@@ -271,9 +271,12 @@ body {
 .admit-sign td {
   width: 50%;
   text-align: center;
-  vertical-align: top;
-  padding-top: 8mm;
+  vertical-align: bottom;
+  padding: 0 6mm;
+}
+.admit-sign-line {
   border-top: 0.3mm solid #0f2f26;
+  padding-top: 1mm;
 }
 CSS;
 }
@@ -385,13 +388,11 @@ function admitCardPdfSheetHtml(array $student, array $context): string
         . '</tr></table>'
         . $papersHtml
         . '<p class="admit-note">নির্দেশনা: পরীক্ষার হলে প্রবেশপত্র ও বিদ্যালয়ের পরিচয়পত্র সঙ্গে রাখতে হবে। পরীক্ষা চলাকালীন কোনো প্রকার অসদুপায় গ্রহণযোগ্য নয়।</p>'
-        . (count($studentPapers) <= 14
-            ? '<table class="admit-sign"><tr>'
-                . '<td style="border-top:0;padding-top:0;"><div style="height:12mm"></div></td>'
-                . '<td style="border-top:0;padding-top:0;">' . headTeacherSignatureHtml(12, 0) . '</td></tr><tr>'
-                . '<td style="padding-top:1mm;">শ্রেণী শিক্ষক</td>'
-                . '<td style="padding-top:1mm;">' . headTeacherSealHtml() . '</td>'
-                . '</tr></table>'
-            : '<table class="admit-sign"><tr><td>শ্রেণী শিক্ষক</td><td>প্রধান শিক্ষক</td></tr></table>')
+        . '<table class="admit-sign"><tr>'
+            . '<td class="admit-sign-cell"><div style="height:12mm"></div><div class="admit-sign-line">শ্রেণী শিক্ষক</div></td>'
+            . (count($studentPapers) <= 14
+                ? '<td class="admit-sign-cell">' . headTeacherSignatureHtml(12, 0) . '<div class="admit-sign-line">' . headTeacherSealHtml() . '</div></td>'
+                : '<td class="admit-sign-cell"><div style="height:12mm"></div><div class="admit-sign-line">প্রধান শিক্ষক</div></td>')
+        . '</tr></table>'
         . '</div></div>';
 }
