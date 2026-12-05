@@ -16,8 +16,8 @@ function outputStudentProfilesPdf(array $sheets, string $filename): void
 
     $schoolName = trim((string) ($sheets[0]['school']['school_name_bn'] ?? ''));
     $mpdf = createBanglaMpdf($schoolName . ' - Student Profile', $schoolName !== '' ? $schoolName : 'School Admin', 'A4', 'P');
-    $mpdf->SetMargins(12, 12, 12);
-    $mpdf->SetAutoPageBreak(true, 12);
+    $mpdf->SetMargins(10, 8, 10);
+    $mpdf->SetAutoPageBreak(true, 6);
     $mpdf->WriteHTML(studentProfilesPdfCss(), \Mpdf\HTMLParserMode::HEADER_CSS);
     foreach ($sheets as $index => $vars) {
         if ($index > 0) {
@@ -32,7 +32,7 @@ function outputStudentProfilesPdf(array $sheets, string $filename): void
 function studentProfilesPdfCss(): string
 {
     return <<<'CSS'
-body { font-family: hindsiliguri, sans-serif; color: #17231e; font-size: 9pt; }
+body { font-family: hindsiliguri, sans-serif; color: #17231e; font-size: 8.5pt; }
 .sp-head { width: 100%; border-collapse: collapse; border-bottom: .4mm solid #1a4d3e; margin-bottom: 2mm; }
 .sp-head td { vertical-align: middle; padding: 0 0 2mm; }
 .sp-logo { width: 17mm; height: 17mm; }
@@ -40,15 +40,15 @@ body { font-family: hindsiliguri, sans-serif; color: #17231e; font-size: 9pt; }
 .sp-school { color: #174936; font-size: 16pt; font-weight: bold; }
 .sp-meta { color: #374b43; font-size: 8pt; }
 .sp-photo { width: 24mm; height: 30mm; border: .3mm solid #9db0a7; }
-.sp-banner { background-color: #174936; color: #ffffff; text-align: center; padding: 1.5mm; margin: 2mm 0 3mm; }
+.sp-banner { background-color: #174936; color: #ffffff; text-align: center; padding: 1.5mm; margin: 1.5mm 0 1.5mm; }
 .sp-banner-title { font-size: 12pt; font-weight: bold; }
 .sp-banner-sub { font-size: 9pt; }
-.sp-card-title { background-color: #e5ede9; color: #173b2d; font-weight: bold; padding: 1mm 2mm; margin-top: 2mm; border: .2mm solid #9db0a7; }
+.sp-card-title { background-color: #e5ede9; color: #173b2d; font-weight: bold; padding: .6mm 2mm; margin-top: 1.2mm; border: .2mm solid #9db0a7; }
 .sp-fields { width: 100%; border-collapse: collapse; }
-.sp-fields th, .sp-fields td { border: .2mm solid #9db0a7; padding: .5mm 2mm; text-align: left; vertical-align: top; }
+.sp-fields th, .sp-fields td { border: .2mm solid #9db0a7; padding: .2mm 1.6mm; text-align: left; vertical-align: top; }
 .sp-fields th { width: 32%; background-color: #f3f7f5; font-weight: bold; color: #35493f; }
 .sp-fields th.wide { width: 18%; }
-.sp-foot { width: 100%; margin-top: 8mm; border-collapse: collapse; }
+.sp-foot { width: 100%; margin-top: 3mm; page-break-inside: avoid; border-collapse: collapse; }
 .sp-foot td { width: 33%; text-align: center; font-size: 9pt; padding-top: 1mm; }
 .sp-line { border-top: .3mm solid #333; width: 45mm; margin: 0 auto 1mm; }
 CSS;
@@ -149,7 +149,7 @@ function studentProfilePdfSheetHtml(array $vars): string
         'জেলা' => $display($row['district'] ?? ''),
     ]));
 
-    return $html . '<table class="sp-foot"><tr><td><div style="height:10mm"></div><div class="sp-line"></div>অভিভাবকের স্বাক্ষর</td>'
+    return $html . '<table class="sp-foot"><tr><td><div style="height:8mm"></div><div class="sp-line"></div>অভিভাবকের স্বাক্ষর</td>'
         . '<td>মুদ্রণ: ' . h(bnDigits(date('d-m-Y'))) . '</td>'
-        . '<td>' . headTeacherSignatureHtml(10) . '<div class="sp-line"></div>' . headTeacherSealHtml() . '</td></tr></table>';
+        . '<td>' . headTeacherSignatureHtml(9, 0) . '<div class="sp-line"></div>' . headTeacherSealHtml() . '</td></tr></table>';
 }
