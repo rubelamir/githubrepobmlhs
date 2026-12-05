@@ -2,6 +2,7 @@
 declare(strict_types=1);
 
 $pageAssets = ['jquery'];
+$pageStylesheets = ['css/students-print.css'];
 $pageMeta = [
     'title' => 'ছাত্র-ছাত্রীর তালিকা',
     'description' => 'শ্রেণী, শাখা ও শিক্ষাবর্ষ অনুযায়ী অধ্যয়নরত ছাত্র-ছাত্রীর তালিকা দেখুন।',
