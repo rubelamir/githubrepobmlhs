@@ -1,8 +1,6 @@
 <?php
 declare(strict_types=1);
 
-require_once __DIR__ . '/head-seal.php';
-
 function admitCardUiCss(): string
 {
     return <<<'CSS'
@@ -429,7 +427,7 @@ function renderAdmitCardSheets(
 
                     <div class="admit-sign">
                       <div><strong>শ্রেণী শিক্ষক</strong></div>
-                      <div><?= headTeacherSignatureHtml(8) ?><div style="border-top:0.3mm solid #0f2f26;padding-top:1mm;font-size:8pt;"><?= headTeacherSealHtml(true) ?></div></div>
+                      <div><strong>প্রধান শিক্ষক</strong></div>
                     </div>
                   </div>
                 </article>
