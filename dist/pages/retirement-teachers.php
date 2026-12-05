@@ -121,7 +121,7 @@ include __DIR__ . '/../includes/layout-head.php';
           <div class="container-fluid">
             <?php include __DIR__ . '/../includes/flash.php'; ?>
             <div class="row g-3">
-              <div class="col-lg-4">
+              <div class="col-12">
                 <div class="card stat-card">
                   <div class="card-header d-flex justify-content-between align-items-center">
                     <h3 class="card-title mb-0"><?= $isEdit ? 'Edit person' : 'Add person' ?></h3>
@@ -130,7 +130,7 @@ include __DIR__ . '/../includes/layout-head.php';
                     <?php endif; ?>
                   </div>
                   <div class="card-body">
-                    <form method="post" id="retiredForm">
+                    <form method="post" class="form-stack" id="retiredForm">
                       <?= csrfField() ?>
                       <input type="hidden" name="action" value="<?= $isEdit ? 'update' : 'create' ?>">
                       <?php if ($isEdit): ?>
@@ -149,7 +149,7 @@ include __DIR__ . '/../includes/layout-head.php';
                           <?php endforeach; ?>
                         </select>
                       </div>
-                      <div class="row g-2">
+                      <div class="row g-2 form-stack-wide">
                         <div class="col-6 mb-3">
                           <label class="form-label" for="joining_year">Joining year</label>
                           <input class="form-control" type="number" id="joining_year" name="joining_year" min="<?= (int) $minYear ?>" max="<?= (int) $maxYear ?>" required value="<?= $isEdit ? (int) $editRow['joining_year'] : '' ?>">
@@ -170,7 +170,7 @@ include __DIR__ . '/../includes/layout-head.php';
                   </div>
                 </div>
               </div>
-              <div class="col-lg-8">
+              <div class="col-12">
                 <div class="row g-3">
                   <?php if ($rows === []): ?>
                     <div class="col-12"><div class="text-secondary">No former teachers have been added yet.</div></div>

@@ -321,7 +321,7 @@ foreach ($roles as $role) {
                   </div>
                 </form>
                 <div class="table-responsive">
-                  <table class="table align-middle mb-0">
+                  <table class="table table-hover align-middle mb-0">
                     <thead><tr><th>Order</th><th>Position</th><th>Type</th><th>Auto-fill</th><th>Multiple</th><th>Status</th><th></th></tr></thead>
                     <tbody>
                       <?php foreach ($roles as $role): ?>
@@ -348,14 +348,14 @@ foreach ($roles as $role) {
             </div>
 
             <div class="row g-3">
-              <div class="col-lg-4">
+              <div class="col-12">
                 <div class="card stat-card">
                   <div class="card-header d-flex justify-content-between align-items-center">
                     <h3 class="card-title mb-0"><?= $editMember ? 'Edit member' : 'Add member' ?></h3>
                     <?php if ($editMember): ?><a class="btn btn-sm btn-outline-secondary" href="committee.php">Cancel</a><?php endif; ?>
                   </div>
                   <div class="card-body">
-                    <form method="post" id="committeeForm">
+                    <form method="post" class="form-stack" id="committeeForm">
                       <?= csrfField() ?>
                       <input type="hidden" name="action" value="<?= $editMember ? 'update_member' : 'save_member' ?>">
                       <?php if ($editMember): ?><?= signedRecordField((int) $editMember['id'], 'committee_member') ?><?php endif; ?>
@@ -395,10 +395,10 @@ foreach ($roles as $role) {
                   </div>
                 </div>
               </div>
-              <div class="col-lg-8">
+              <div class="col-12">
                 <div class="card stat-card">
                   <div class="table-responsive">
-                    <table class="table align-middle mb-0">
+                    <table class="table table-hover align-middle mb-0">
                       <thead><tr><th>Photo</th><th>Name</th><th>Position</th><th>Source</th><th>Mobile</th><th></th></tr></thead>
                       <tbody>
                         <?php if ($displayMembers === []): ?>
