@@ -247,7 +247,7 @@ function certificateTestimonialContentCss(): string
 .certificate-signs {
   width: 100%;
   border-collapse: collapse;
-  margin-top: 14mm;
+  margin-top: 5mm;
   font-size: 11pt;
   font-weight: normal;
 }
@@ -408,7 +408,7 @@ function certificateTestimonialSheetHtml(array $student, array $context, string 
         . '<td class="certificate-sign-left">' . h((string) ($sheetCopy['date'] ?? 'Date')) . ': ' . h($issueDate) . '</td>'
         . '<td class="certificate-sign-head" nowrap="nowrap" style="white-space:nowrap;">'
         . ($mode === 'html' ? '<span class="certificate-sign-block">' : '')
-        . headTeacherSignatureHtml(11)
+        . headTeacherSignatureHtml(11, 0)
         . '<div style="border-top:0.3mm solid #333;padding-top:1mm;font-size:9pt;">' . headTeacherSealHtml() . '</div>'
         . ($mode === 'html' ? '</span>' : '')
         . '</td>'
@@ -424,9 +424,9 @@ function certificateTestimonialSheetHtml(array $student, array $context, string 
 
     $languageClass = $lang === 'en' ? ' is-english' : '';
 
-    return '<div class="certificate-sheet' . $languageClass . '"' . $idAttr . '>'
+    return '<div class="certificate-sheet' . $languageClass . '"' . $idAttr . ' data-seal-page="280" data-seal-single="1">'
         . certificateBorderOpenHtml('html')
         . $inner
         . certificateBorderCloseHtml('html')
-        . '</div>';
+        . '</div>' . headTeacherSealFitScript();
 }

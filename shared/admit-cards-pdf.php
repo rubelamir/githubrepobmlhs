@@ -383,8 +383,13 @@ function admitCardPdfSheetHtml(array $student, array $context): string
         . '</tr></table>'
         . $papersHtml
         . '<p class="admit-note">নির্দেশনা: পরীক্ষার হলে প্রবেশপত্র ও বিদ্যালয়ের পরিচয়পত্র সঙ্গে রাখতে হবে। পরীক্ষা চলাকালীন কোনো প্রকার অসদুপায় গ্রহণযোগ্য নয়।</p>'
-        . '<table class="admit-sign"><tr>'
-        . '<td>শ্রেণী শিক্ষক</td><td>প্রধান শিক্ষক</td>'
-        . '</tr></table>'
+        . (count($studentPapers) <= 14
+            ? '<table class="admit-sign"><tr>'
+                . '<td style="border-top:0;padding-top:0;"><div style="height:12mm"></div></td>'
+                . '<td style="border-top:0;padding-top:0;">' . headTeacherSignatureHtml(12, 0) . '</td></tr><tr>'
+                . '<td style="padding-top:1mm;">শ্রেণী শিক্ষক</td>'
+                . '<td style="padding-top:1mm;">' . headTeacherSealHtml() . '</td>'
+                . '</tr></table>'
+            : '<table class="admit-sign"><tr><td>শ্রেণী শিক্ষক</td><td>প্রধান শিক্ষক</td></tr></table>')
         . '</div></div>';
 }

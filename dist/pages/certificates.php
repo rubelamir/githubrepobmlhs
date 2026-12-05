@@ -470,7 +470,7 @@ CSS
   justify-content: space-between;
   align-items: flex-start;
   gap: 12px;
-  margin-top: 3em;
+  margin-top: 1em;
   padding-top: 0;
   font-size: 12pt;
   font-weight: 700;
@@ -742,7 +742,7 @@ include __DIR__ . '/../includes/layout-head.php';
                     ? mb_strtoupper($schoolHeading['name'], 'UTF-8')
                     : $schoolHeading['name'];
                 ?>
-                <div class="certificate-sheet" id="cert-<?= $sheetId ?>">
+                <div class="certificate-sheet" id="cert-<?= $sheetId ?>" data-seal-page="280" data-seal-single="1">
                   <?= certificateBorderOpenHtml('html') ?>
                   <div class="certificate-head<?= $lang === 'en' ? ' is-english' : '' ?>">
                     <div class="certificate-brand-side">
@@ -787,12 +787,13 @@ include __DIR__ . '/../includes/layout-head.php';
                     <div><?= h($sheetCopy['date']) ?>: <?= h($issueDate) ?></div>
                     <div class="certificate-sign-head">
                       <?php require_once dirname(__DIR__, 2) . '/shared/head-seal.php'; ?>
-                      <?= headTeacherSignatureHtml(11) ?>
+                      <?= headTeacherSignatureHtml(11, 0) ?>
                       <div style="border-top:0.3mm solid #333;padding-top:1mm;"><?= headTeacherSealHtml() ?></div>
                     </div>
                   </div>
                   <?= certificateBorderCloseHtml('html') ?>
                 </div>
+                <?= headTeacherSealFitScript() ?>
               <?php endforeach; ?>
             <?php endif; ?>
           </div>

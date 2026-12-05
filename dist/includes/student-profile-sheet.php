@@ -109,7 +109,7 @@ function studentProfileSheetHtml(array $vars, string $domId = ''): string
     extract($vars, EXTR_SKIP);
     ob_start();
 ?>
-              <article class="adm-a4-sheet"<?= $domId !== '' ? ' id="' . h($domId) . '"' : '' ?>>
+              <article class="adm-a4-sheet" data-seal-page="273" data-seal-single="1"<?= $domId !== '' ? ' id="' . h($domId) . '"' : '' ?>>
                 <header class="adm-a4-head">
                   <img class="adm-a4-logo" src="<?= h($logo) ?>" alt="" width="72" height="72" onerror="this.remove()">
                   <div class="adm-a4-brand">
@@ -228,17 +228,17 @@ function studentProfileSheetHtml(array $vars, string $domId = ''): string
                       আবেদনকারীর স্বাক্ষর
                     </div>
                     <div class="adm-a4-date">মুদ্রণ: <?= h(bnDigits(date('d-m-Y'))) ?></div>
-                    <?php require_once dirname(__DIR__, 2) . '/shared/head-seal.php'; $headSignSrc = headTeacherSignatureSrc(); ?>
+                    <?php require_once dirname(__DIR__, 2) . '/shared/head-seal.php'; $headSignSrc = headTeacherSignatureSrc(); echo headTeacherSealFitScript(); ?>
                     <div class="adm-a4-head-sign">
                       <?php if ($headSignSrc !== ''): ?>
-                      <img class="adm-a4-head-sign-img" src="<?= h($headSignSrc) ?>" alt="প্রধান শিক্ষকের স্বাক্ষর">
+                      <img data-head-seal="1" class="adm-a4-head-sign-img" src="<?= h($headSignSrc) ?>" alt="প্রধান শিক্ষকের স্বাক্ষর">
                       <?php endif; ?>
                       <span class="adm-a4-line adm-a4-line-head"></span>
                       <?php $headSealSrc = headTeacherSealImageSrc(); ?>
                       <?php if ($headSealSrc !== ''): ?>
-                      <img class="adm-a4-head-seal-img" src="<?= h($headSealSrc) ?>" alt="">
+                      <img data-head-seal="1" class="adm-a4-head-seal-img" src="<?= h($headSealSrc) ?>" alt="">
                       <?php else: ?>
-                      <div class="adm-a4-head-seal">
+                      <div class="adm-a4-head-seal" data-head-seal="1">
                         <strong>মোঃ সিরাজাম মুনির</strong>
                         <span>প্রধান শিক্ষক (ইনডেক্স নং:-২৬৮২৫২)</span>
                         <span>ভবানীগঞ্জ বহুমুখী উচ্চ বিদ্যালয়</span>
