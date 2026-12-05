@@ -15,6 +15,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['head_assets_form'])) 
     try {
         $changed = false;
         foreach (['signature' => 'head_signature_file', 'seal' => 'head_seal_file'] as $kind => $field) {
+            $wantHidden = !isset($_POST['show_' . $kind]);
+            if ($wantHidden !== headTeacherIsHidden($kind)) {
+                headTeacherSetHidden($kind, $wantHidden);
+                $changed = true;
+            }
             if (isset($_POST['remove_' . $kind])) {
                 headTeacherDeleteAsset($kind);
                 $changed = true;
@@ -112,13 +117,13 @@ include __DIR__ . '/../includes/layout-head.php';
         <div class="app-content">
           <div class="container-fluid">
             <?php include __DIR__ . '/../includes/flash.php'; ?>
-            <?php $headSignSrc = headTeacherSignatureSrc(); $headSealSrc = headTeacherSealImageSrc(); ?>
+            <?php $headSignSrc = headTeacherAssetSrc('signature'); $headSealSrc = headTeacherAssetSrc('seal'); ?>
             <form method="post" enctype="multipart/form-data" class="card stat-card mb-3">
               <?= csrfField() ?>
               <input type="hidden" name="head_assets_form" value="1">
               <div class="card-body">
                 <div class="fw-semibold mb-1">Head teacher seal &amp; signature</div>
-                <div class="form-text mb-3">Printed on the admission form, student profile, certificates, exam routine and vouchers. Use a PNG with a transparent background if possible (max 3 MB). Without a seal image, the default text seal is used.</div>
+                <div class="form-text mb-3">Printed on the admission form, student profile, certificates, exam routine and vouchers. Use a PNG with a transparent background if possible (max 3 MB). Use the switches to show or hide each one on printed pages without deleting the image.</div>
                 <div class="row g-3">
                   <div class="col-md-6">
                     <label class="form-label">Signature</label>
@@ -127,14 +132,16 @@ include __DIR__ . '/../includes/layout-head.php';
                       <div class="border rounded bg-white p-2 mt-2 text-center"><img src="<?= h($headSignSrc) ?>" alt="Signature" style="max-height:70px;max-width:100%"></div>
                       <div class="form-check mt-2"><input class="form-check-input" type="checkbox" name="remove_signature" id="removeSignature"><label class="form-check-label" for="removeSignature">Remove signature</label></div>
                     <?php endif; ?>
+                    <div class="form-check form-switch mt-2"><input class="form-check-input" type="checkbox" role="switch" name="show_signature" id="showSignature" value="1"<?= headTeacherIsHidden('signature') ? '' : ' checked' ?>><label class="form-check-label" for="showSignature">Show signature on printed pages</label></div>
                   </div>
                   <div class="col-md-6">
                     <label class="form-label">Seal</label>
                     <input class="form-control" type="file" name="head_seal_file" accept="image/png,image/jpeg,image/webp,image/gif">
                     <?php if ($headSealSrc !== ''): ?>
                       <div class="border rounded bg-white p-2 mt-2 text-center"><img src="<?= h($headSealSrc) ?>" alt="Seal" style="max-height:110px;max-width:100%"></div>
-                      <div class="form-check mt-2"><input class="form-check-input" type="checkbox" name="remove_seal" id="removeSeal"><label class="form-check-label" for="removeSeal">Remove seal image (use default text seal)</label></div>
+                      <div class="form-check mt-2"><input class="form-check-input" type="checkbox" name="remove_seal" id="removeSeal"><label class="form-check-label" for="removeSeal">Remove seal image</label></div>
                     <?php endif; ?>
+                    <div class="form-check form-switch mt-2"><input class="form-check-input" type="checkbox" role="switch" name="show_seal" id="showSeal" value="1"<?= headTeacherIsHidden('seal') ? '' : ' checked' ?>><label class="form-check-label" for="showSeal">Show seal on printed pages</label></div>
                   </div>
                 </div>
               </div>

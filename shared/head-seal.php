@@ -30,14 +30,37 @@ function headTeacherAssetSrc(string $kind): string
     return 'data:' . $mime . ';base64,' . base64_encode($raw);
 }
 
-function headTeacherSignatureSrc(): string
+/** Hidden flag is a marker file next to the image, so no database is needed. */
+function headTeacherHiddenFlag(string $kind): string
 {
-    return headTeacherAssetSrc('signature');
+    return dirname(__DIR__) . '/bmlhs/image/' . (HEAD_TEACHER_ASSETS[$kind] ?? 'head_unknown') . '.hidden';
 }
 
+function headTeacherIsHidden(string $kind): bool
+{
+    return is_file(headTeacherHiddenFlag($kind));
+}
+
+function headTeacherSetHidden(string $kind, bool $hidden): void
+{
+    $flag = headTeacherHiddenFlag($kind);
+    if ($hidden && !is_file($flag)) {
+        @file_put_contents($flag, '1');
+    } elseif (!$hidden && is_file($flag)) {
+        @unlink($flag);
+    }
+}
+
+/** Signature image data URI, or '' when missing or switched off in school settings. */
+function headTeacherSignatureSrc(): string
+{
+    return headTeacherIsHidden('signature') ? '' : headTeacherAssetSrc('signature');
+}
+
+/** Seal image data URI, or '' when missing or switched off in school settings. */
 function headTeacherSealImageSrc(): string
 {
-    return headTeacherAssetSrc('seal');
+    return headTeacherIsHidden('seal') ? '' : headTeacherAssetSrc('seal');
 }
 
 function headTeacherDeleteAsset(string $kind): void
@@ -105,10 +128,10 @@ function headTeacherStoreAsset(string $kind, string $field): bool
     return true;
 }
 
-/** Seal, signature and the line above the seal are shown only when a seal image has been uploaded. */
+/** The signature block (with its line) is shown only while a visible signature or seal image exists. */
 function headTeacherSealActive(): bool
 {
-    return headTeacherSealImageSrc() !== '';
+    return headTeacherSealImageSrc() !== '' || headTeacherSignatureSrc() !== '';
 }
 
 /** Returns the given line CSS only while the head-teacher block is active. */
