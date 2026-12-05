@@ -1,8 +1,6 @@
 <?php
 declare(strict_types=1);
 
-require_once __DIR__ . '/head-seal.php';
-
 require_once __DIR__ . '/mpdf-bangla.php';
 if (!function_exists('publicStudentProfileUrl')) {
     require_once dirname(__DIR__) . '/bmlhs/includes/site.php';
@@ -386,10 +384,7 @@ function admitCardPdfSheetHtml(array $student, array $context): string
         . $papersHtml
         . '<p class="admit-note">নির্দেশনা: পরীক্ষার হলে প্রবেশপত্র ও বিদ্যালয়ের পরিচয়পত্র সঙ্গে রাখতে হবে। পরীক্ষা চলাকালীন কোনো প্রকার অসদুপায় গ্রহণযোগ্য নয়।</p>'
         . '<table class="admit-sign"><tr>'
-        . '<td style="border-top:0;padding-top:0;"><div style="height:8mm"></div></td>'
-        . '<td style="border-top:0;padding-top:0;">' . headTeacherSignatureHtml(8) . '</td></tr><tr>'
-        . '<td style="padding-top:1mm;">শ্রেণী শিক্ষক</td>'
-        . '<td style="padding-top:1mm;font-size:8pt;">' . headTeacherSealHtml(true) . '</td>'
+        . '<td>শ্রেণী শিক্ষক</td><td>প্রধান শিক্ষক</td>'
         . '</tr></table>'
         . '</div></div>';
 }
