@@ -102,6 +102,7 @@ $backLabel = $searchQuery !== '' ? '← সার্চ ফলাফলে ফ�
           $academicCount += (int) echoPublicProfileRow('শ্রেণী', $classLabel);
           $academicCount += (int) echoPublicProfileRow('শাখা', $sectionLabel);
           $academicCount += (int) echoPublicProfileRow('রোল', $roll);
+          $academicCount += (int) echoPublicProfileRow('রেজিস্ট্রেশন নম্বর', trim((string) ($row['reg_no'] ?? '')) !== '' ? bnDigits(trim((string) $row['reg_no'])) : '');
           $academicCount += (int) echoPublicProfileRow('শিক্ষাবর্ষ', $sessionYear);
           $academicHtml = ob_get_clean();
 
