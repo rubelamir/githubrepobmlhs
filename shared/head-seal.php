@@ -2,6 +2,14 @@
 
 declare(strict_types=1);
 
+function headTeacherSignatureSrc(): string
+{
+    $file = dirname(__DIR__) . '/bmlhs/image/head_signature.png';
+    $raw = is_file($file) ? @file_get_contents($file) : false;
+
+    return $raw === false || $raw === '' ? '' : 'data:image/png;base64,' . base64_encode($raw);
+}
+
 /** Signature slot above the signature line; shows the signature image when the file exists. */
 function headTeacherSignatureHtml(float $heightMm = 12.0): string
 {
