@@ -165,7 +165,7 @@ $pdfFile = ($isAdmitted ? 'student-profile-' : 'admission-form-') . $pdfFile . '
         </div>
 
         <footer class="adm-a4-foot">
-            <?php $showHeadSeal = !empty($admPublicPreview); ?>
+            <?php $showHeadSeal = true; ?>
             <?php if (!$isAdmitted && !$showHeadSeal): ?>
             <div class="adm-a4-seal" aria-hidden="true"></div>
             <?php endif; ?>

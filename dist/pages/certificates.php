@@ -786,8 +786,9 @@ include __DIR__ . '/../includes/layout-head.php';
                   <div class="certificate-signs">
                     <div><?= h($sheetCopy['date']) ?>: <?= h($issueDate) ?></div>
                     <div class="certificate-sign-head">
-                      <div><?= h($sheetCopy['headTeacher']) ?></div>
-                      <div><?= h($schoolNameDisplay) ?></div>
+                      <?php require_once dirname(__DIR__, 2) . '/shared/head-seal.php'; ?>
+                      <?= headTeacherSignatureHtml(11) ?>
+                      <div style="border-top:0.3mm solid #333;padding-top:1mm;"><?= headTeacherSealHtml() ?></div>
                     </div>
                   </div>
                   <?= certificateBorderCloseHtml('html') ?>
