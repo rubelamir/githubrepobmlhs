@@ -228,6 +228,7 @@ function admitCardUiCss(): string
     height: auto !important;
     background: #fff !important;
   }
+  .admit-papers { display: table !important; width: 100% !important; overflow: visible !important; font-size: 8.5pt !important; }
   #admitCardSheets {
     display: block !important;
     align-items: stretch;

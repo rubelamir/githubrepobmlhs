@@ -23,7 +23,7 @@ function outputStudentProfilesPdf(array $sheets, string $filename): void
         if ($index > 0) {
             $mpdf->AddPage();
         }
-        $mpdf->WriteHTML(studentProfilePdfSheetHtml($vars), \Mpdf\HTMLParserMode::HTML_BODY);
+        $mpdf->WriteHTML(mpdfClearBnDigitsHtml(studentProfilePdfSheetHtml($vars)), \Mpdf\HTMLParserMode::HTML_BODY);
     }
     $safeFilename = preg_replace('/[^A-Za-z0-9._-]+/', '-', $filename) ?: 'student-profiles.pdf';
     $mpdf->Output($safeFilename, \Mpdf\Output\Destination::DOWNLOAD);
