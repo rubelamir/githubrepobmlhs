@@ -31,6 +31,7 @@ if ($filtersSubmitted && $classId > 0 && $sessionYear !== '') {
         'session_year' => $sessionYear,
         'q' => $search,
         'search_mobile' => false,
+        'exact_roll' => true,
     ]);
     $where[] = publicEnrolledStudentFilterSql($db);
     $sql = 'SELECT s.id, s.cls_roll, s.name_ban, s.name_eng, s.fname_ban, s.fname_eng,
