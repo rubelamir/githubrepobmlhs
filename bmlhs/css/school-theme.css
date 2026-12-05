@@ -7817,5 +7817,12 @@ html[data-bs-theme="dark"] .school-cal-workdays p { color: #c9d4e0; }
   .school-students .school-print-caption { display: block !important; text-align: center; font-weight: 700; margin: 0 0 8px; color: #000; }
 }
 
-@page students-list { size: A4 landscape; margin: 10mm; }
+@page students-list { size: A4 landscape; margin: 8mm 8mm 4mm; }
 @media print { .school-profile-print-sign { display: none !important; } }
+@media print {
+  .school-students.school-inner-page, .school-students .container { padding: 0 !important; margin: 0 !important; min-height: 0 !important; height: auto !important; }
+  .school-students .school-result-list-card, .school-students .school-students-table-wrap { margin: 0 !important; padding: 0 !important; }
+  .school-shell:has(.school-students) { overflow: visible !important; }
+  .school-students .school-students-table th, .school-students .school-students-table td { padding: 3px 6px !important; line-height: 1.25; }
+  .school-students .school-print-pad { margin-bottom: 4px; padding-bottom: 6px; }
+}
