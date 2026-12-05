@@ -7796,7 +7796,6 @@ html[data-bs-theme="dark"] .school-cal-workdays span { color: #fde68a; }
 html[data-bs-theme="dark"] .school-cal-workdays p { color: #c9d4e0; }
 
 @media print {
-  .school-students { page: students-list; }
   .school-students .school-result-filters, .school-students .school-result-intro,
   .school-students .school-students-cards, .school-students .school-search-view { display: none !important; }
   .school-students .container { max-width: none; width: 100%; padding: 0 !important; }
@@ -7816,8 +7815,6 @@ html[data-bs-theme="dark"] .school-cal-workdays p { color: #c9d4e0; }
   .school-students .school-print-pad p { font-size: 12px; margin: 2px 0 0; color: #000; }
   .school-students .school-print-caption { display: block !important; text-align: center; font-weight: 700; margin: 0 0 8px; color: #000; }
 }
-
-@page students-list { size: A4 landscape; margin: 8mm 8mm 4mm; }
 @media print { .school-profile-print-sign { display: none !important; } }
 @media print {
   .school-students.school-inner-page, .school-students .container { padding: 0 !important; margin: 0 !important; min-height: 0 !important; height: auto !important; }
