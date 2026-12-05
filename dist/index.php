@@ -156,19 +156,6 @@ include __DIR__ . '/includes/layout-head.php';
             </section>
             <?php endif; ?>
 
-            <section class="dash-links mb-4" style="--dl-color: #198754">
-              <div class="dash-links-grid">
-                <a class="dash-link" href="pages/results.php">
-                  <span class="dash-link-icon"><i class="bi bi-journal-check" aria-hidden="true"></i></span>
-                  <span class="dash-link-body">
-                    <span class="dash-link-title">আমার বিষয়</span>
-                    <span class="dash-link-desc">আমার নির্ধারিত বিষয়ের নম্বর এন্ট্রি</span>
-                    <span class="dash-link-count"><strong><?= h(bnDigits((string) count($assignedSubjects))) ?></strong> টি বিষয়</span>
-                  </span>
-                </a>
-              </div>
-            </section>
-
             <?php
               $linkCardCounts = ['students' => null, 'committee' => null, 'attendance' => null];
               try {
