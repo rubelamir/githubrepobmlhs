@@ -391,7 +391,9 @@ function admitCardPdfSheetHtml(array $student, array $context): string
         . '<table class="admit-sign"><tr>'
             . '<td class="admit-sign-cell"><div style="height:12mm"></div><div class="admit-sign-line">শ্রেণী শিক্ষক</div></td>'
             . (count($studentPapers) <= 14
-                ? '<td class="admit-sign-cell">' . headTeacherSignatureHtml(12, 0) . '<div class="admit-sign-line">' . headTeacherSealHtml() . '</div></td>'
+                ? (headTeacherSealActive()
+                    ? '<td class="admit-sign-cell">' . headTeacherSignatureHtml(12, 0) . '<div class="admit-sign-line">' . headTeacherSealHtml() . '</div></td>'
+                    : '<td class="admit-sign-cell"></td>')
                 : '<td class="admit-sign-cell"><div style="height:12mm"></div><div class="admit-sign-line">প্রধান শিক্ষক</div></td>')
         . '</tr></table>'
         . '</div></div>';

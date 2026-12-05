@@ -229,7 +229,8 @@ function studentProfileSheetHtml(array $vars, string $domId = ''): string
                     </div>
                     <div class="adm-a4-date">মুদ্রণ: <?= h(bnDigits(date('d-m-Y'))) ?></div>
                     <?php require_once dirname(__DIR__, 2) . '/shared/head-seal.php'; $headSignSrc = headTeacherSignatureSrc(); echo headTeacherSealFitScript(); ?>
-                    <div class="adm-a4-head-sign">
+                    <?php if (headTeacherSealActive()): ?>
+<div class="adm-a4-head-sign">
                       <?php if ($headSignSrc !== ''): ?>
                       <img data-head-seal="1" class="adm-a4-head-sign-img" src="<?= h($headSignSrc) ?>" alt="প্রধান শিক্ষকের স্বাক্ষর">
                       <?php endif; ?>
@@ -247,6 +248,9 @@ function studentProfileSheetHtml(array $vars, string $domId = ''): string
                       </div>
                       <?php endif; ?>
                     </div>
+<?php else: ?>
+<div></div>
+<?php endif; ?>
                   </div>
                   <?php if (!$isAdmitted): ?>
                   <div class="adm-a4-note">

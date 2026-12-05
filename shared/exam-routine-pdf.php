@@ -218,7 +218,7 @@ function examRoutinePdfHtml(
 
     $html .= '<table class="routine-sign"><tr>'
         . '<td></td><td style="text-align:center;">' . headTeacherSignatureHtml(12) . '</td></tr><tr>'
-        . '<td></td><td class="sign" style="font-size:9pt;">' . headTeacherSealHtml() . '</td>'
+        . '<td></td><td' . (headTeacherSealActive() ? ' class="sign"' : '') . ' style="font-size:9pt;">' . headTeacherSealHtml() . '</td>'
         . '</tr></table>';
 
     return $html;

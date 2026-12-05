@@ -177,7 +177,8 @@ $pdfFile = ($isAdmitted ? 'student-profile-' : 'admission-form-') . $pdfFile . '
                 <div class="adm-a4-date">মুদ্রণ: <?= h(english_to_bengali(date('d-m-Y'))) ?></div>
                 <?php if ($showHeadSeal): ?>
                 <?php require_once dirname(__DIR__) . '/shared/head-seal.php'; $headSignSrc = headTeacherSignatureSrc(); echo headTeacherSealFitScript(); ?>
-                <div class="adm-a4-head-sign">
+                <?php if (headTeacherSealActive()): ?>
+<div class="adm-a4-head-sign">
                     <?php if ($headSignSrc !== ''): ?>
                     <img data-head-seal="1" class="adm-a4-head-sign-img" src="<?= h($headSignSrc) ?>" alt="প্রধান শিক্ষকের স্বাক্ষর">
                     <?php endif; ?>
@@ -195,6 +196,9 @@ $pdfFile = ($isAdmitted ? 'student-profile-' : 'admission-form-') . $pdfFile . '
                     </div>
                     <?php endif; ?>
                 </div>
+<?php else: ?>
+<div></div>
+<?php endif; ?>
                 <?php else: ?>
                 <div>
                     <span class="adm-a4-line"></span>
