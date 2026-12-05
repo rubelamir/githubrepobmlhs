@@ -223,3 +223,39 @@ body {
     color: #000 !important;
   }
 }
+
+/* Stacked add/edit form above a full-width table: fields flow in a responsive grid */
+.form-stack {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 1rem 1.25rem;
+  align-items: start;
+}
+.form-stack > .mb-3,
+.form-stack > #manualFields > .mb-3,
+.form-stack > .form-stack-wide { margin-bottom: 0 !important; }
+.form-stack > #manualFields { display: contents; }
+.form-stack > .form-stack-wide { display: contents; }
+.form-stack > .form-stack-wide > [class*="col-"] { width: auto; max-width: none; padding: 0; margin: 0 !important; }
+.form-stack > input[type="hidden"] { display: none; }
+.form-stack > :not(.mb-3):not(.form-stack-wide):not(#manualFields),
+.form-stack > .mb-3:has(textarea),
+.form-stack > .mb-3:has(input[type="file"]),
+#manualFields > .mb-3:has(input[type="file"]),
+.form-stack > .mb-3:not(:has(> .form-control, > .form-select)) { grid-column: 1 / -1; }
+.form-stack .btn.w-100 { width: auto !important; justify-self: start; min-width: 12rem; padding-inline: 1.5rem; }
+.form-stack .form-label { font-weight: 600; font-size: .85rem; margin-bottom: .3rem; }
+.form-stack .form-control,
+.form-stack .form-select { border-radius: .55rem; }
+.form-stack .form-control:focus,
+.form-stack .form-select:focus { box-shadow: 0 0 0 .2rem color-mix(in srgb, var(--bs-primary) 20%, transparent); }
+.stat-card > .card-header { font-weight: 600; }
+.stat-card .table > thead > tr > th {
+  font-size: .78rem;
+  text-transform: uppercase;
+  letter-spacing: .03em;
+  white-space: nowrap;
+  background: var(--bs-tertiary-bg);
+  border-bottom: 2px solid var(--bs-border-color);
+}
+.stat-card .table-hover > tbody > tr:hover > * { background-color: color-mix(in srgb, var(--bs-primary) 6%, transparent); }

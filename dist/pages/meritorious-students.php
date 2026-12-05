@@ -135,14 +135,14 @@ include __DIR__ . '/../includes/layout-head.php';
           <div class="container-fluid">
             <?php include __DIR__ . '/../includes/flash.php'; ?>
             <div class="row g-3">
-              <div class="col-lg-4">
+              <div class="col-12">
                 <div class="card stat-card">
                   <div class="card-header d-flex justify-content-between align-items-center">
                     <h3 class="card-title mb-0"><?= $isEdit ? 'Edit student' : 'Add student' ?></h3>
                     <?php if ($isEdit): ?><a class="btn btn-sm btn-outline-secondary" href="meritorious-students.php">New</a><?php endif; ?>
                   </div>
                   <div class="card-body">
-                    <form method="post" id="meritForm">
+                    <form method="post" class="form-stack" id="meritForm">
                       <?= csrfField() ?>
                       <input type="hidden" name="action" value="<?= $isEdit ? 'update' : 'create' ?>">
                       <?php if ($isEdit): ?><?= signedRecordField((int) $editRow['id'], 'meritorious') ?><?php endif; ?>
@@ -173,10 +173,10 @@ include __DIR__ . '/../includes/layout-head.php';
                   </div>
                 </div>
               </div>
-              <div class="col-lg-8">
+              <div class="col-12">
                 <div class="card stat-card">
                   <div class="table-responsive">
-                    <table class="table align-middle mb-0">
+                    <table class="table table-hover align-middle mb-0">
                       <thead><tr><th>Name</th><th>Parents</th><th>Batch</th><th>Group</th><th>Result</th><th>Status</th><th></th></tr></thead>
                       <tbody>
                         <?php foreach ($rows as $row): ?>
