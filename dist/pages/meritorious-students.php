@@ -177,7 +177,7 @@ include __DIR__ . '/../includes/layout-head.php';
                 <div class="card stat-card">
                   <div class="table-responsive">
                     <table class="table table-hover align-middle mb-0">
-                      <thead><tr><th>Photo</th><th>Name</th><th>Parents</th><th>Batch</th><th>Group</th><th>Result</th><th>Status</th><th></th></tr></thead>
+                      <thead><tr><th>Photo</th><th>Students Information</th><th>Details</th><th>Status</th><th></th></tr></thead>
                       <tbody>
                         <?php foreach ($rows as $row): ?>
                           <?php
@@ -186,14 +186,17 @@ include __DIR__ . '/../includes/layout-head.php';
                           ?>
                           <tr>
                             <td><?php if ($hasPic): ?><img src="<?= h(publicSiteUrl('meritorious_students_file/' . publicMediaBasename($pic))) ?>" alt="" width="42" height="51" class="rounded border" style="object-fit:cover" loading="lazy"><?php else: ?><span class="d-inline-flex align-items-center justify-content-center rounded border bg-body-secondary text-secondary" style="width:42px;height:51px"><i class="bi bi-person"></i></span><?php endif; ?></td>
-                            <td><?= h(meritoriousDisplayName($row)) ?></td>
                             <td>
+                              <div class="fw-semibold"><?= h(meritoriousDisplayName($row)) ?></div>
                               <small class="d-block">পিতা: <?= h(meritoriousParentName($row, 'father') ?: '—') ?></small>
                               <small class="d-block">মাতা: <?= h(meritoriousParentName($row, 'mother') ?: '—') ?></small>
+                              <small class="d-block">মোবাইল: <?= h(trim((string) ($row['mobile'] ?? '')) ?: '—') ?></small>
                             </td>
-                            <td><?= h((string) ($row['session_year'] ?? '')) ?></td>
-                            <td><?= h(meritoriousGroupLabel((string) ($row['section_group'] ?? ''))) ?></td>
-                            <td><?= h((string) ($row['results'] ?? '')) ?></td>
+                            <td>
+                              <small class="d-block">Batch: <?= h((string) ($row['session_year'] ?? '') ?: '—') ?></small>
+                              <small class="d-block">Group: <?= h(meritoriousGroupLabel((string) ($row['section_group'] ?? '')) ?: '—') ?></small>
+                              <small class="d-block">Result: <?= h((string) ($row['results'] ?? '') ?: '—') ?></small>
+                            </td>
                             <td><?= (int) ($row['meritorious_students_status'] ?? 0) === 1 ? 'Live' : 'Hidden' ?></td>
                             <td class="text-nowrap">
                               <a class="btn btn-sm btn-outline-primary" href="<?= h(signedRecordUrl('meritorious-students.php', (int) $row['id'], 'meritorious')) ?>">Edit</a>
@@ -202,7 +205,7 @@ include __DIR__ . '/../includes/layout-head.php';
                             </td>
                           </tr>
                         <?php endforeach; ?>
-                        <?php if ($rows === []): ?><tr><td colspan="8" class="text-center text-secondary py-4">No meritorious students yet.</td></tr><?php endif; ?>
+                        <?php if ($rows === []): ?><tr><td colspan="6" class="text-center text-secondary py-4">No meritorious students yet.</td></tr><?php endif; ?>
                       </tbody>
                     </table>
                   </div>
