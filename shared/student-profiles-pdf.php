@@ -151,5 +151,5 @@ function studentProfilePdfSheetHtml(array $vars): string
 
     return $html . '<table class="sp-foot"><tr><td><div style="height:8mm"></div><div class="sp-line"></div>অভিভাবকের স্বাক্ষর</td>'
         . '<td>মুদ্রণ: ' . h(bnDigits(date('d-m-Y'))) . '</td>'
-        . '<td>' . headTeacherSignatureHtml(9, 0) . '<div class="sp-line"></div>' . headTeacherSealHtml() . '</td></tr></table>';
+        . '<td>' . headTeacherSignatureHtml(9, 0) . (headTeacherSealActive() ? '<div class="sp-line"></div>' : '') . headTeacherSealHtml() . '</td></tr></table>';
 }

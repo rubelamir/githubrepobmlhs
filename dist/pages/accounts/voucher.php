@@ -166,7 +166,7 @@ include __DIR__ . '/../../includes/layout-head.php';
                 </div>
                 <?php require_once dirname(__DIR__, 3) . '/shared/head-seal.php'; ?>
                 <div class="d-none d-print-flex justify-content-between align-items-end mt-5 pt-4 small">
-                  <span class="border-top px-4">প্রস্তুতকারী</span><span class="border-top px-4">হিসাবরক্ষক</span><span class="px-4 text-center"><?= headTeacherSignatureHtml(10) ?><span class="d-block border-top pt-1"><?= headTeacherSealHtml() ?></span></span>
+                  <span class="border-top px-4">প্রস্তুতকারী</span><span class="border-top px-4">হিসাবরক্ষক</span><span class="px-4 text-center"><?= headTeacherSignatureHtml(10) ?><span class="d-block pt-1<?= headTeacherSealActive() ? ' border-top' : '' ?>"><?= headTeacherSealHtml() ?></span></span>
                 </div>
               </div>
             </div>

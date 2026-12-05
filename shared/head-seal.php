@@ -105,9 +105,24 @@ function headTeacherStoreAsset(string $kind, string $field): bool
     return true;
 }
 
+/** Seal, signature and the line above the seal are shown only when a seal image has been uploaded. */
+function headTeacherSealActive(): bool
+{
+    return headTeacherSealImageSrc() !== '';
+}
+
+/** Returns the given line CSS only while the head-teacher block is active. */
+function headTeacherLineCss(string $css): string
+{
+    return headTeacherSealActive() ? $css : '';
+}
+
 /** Signature slot above the signature line; shows the signature image when the file exists. */
 function headTeacherSignatureHtml(float $heightMm = 12.0, float $topPadMm = 5.0): string
 {
+    if (!headTeacherSealActive()) {
+        return '';
+    }
     $src = headTeacherSignatureSrc();
     $box = 'box-sizing:content-box;padding-top:' . $topPadMm . 'mm;height:' . $heightMm . 'mm;line-height:0;text-align:center;overflow:hidden;';
     if ($src === '') {
@@ -122,20 +137,11 @@ function headTeacherSignatureHtml(float $heightMm = 12.0, float $topPadMm = 5.0)
 function headTeacherSealHtml(): string
 {
     $sealSrc = headTeacherSealImageSrc();
-    if ($sealSrc !== '') {
-        return '<div data-head-seal="1" style="text-align:center;padding-top:1mm;"><img src="' . $sealSrc . '" alt="" style="max-width:48mm;max-height:24mm;"></div>';
+    if ($sealSrc === '') {
+        return '';
     }
 
-    $line = static fn(string $t): string => '<span style="display:block;font-size:8.5px;font-weight:700;">' . $t . '</span>';
-
-    return '<div data-head-seal="1" style="color:#1a1a8c;line-height:1.3;font-weight:700;text-align:center;padding-top:1mm;'
-        . 'print-color-adjust:exact;-webkit-print-color-adjust:exact;">'
-        . '<strong style="display:block;font-size:11px;font-weight:800;">মোঃ সিরাজাম মুনির</strong>'
-        . $line('প্রধান শিক্ষক (ইনডেক্স নং:-২৬৮২৫২)')
-        . $line('ভবানীগঞ্জ বহুমুখী উচ্চ বিদ্যালয়')
-        . $line('সদর, লক্ষ্মীপুর।')
-        . $line('মোবাইল নং:-০১৮১৮-২২৮৭১৪')
-        . '</div>';
+    return '<div data-head-seal="1" style="text-align:center;padding-top:1mm;"><img src="' . $sealSrc . '" alt="" style="max-width:48mm;max-height:24mm;"></div>';
 }
 
 /**
