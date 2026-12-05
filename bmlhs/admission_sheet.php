@@ -165,7 +165,8 @@ $pdfFile = ($isAdmitted ? 'student-profile-' : 'admission-form-') . $pdfFile . '
         </div>
 
         <footer class="adm-a4-foot">
-            <?php if (!$isAdmitted): ?>
+            <?php $showHeadSeal = !empty($admPublicPreview); ?>
+            <?php if (!$isAdmitted && !$showHeadSeal): ?>
             <div class="adm-a4-seal" aria-hidden="true"></div>
             <?php endif; ?>
             <div class="adm-a4-signs">
@@ -174,10 +175,27 @@ $pdfFile = ($isAdmitted ? 'student-profile-' : 'admission-form-') . $pdfFile . '
                     আবেদনকারীর স্বাক্ষর
                 </div>
                 <div class="adm-a4-date">মুদ্রণ: <?= h(english_to_bengali(date('d-m-Y'))) ?></div>
+                <?php if ($showHeadSeal): ?>
+                <?php $headSignFile = __DIR__ . '/image/head_signature.png'; ?>
+                <div class="adm-a4-head-sign">
+                    <?php if (is_file($headSignFile)): ?>
+                    <img class="adm-a4-head-sign-img" src="image/head_signature.png?v=<?= (int) @filemtime($headSignFile) ?>" alt="প্রধান শিক্ষকের স্বাক্ষর">
+                    <?php endif; ?>
+                    <span class="adm-a4-line adm-a4-line-head"></span>
+                    <div class="adm-a4-head-seal">
+                        <strong>মোঃ সিরাজাম মুনির</strong>
+                        <span>প্রধান শিক্ষক (ইনডেক্স নং:-২৬৮২৫২)</span>
+                        <span>ভবানীগঞ্জ বহুমুখী উচ্চ বিদ্যালয়</span>
+                        <span>সদর, লক্ষ্মীপুর।</span>
+                        <span>মোবাইল নং:-০১৮১৮-২২৮৭১৪</span>
+                    </div>
+                </div>
+                <?php else: ?>
                 <div>
                     <span class="adm-a4-line"></span>
                     প্রধান শিক্ষক
                 </div>
+                <?php endif; ?>
             </div>
             <?php if (!$isAdmitted): ?>
             <div class="adm-a4-note">
