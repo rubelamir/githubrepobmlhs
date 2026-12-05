@@ -182,6 +182,10 @@ $pdfFile = ($isAdmitted ? 'student-profile-' : 'admission-form-') . $pdfFile . '
                     <img class="adm-a4-head-sign-img" src="<?= h($headSignSrc) ?>" alt="প্রধান শিক্ষকের স্বাক্ষর">
                     <?php endif; ?>
                     <span class="adm-a4-line adm-a4-line-head"></span>
+                    <?php $headSealSrc = headTeacherSealImageSrc(); ?>
+                    <?php if ($headSealSrc !== ''): ?>
+                    <img class="adm-a4-head-seal-img" src="<?= h($headSealSrc) ?>" alt="">
+                    <?php else: ?>
                     <div class="adm-a4-head-seal">
                         <strong>মোঃ সিরাজাম মুনির</strong>
                         <span>প্রধান শিক্ষক (ইনডেক্স নং:-২৬৮২৫২)</span>
@@ -189,6 +193,7 @@ $pdfFile = ($isAdmitted ? 'student-profile-' : 'admission-form-') . $pdfFile . '
                         <span>সদর, লক্ষ্মীপুর।</span>
                         <span>মোবাইল নং:-০১৮১৮-২২৮৭১৪</span>
                     </div>
+                    <?php endif; ?>
                 </div>
                 <?php else: ?>
                 <div>

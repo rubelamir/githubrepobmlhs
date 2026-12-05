@@ -9,6 +9,24 @@ $basePath = '../';
 $includeCropper = true;
 $pageTitle = 'School Settings | School Admin';
 $settings = schoolSettings($db);
+require_once __DIR__ . '/../../shared/head-seal.php';
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['head_assets_form'])) {
+    try {
+        $changed = false;
+        foreach (['signature' => 'head_signature_file', 'seal' => 'head_seal_file'] as $kind => $field) {
+            if (isset($_POST['remove_' . $kind])) {
+                headTeacherDeleteAsset($kind);
+                $changed = true;
+            } elseif (headTeacherStoreAsset($kind, $field)) {
+                $changed = true;
+            }
+        }
+        redirectWithMessage('school-settings.php', $changed ? 'success' : 'warning', $changed ? 'Head teacher seal and signature updated.' : 'No image was selected.');
+    } catch (Throwable $exception) {
+        redirectWithMessage('school-settings.php', 'danger', userFacingError($exception));
+    }
+}
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     try {
@@ -94,6 +112,34 @@ include __DIR__ . '/../includes/layout-head.php';
         <div class="app-content">
           <div class="container-fluid">
             <?php include __DIR__ . '/../includes/flash.php'; ?>
+            <?php $headSignSrc = headTeacherSignatureSrc(); $headSealSrc = headTeacherSealImageSrc(); ?>
+            <form method="post" enctype="multipart/form-data" class="card stat-card mb-3">
+              <?= csrfField() ?>
+              <input type="hidden" name="head_assets_form" value="1">
+              <div class="card-body">
+                <div class="fw-semibold mb-1">Head teacher seal &amp; signature</div>
+                <div class="form-text mb-3">Printed on the admission form, student profile, certificates, exam routine and vouchers. Use a PNG with a transparent background if possible (max 3 MB). Without a seal image, the default text seal is used.</div>
+                <div class="row g-3">
+                  <div class="col-md-6">
+                    <label class="form-label">Signature</label>
+                    <input class="form-control" type="file" name="head_signature_file" accept="image/png,image/jpeg,image/webp,image/gif">
+                    <?php if ($headSignSrc !== ''): ?>
+                      <div class="border rounded bg-white p-2 mt-2 text-center"><img src="<?= h($headSignSrc) ?>" alt="Signature" style="max-height:70px;max-width:100%"></div>
+                      <div class="form-check mt-2"><input class="form-check-input" type="checkbox" name="remove_signature" id="removeSignature"><label class="form-check-label" for="removeSignature">Remove signature</label></div>
+                    <?php endif; ?>
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label">Seal</label>
+                    <input class="form-control" type="file" name="head_seal_file" accept="image/png,image/jpeg,image/webp,image/gif">
+                    <?php if ($headSealSrc !== ''): ?>
+                      <div class="border rounded bg-white p-2 mt-2 text-center"><img src="<?= h($headSealSrc) ?>" alt="Seal" style="max-height:110px;max-width:100%"></div>
+                      <div class="form-check mt-2"><input class="form-check-input" type="checkbox" name="remove_seal" id="removeSeal"><label class="form-check-label" for="removeSeal">Remove seal image (use default text seal)</label></div>
+                    <?php endif; ?>
+                  </div>
+                </div>
+              </div>
+              <div class="card-footer text-end"><button class="btn btn-primary" type="submit">Save seal &amp; signature</button></div>
+            </form>
             <form method="post" id="settingsForm" class="card stat-card">
               <?= csrfField() ?>
               <div class="card-body">

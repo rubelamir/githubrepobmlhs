@@ -7833,3 +7833,4 @@ html[data-bs-theme="dark"] .school-cal-workdays p { color: #c9d4e0; }
 .adm-a4-pdf-sheet .adm-a4-head-sign { flex: none !important; }
 html[data-bs-theme="dark"] .adm-a4-head-seal { color: #1a1a8c; }
 @media print { .adm-a4-head-seal { color: #1a1a8c !important; print-color-adjust: exact; -webkit-print-color-adjust: exact; } }
+.adm-a4-head-seal-img { display: block; max-width: 48mm; max-height: 24mm; margin: 1mm auto 0; object-fit: contain; }
