@@ -171,32 +171,35 @@ include __DIR__ . '/../includes/layout-head.php';
                 </div>
               </div>
               <div class="col-12">
-                <div class="row g-3">
-                  <?php if ($rows === []): ?>
-                    <div class="col-12"><div class="text-secondary">No former teachers have been added yet.</div></div>
-                  <?php endif; ?>
-                  <?php foreach ($rows as $row): ?>
-                    <div class="col-md-6">
-                      <div class="card stat-card h-100">
-                        <div class="card-body d-flex gap-3">
-                          <img src="<?= h(publicSiteUrl(retirementTeacherPhotoUrl($row['picture'] ?? null))) ?>" alt="" width="54" height="68" class="rounded border" style="object-fit:cover">
-                          <div class="flex-grow-1">
-                            <h5 class="mb-1"><?= h((string) $row['teacher_name']) ?></h5>
-                            <div class="small text-secondary"><?= h(getDesignationLabel((string) ($row['teacher_designation'] ?? ''))) ?></div>
-                            <div class="small text-secondary mb-2"><?= h(retirementYearRange((int) $row['joining_year'], (int) $row['retirement_year'])) ?></div>
-                            <?= (int) $row['retirement_teacher_status'] === 1
+                <div class="card stat-card">
+                  <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                      <thead>
+                        <tr><th>ছবি</th><th>নাম</th><th>পদবি</th><th>কর্মকাল</th><th>অবস্থা</th><th class="text-end">কার্যক্রম</th></tr>
+                      </thead>
+                      <tbody>
+                        <?php if ($rows === []): ?>
+                          <tr><td colspan="6" class="text-center text-secondary py-4">No former teachers have been added yet.</td></tr>
+                        <?php endif; ?>
+                        <?php foreach ($rows as $row): ?>
+                          <tr>
+                            <td><img src="<?= h(publicSiteUrl(retirementTeacherPhotoUrl($row['picture'] ?? null))) ?>" alt="" width="42" height="53" class="rounded border" style="object-fit:cover"></td>
+                            <td class="fw-semibold"><?= h((string) $row['teacher_name']) ?></td>
+                            <td><?= h(getDesignationLabel((string) ($row['teacher_designation'] ?? ''))) ?></td>
+                            <td class="text-nowrap"><?= h(retirementYearRange((int) $row['joining_year'], (int) $row['retirement_year'])) ?></td>
+                            <td><?= (int) $row['retirement_teacher_status'] === 1
                                 ? '<span class="badge text-bg-success">Live</span>'
-                                : '<span class="badge text-bg-secondary">Hidden</span>' ?>
-                            <div class="mt-2">
+                                : '<span class="badge text-bg-secondary">Hidden</span>' ?></td>
+                            <td class="text-end text-nowrap">
                               <a class="btn btn-sm btn-outline-primary" href="<?= h(signedRecordUrl('retirement-teachers.php', (int) $row['id'], 'retirement')) ?>">Edit</a>
                               <form method="post" class="d-inline"><?= csrfField() ?><input type="hidden" name="action" value="toggle"><?= signedRecordField((int) $row['id'], 'retirement') ?><button class="btn btn-sm btn-outline-secondary"><?= (int) $row['retirement_teacher_status'] === 1 ? 'Hide' : 'Show' ?></button></form>
                               <form method="post" class="d-inline" onsubmit="return confirm('Delete this person and photo?')"><?= csrfField() ?><input type="hidden" name="action" value="delete"><?= signedRecordField((int) $row['id'], 'retirement') ?><button class="btn btn-sm btn-outline-danger">Delete</button></form>
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  <?php endforeach; ?>
+                            </td>
+                          </tr>
+                        <?php endforeach; ?>
+                      </tbody>
+                    </table>
+                  </div>
                 </div>
               </div>
             </div>
