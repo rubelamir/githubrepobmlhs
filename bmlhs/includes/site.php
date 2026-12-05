@@ -412,6 +412,22 @@ function publicReligionLabel(string $religion): string
     return $labels[$religion] ?? $religion;
 }
 
+function echoPublicProfileRowWithEnglish(string $label, string $banglaName, string $englishName): bool
+{
+    $banglaName = trim($banglaName);
+    $englishName = trim($englishName);
+    if ($banglaName === '' && $englishName === '') {
+        return false;
+    }
+    echo '<div><dt>' . h($label) . '</dt><dd>' . h($banglaName !== '' ? $banglaName : $englishName);
+    if ($banglaName !== '' && $englishName !== '') {
+        echo '<br><small class="text-secondary">' . h($englishName) . '</small>';
+    }
+    echo '</dd></div>';
+
+    return true;
+}
+
 function echoPublicProfileRow(string $label, $value): bool
 {
     if (!publicHasDisplayValue($value)) {
