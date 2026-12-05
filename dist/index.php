@@ -53,11 +53,6 @@ if ($classRosterFilters !== [] && tableExists($db, 'students_info')) {
 $classLabels = dashboardClassLabels($db);
 $sectionLabels = dashboardSectionLabels($db);
 
-$stats = [];
-if ($role !== 'teacher') {
-    $stats[] = ['label' => 'Notices', 'count' => tableCount($db, 'main_notice'), 'icon' => 'bi-megaphone', 'color' => 'warning', 'href' => canAccessModule('notices') ? 'pages/notices.php' : 'index.php'];
-}
-$stats[] = ['label' => 'My subjects', 'count' => count($assignedSubjects), 'icon' => 'bi-journal-check', 'color' => 'success', 'href' => 'pages/results.php'];
 $classTeacherAttendanceHref = 'pages/attendance.php';
 if (count($classTeacherSlots) === 1) {
     $classTeacherSlot = $classTeacherSlots[0];
@@ -161,24 +156,18 @@ include __DIR__ . '/includes/layout-head.php';
             </section>
             <?php endif; ?>
 
-            <?php if ($role !== 'teacher' || !$showClassTeacherAttendance): ?>
-            <div class="row g-3 mb-4">
-              <?php if (!$showClassTeacherAttendance): ?>
-              <?= dashboardStatCard('pages/attendance.php', "Today's attendance", $todayPresent . ' present', 'bi-calendar-check', 'info', 'col-sm-6 col-xl-3', 'fs-5', $todayAbsent . ' absent') ?>
-              <?php endif; ?>
-              <?php if ($role !== 'teacher'): ?>
-              <?= dashboardStatCard('pages/result-publication.php', 'Unpublished results', (string) $unpublishedExams, 'bi-clipboard-x', 'warning', 'col-sm-6 col-xl-3') ?>
-              <?php endif; ?>
-            </div>
-            <?php endif; ?>
-            <div class="row g-3 mb-4">
-              <?php foreach ($stats as $stat): ?>
-                <?= dashboardStatCard((string) $stat['href'], (string) $stat['label'], (string) (int) $stat['count'], (string) $stat['icon'], (string) $stat['color'], 'col-sm-6 col-xl-2') ?>
-              <?php endforeach; ?>
-              <?php if ($showClassTeacherAttendance): ?>
-                <?= dashboardStatCard($classTeacherAttendanceHref, "Today's attendance", $classTodayPresent . ' present', 'bi-calendar-check', 'info', 'col-sm-6 col-xl-3', 'fs-5', $classTodayAbsent . ' absent') ?>
-              <?php endif; ?>
-            </div>
+            <section class="dash-links mb-4" style="--dl-color: #198754">
+              <div class="dash-links-grid">
+                <a class="dash-link" href="pages/results.php">
+                  <span class="dash-link-icon"><i class="bi bi-journal-check" aria-hidden="true"></i></span>
+                  <span class="dash-link-body">
+                    <span class="dash-link-title">আমার বিষয়</span>
+                    <span class="dash-link-desc">আমার নির্ধারিত বিষয়ের নম্বর এন্ট্রি</span>
+                    <span class="dash-link-count"><strong><?= h(bnDigits((string) count($assignedSubjects))) ?></strong> টি বিষয়</span>
+                  </span>
+                </a>
+              </div>
+            </section>
 
             <?php
               $linkCardCounts = ['students' => null, 'committee' => null, 'attendance' => null];
