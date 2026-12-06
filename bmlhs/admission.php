@@ -226,6 +226,10 @@ if (preg_match("/^[a-zA-Z0-9 .]*$/", $last_school_name)) {
 $errors["last_school_name_error"] = "বাংলায় লিখুন";
 }
 }
+$altMobile = asciiDigits(test_input((string) ($_REQUEST['alt_mobile'] ?? '')));
+if ($altMobile !== '' && !preg_match('/^01[0-9]{9}$/', $altMobile)) {
+$errors['alt_mobile_error'] = 'সঠিক মোবাইল নাম্বার লিখুন';
+}
 if (empty($_REQUEST["mobile"])) {
 $errors["mobile_error"] = "এই ফিল্ডটি অবশ্য পূরণীয়";
 } else {
@@ -317,7 +321,7 @@ try {
 if (empty($errors)) {
 try {
 // reg_no is NOT NULL (often without DEFAULT); online applications leave it blank until assigned.
-$query = preparedInsert($conn, 'students_info', ['admission_token' => $admission_token, 'cls' => $cls, 'sections' => 'others', 'session_year' => $session_year, 'name_eng' => $name_eng, 'name_ban' => $name_ban, 'fname_eng' => $fname_eng, 'fname_ban' => $fname_ban, 'father_nid_no' => $father_nid_no, 'fprofession' => $fprofession, 'mprofession' => $mprofession, 'mname_eng' => $mname_eng, 'mname_ban' => $mname_ban, 'mother_nid_no' => $mother_nid_no, 'gender' => $gender, 'religion' => $religion, 'birth_date' => $birth_date, 'birth_reg_no' => $birth_reg_no, 'birth_reg_pic' => '', 'division' => $division, 'district' => $district, 'upazilla' => $upazilla, 'post_office' => $post_office, 'village' => $village, 'house_name' => $house_name, 'last_class' => $last_class, 'exam_roll' => '', 'passing_year' => $passing_year, 'scholarship_stipend_info' => 'not_applicable', 'last_school_name' => $last_school_name, 'mobile' => $mobile, 'student_pic' => $imageName, 'pass' => $pass_hash, 'status' => 0, 'reg_no' => '']);
+$query = preparedInsert($conn, 'students_info', ['admission_token' => $admission_token, 'cls' => $cls, 'sections' => 'others', 'session_year' => $session_year, 'name_eng' => $name_eng, 'name_ban' => $name_ban, 'fname_eng' => $fname_eng, 'fname_ban' => $fname_ban, 'father_nid_no' => $father_nid_no, 'fprofession' => $fprofession, 'mprofession' => $mprofession, 'mname_eng' => $mname_eng, 'mname_ban' => $mname_ban, 'mother_nid_no' => $mother_nid_no, 'gender' => $gender, 'religion' => $religion, 'birth_date' => $birth_date, 'birth_reg_no' => $birth_reg_no, 'birth_reg_pic' => '', 'division' => $division, 'district' => $district, 'upazilla' => $upazilla, 'post_office' => $post_office, 'village' => $village, 'house_name' => $house_name, 'last_class' => $last_class, 'exam_roll' => '', 'passing_year' => $passing_year, 'scholarship_stipend_info' => 'not_applicable', 'last_school_name' => $last_school_name, 'mobile' => $mobile, 'alt_mobile' => $altMobile, 'student_pic' => $imageName, 'pass' => $pass_hash, 'status' => 0, 'reg_no' => '']);
 } catch (Throwable $exception) {
     error_log('online admission insert: ' . $exception->getMessage());
     $query = false;
@@ -1173,6 +1177,11 @@ exit;
                                 </div>
                             </div>
                             <?php endif; ?>
+                            <div class="col-md-4">
+                                <label for="alt_mobile" class="form-label">বিকল্প মোবাইল নম্বর <span class="text-secondary">(ঐচ্ছিক)</span></label>
+                                <input type="tel" name="alt_mobile" id="alt_mobile" class="form-control<?= isset($errors['alt_mobile_error']) ? ' is-invalid' : '' ?>" value="<?= hText((string) ($altMobile ?? '')) ?>" pattern="[0-9]{11}" maxlength="11" title="১১ সংখ্যার মোবাইল নম্বর লিখুন" placeholder="০১XXXXXXXXX">
+                                <?php if (isset($errors['alt_mobile_error'])): ?><div class="invalid-feedback d-block"><?= hText($errors['alt_mobile_error']) ?></div><?php endif; ?>
+                            </div>
                             <div class="col-md-4">
                                 <label for="pass" class="form-label">পাসওয়ার্ড <span class="required">*</span></label>
                                 <input name="pass"

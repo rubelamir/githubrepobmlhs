@@ -74,6 +74,7 @@ function ensureStudentRegistrationColumn(PDO $db): void
         return;
     }
     ensureColumn($db, 'students_info', 'reg_no', "VARCHAR(255) NOT NULL DEFAULT ''");
+    ensureColumn($db, 'students_info', 'alt_mobile', "VARCHAR(20) NOT NULL DEFAULT ''");
     if (schemaMigrationApplied($db, 'students_info_reg_no_default_v1') || !columnExists($db, 'students_info', 'reg_no')) {
         return;
     }
