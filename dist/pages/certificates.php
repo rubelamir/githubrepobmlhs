@@ -336,7 +336,7 @@ $pageStyles = <<<CSS
   background: #fff !important;
   color: #000 !important;
   font-family: "Hind Siliguri", "Noto Sans Bengali", "Segoe UI", sans-serif;
-  font-weight: 500;
+  font-weight: 400;
   border: 0;
   box-shadow: 0 12px 32px rgba(15, 23, 42, .12);
   -webkit-print-color-adjust: exact;
@@ -416,7 +416,7 @@ CSS
 }
 .certificate-meta {
   font-size: 11pt;
-  font-weight: 600;
+  font-weight: 400;
   line-height: 1.45;
 }
 .certificate-photo {
@@ -443,7 +443,7 @@ CSS
 .certificate-issued {
   text-align: right;
   font-size: 11pt;
-  font-weight: 600;
+  font-weight: 400;
   margin-bottom: 6mm;
 }
 .certificate-copy {
@@ -452,7 +452,7 @@ CSS
 }
 .certificate-body {
   font-size: 14pt;
-  font-weight: 600;
+  font-weight: 400;
   line-height: 1.95;
   text-align: justify;
   text-justify: inter-word;
@@ -460,7 +460,7 @@ CSS
 }
 .certificate-note {
   font-size: 12pt;
-  font-weight: 600;
+  font-weight: 400;
   text-align: justify;
   text-justify: inter-word;
   margin: 0;
@@ -473,7 +473,7 @@ CSS
   margin-top: 1em;
   padding-top: 0;
   font-size: 12pt;
-  font-weight: 700;
+  font-weight: 400;
 }
 .certificate-sign-head {
   margin-left: auto;
