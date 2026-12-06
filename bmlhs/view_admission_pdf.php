@@ -29,7 +29,7 @@ if (!$classExists) {
     exit('নির্বাচিত শ্রেণী পাওয়া যায়নি।');
 }
 
-$orderSql = studentsListOrderSql('students_info', 'cls', 'sections');
+$orderSql = 'students_info.admission_serial IS NULL, students_info.admission_serial ASC, students_info.id ASC';
 if ($gender === 'all') {
     $sql = "SELECT students_info.*, cls.class_name_ban
             FROM students_info

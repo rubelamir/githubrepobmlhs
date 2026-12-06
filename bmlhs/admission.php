@@ -335,6 +335,7 @@ if ($lockAcquired) {
     $conn->query("SELECT RELEASE_LOCK('online_admission_submit')");
 }
 if ($query) {
+assignAdmissionSerial(publicDatabase(), $newStudentId);
 establishAdmissionSession($newStudentId);
 if ($admissionTokenRequired) {
 $tokenUpdate = $conn->prepare('UPDATE token SET token_status = 1 WHERE token = ?');

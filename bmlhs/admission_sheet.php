@@ -90,6 +90,7 @@ $pdfFile = ($isAdmitted ? 'student-profile-' : 'admission-form-') . $pdfFile . '
         </header>
 
         <div class="adm-a4-banner">
+<?php if (($row['admission_serial'] ?? null) !== null && (int) $row['admission_serial'] > 0): ?><span class="adm-a4-serial"><?= h(english_to_bengali((string) (int) $row['admission_serial'])) ?></span><?php endif; ?>
             <h2><?= h($sheetTitle) ?></h2>
             <p>
                 শিক্ষাবর্ষ <?= h($sessionLabel) ?>

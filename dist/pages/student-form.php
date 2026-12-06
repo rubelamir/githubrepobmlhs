@@ -185,6 +185,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $db->prepare(
             'INSERT INTO students_info (`' . implode('`, `', $columns) . '`) VALUES (' . implode(', ', $placeholders) . ')'
         )->execute($payload);
+        assignAdmissionSerial($db, (int) $db->lastInsertId());
         redirectWithMessage('student-form.php', 'success', 'Admission completed successfully. Token: ' . $payload['admission_token'] . '. Initial password is the last 6 digits of the mobile number.');
     } catch (Throwable $exception) {
         $_SESSION['flash_type'] = 'danger';
