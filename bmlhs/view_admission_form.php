@@ -23,5 +23,16 @@ if (!$row) {
     exit;
 }
 
+// Rank by application order within the same session, class and gender (boys and girls count separately).
+$admGenderSerial = 0;
+$rankStatement = $conn->prepare('SELECT COUNT(*) FROM students_info WHERE session_year = (SELECT session_year FROM students_info WHERE id = ?) AND cls = (SELECT cls FROM students_info WHERE id = ?) AND gender = (SELECT gender FROM students_info WHERE id = ?) AND id <= ?');
+if ($rankStatement) {
+    $rankStatement->bind_param('iiii', $studentId, $studentId, $studentId, $studentId);
+    $rankStatement->execute();
+    $rankStatement->bind_result($admGenderSerial);
+    $rankStatement->fetch();
+    $rankStatement->close();
+}
+
 include('admission_sheet.php');
 include('footer.php');
