@@ -175,7 +175,9 @@ function ensureSchoolSchema(PDO $db): void
         }
         if (!tableExists($db, 'admission_mobile_otps') && function_exists('ensureAdmissionMobileOtpTable')) {
             ensureAdmissionMobileOtpTable($db);
-    ensureAdmissionSerialSchema($db);
+        }
+        if (!columnExists($db, 'students_info', 'admission_serial')) {
+            ensureAdmissionSerialSchema($db);
         }
 
         return;
@@ -238,6 +240,7 @@ function ensureSchoolSchema(PDO $db): void
         require_once __DIR__ . '/admission-otp.php';
     }
     ensureAdmissionMobileOtpTable($db);
+    ensureAdmissionSerialSchema($db);
 
     if (schemaVersionIsCurrent($db)) {
         @file_put_contents($marker, (string) time());
