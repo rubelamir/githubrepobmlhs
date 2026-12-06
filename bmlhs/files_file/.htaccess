@@ -1,0 +1,2 @@
+# Access is gated by the rewrite rule in ../.htaccess (download_file.php).
+# This file only neutralises an older deny rule that deploys cannot delete.
