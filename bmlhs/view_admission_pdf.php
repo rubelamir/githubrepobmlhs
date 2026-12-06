@@ -63,7 +63,6 @@ foreach ($rows as $index => $row) {
     $photoHtml = $photoPath !== ''
         ? '<img src="' . h(str_replace('\\', '/', $photoPath)) . '" alt="" style="width:8mm;height:10mm;">'
         : '—';
-    $birth = publicStaffDate($row['birth_date'] ?? null);
     $genderLabel = (($row['gender'] ?? '') === 'male')
         ? 'ছাত্র'
         : ((($row['gender'] ?? '') === 'female') ? 'ছাত্রী' : '—');
@@ -74,7 +73,6 @@ foreach ($rows as $index => $row) {
         . '<td>' . h((string) ($row['name_ban'] ?? '')) . '</td>'
         . '<td>' . h((string) ($row['fname_ban'] ?? '')) . '</td>'
         . '<td>' . h((string) ($row['mname_ban'] ?? '')) . '</td>'
-        . '<td class="c">' . ($birth !== '' ? mpdfClearBnDigitsHtml(h(bnDigits($birth))) : '—') . '</td>'
         . '<td class="c">' . h($genderLabel) . '</td>'
         . '<td class="c">' . mpdfClearBnDigitsHtml(h(bnDigits($mobile))) . '</td>'
         . '<td class="photo">' . $photoHtml . '</td>'
@@ -86,7 +84,7 @@ $html = mpdfSchoolPadHtml($school)
     . '<table class="adm-pdf-table">'
     . '<thead><tr>'
     . '<th class="w-sm">#</th><th class="w-cls">শ্রেণী</th><th>নাম</th><th>পিতার নাম</th><th>মাতার নাম</th>'
-    . '<th class="w-date">জন্ম তারিখ</th><th class="w-gen">জেন্ডার</th><th class="w-mob">মোবাইল</th><th class="w-photo">ছবি</th>'
+    . '<th class="w-gen">জেন্ডার</th><th class="w-mob">মোবাইল</th><th class="w-photo">ছবি</th>'
     . '</tr></thead><tbody>' . $bodyRows . '</tbody></table>';
 
 $mpdf = createBanglaMpdf($subtitle, (string) ($school['school_name_bn'] ?? 'School'), 'A4', 'L');
