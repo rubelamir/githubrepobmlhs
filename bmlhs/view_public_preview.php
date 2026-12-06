@@ -47,6 +47,5 @@ if (!$row) {
 
 // Public view: the birth registration number stays hidden.
 $admPublicPreview = true;
-$admGenderSerial = (int) ($row['admission_gender_serial'] ?? 0);
 include('admission_sheet.php');
 include('footer.php');
