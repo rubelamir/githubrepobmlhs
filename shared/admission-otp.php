@@ -53,6 +53,33 @@ function ensureAdmissionMobileOtpTable(PDO $db): void
     );
 }
 
+/** Online admission asks for a token unless an admin switched the requirement off (default: on). */
+function admissionTokenRequired(PDO $db): bool
+{
+    try {
+        if (!function_exists('ensureColumn') || !function_exists('schoolSettings')) {
+            return true;
+        }
+        ensureColumn($db, 'school_settings', 'admission_token_required', 'TINYINT(1) NOT NULL DEFAULT 1');
+        $settings = schoolSettings($db);
+
+        return (int) ($settings['admission_token_required'] ?? 1) !== 0;
+    } catch (Throwable $exception) {
+        return true;
+    }
+}
+
+function setAdmissionTokenRequired(PDO $db, bool $required): void
+{
+    ensureColumn($db, 'school_settings', 'admission_token_required', 'TINYINT(1) NOT NULL DEFAULT 1');
+    $id = (int) ($db->query('SELECT id FROM school_settings ORDER BY id ASC LIMIT 1')->fetchColumn() ?: 0);
+    if ($id < 1) {
+        throw new RuntimeException('School settings are not ready yet.');
+    }
+    $db->prepare('UPDATE school_settings SET admission_token_required = :flag WHERE id = :id')
+        ->execute(['flag' => $required ? 1 : 0, 'id' => $id]);
+}
+
 function admissionOtpSettingEnabled(PDO $db): bool
 {
     if (!function_exists('schoolSettings') || !function_exists('columnExists')) {

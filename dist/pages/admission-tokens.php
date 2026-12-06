@@ -16,6 +16,16 @@ $search = trim((string) ($_GET['q'] ?? ''));
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $action = (string) ($_POST['action'] ?? '');
     try {
+        if ($action === 'toggle_token') {
+            $required = isset($_POST['admission_token_required']);
+            setAdmissionTokenRequired($db, $required);
+            writeAuditLog($db, 'update', 'admission_token', null, $required ? 'Enabled admission token requirement' : 'Disabled admission token requirement');
+            redirectWithMessage(
+                'admission-tokens.php?status=' . rawurlencode($statusFilter) . ($search !== '' ? '&q=' . rawurlencode($search) : ''),
+                'success',
+                $required ? 'অনলাইন ভর্তিতে টোকেন বাধ্যতামূলক করা হয়েছে।' : 'অনলাইন ভর্তিতে টোকেন আর লাগবে না।'
+            );
+        }
         if ($action === 'toggle_otp') {
             $enabled = isset($_POST['admission_otp_enabled']);
             if ($enabled && !smsGatewayReady($db)) {
@@ -103,6 +113,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 
 $admissionOtpSwitchOn = admissionOtpSettingEnabled($db);
+$admissionTokenOn = admissionTokenRequired($db);
 $admissionOtpLive = admissionOtpRequired($db);
 $smsReady = smsGatewayReady($db);
 
@@ -190,6 +201,29 @@ include __DIR__ . '/../includes/layout-head.php';
         <div class="app-content">
           <div class="container-fluid">
             <?php include __DIR__ . '/../includes/flash.php'; ?>
+            <div class="card stat-card mb-3 no-print">
+              <div class="card-body d-flex flex-wrap align-items-center justify-content-between gap-3">
+                <div>
+                  <h2 class="h6 mb-1">অনলাইন ভর্তি — ভর্তি টোকেন</h2>
+                  <p class="text-secondary mb-0 small">
+                    চালু থাকলে <code>/admission.php</code>-এ আবেদন করতে ভর্তি টোকেন লাগবে। বন্ধ থাকলে টোকেন ছাড়াই আবেদন করা যাবে।
+                  </p>
+                </div>
+                <form method="post" class="mb-0">
+                  <?= csrfField() ?>
+                  <input type="hidden" name="action" value="toggle_token">
+                  <div class="form-check form-switch m-0">
+                    <input class="form-check-input" type="checkbox" role="switch" id="admissionTokenRequired"
+                      name="admission_token_required" value="1"
+                      <?= $admissionTokenOn ? 'checked' : '' ?>
+                      onchange="this.form.submit()">
+                    <label class="form-check-label fw-semibold" for="admissionTokenRequired">
+                      <?= $admissionTokenOn ? 'চালু' : 'বন্ধ' ?>
+                    </label>
+                  </div>
+                </form>
+              </div>
+            </div>
             <div class="card stat-card mb-3 no-print">
               <div class="card-body d-flex flex-wrap align-items-center justify-content-between gap-3">
                 <div>
