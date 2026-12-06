@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/admission-serial.php';
 
-const SCHOOL_SCHEMA_VERSION = 30;
+const SCHOOL_SCHEMA_VERSION = 31;
 
 function schemaMigrationApplied(PDO $db, string $name): bool
 {
@@ -834,6 +834,8 @@ function ensureFileFoldersSchema(PDO $db): void
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4"
     );
     ensureColumn($db, 'files', 'folder_id', 'INT NULL DEFAULT NULL');
+    ensureColumn($db, 'files', 'is_locked', 'TINYINT(1) NOT NULL DEFAULT 0');
+    ensureColumn($db, 'file_folders', 'is_locked', 'TINYINT(1) NOT NULL DEFAULT 0');
 }
 
 function ensureFilesSortOrder(PDO $db): void
