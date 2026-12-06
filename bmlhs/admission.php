@@ -7,6 +7,7 @@ if (!empty($_SESSION['admission_login_id'])) {
     exit;
 }
 $admissionOtpRequired = admissionOtpRequired(publicDatabase());
+$admissionTokenRequired = admissionTokenRequired(publicDatabase());
 include('navbar&marqueetag.php');
 ?>
 
@@ -22,7 +23,9 @@ $pictureData = '';
 if ($_SERVER["REQUEST_METHOD"] == "POST" && isset($_REQUEST['admission_submit']) && !verifyCsrfToken()) {
 $errors["csrf_error"] = "Invalid security token. Please try again.";
 } elseif ($_SERVER["REQUEST_METHOD"] == "POST" && isset($_REQUEST['admission_submit'])) {
-if (empty($_REQUEST["admission_token"])) {
+if (!$admissionTokenRequired) {
+$admission_token = '';
+} elseif (empty($_REQUEST["admission_token"])) {
 $errors["admission_token_error"] = "এই ফিল্ডটি অবশ্য পূরণীয়";
 } else {
 $admission_token = mysqli_real_escape_string($conn, test_input($_REQUEST["admission_token"]));
@@ -333,9 +336,11 @@ if ($lockAcquired) {
 }
 if ($query) {
 establishAdmissionSession($newStudentId);
+if ($admissionTokenRequired) {
 $tokenUpdate = $conn->prepare('UPDATE token SET token_status = 1 WHERE token = ?');
 $tokenUpdate->bind_param('s', $admission_token);
 $query = $tokenUpdate->execute();
+}
 
 header('Location: view_admission_form');
 exit;
@@ -390,6 +395,7 @@ exit;
                         </header>
                         <div class="adm-block-body">
                         <div class="row g-3 mb-3">
+                            <?php if ($admissionTokenRequired): ?>
                             <div class="col-md-4 mb-4 mb-md-0 form_field">
                             <label for="admission_token" class="form-label">ভর্তি টোকেন <span
                                         class="required">*</span></label>
@@ -413,6 +419,7 @@ exit;
                                     ?>
                                 </div>
                             </div>
+                            <?php endif; ?>
                             <div class="col-md-4">
                                 <label for="cls" class="form-label">ভর্তি ইচ্ছুক শ্রেণী <span
                                         class="required">*</span></label>
