@@ -42,7 +42,7 @@ $values = [
     'mname_ban' => '', 'mname_eng' => '', 'mother_nid_no' => '', 'mprofession' => '',
     'gender' => '', 'religion' => 'Islam', 'birth_date' => '', 'birth_reg_no' => '',
     'cls' => '', 'sections' => '', 'cls_roll' => '', 'session_year' => date('Y'),
-    'mobile' => '', 'division' => '', 'district' => '', 'upazilla' => '',
+    'mobile' => '', 'alt_mobile' => '', 'division' => '', 'district' => '', 'upazilla' => '',
     'post_office' => '', 'post_office_en' => '', 'village' => '', 'village_en' => '', 'house_name' => '',
     'reg_no' => '', 'last_class' => '', 'passing_year' => '',
     'scholarship_stipend_info' => 'not_applicable', 'last_school_name' => '', 'status' => '1',
@@ -103,11 +103,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
         if (
             $values['name_ban'] === '' || $values['name_eng'] === '' || $values['session_year'] === '' || $values['gender'] === ''
-            || $values['cls'] === '' || $values['sections'] === '' || $values['cls_roll'] === ''
+            || $values['cls'] === '' || $values['sections'] === '' || ($values['sections'] !== 'others' && $values['cls_roll'] === '')
             || $values['religion'] === '' || $values['status'] === ''
             || (int) $values['division'] <= 0 || (int) $values['district'] <= 0 || (int) $values['upazilla'] <= 0
         ) {
-            throw new RuntimeException('Session, class, section, roll, name (Bangla and English), gender, religion, status, division, district and upazila are required.');
+            throw new RuntimeException('Session, class, section, roll (not needed for unassigned new applications), name (Bangla and English), gender, religion, status, division, district and upazila are required.');
         }
         $picData = (string) ($_POST['student_pic_data'] ?? '');
         $birthData = (string) ($_POST['birth_reg_pic_data'] ?? '');
@@ -139,7 +139,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $payload['student_pic'] = $pictureName;
         $payload['birth_reg_pic'] = $birthName;
         $payload['cls'] = $payload['cls'] !== '' ? (int) $payload['cls'] : null;
-        $payload['cls_roll'] = $payload['cls_roll'] !== '' ? (int) $payload['cls_roll'] : null;
+        $payload['cls_roll'] = $payload['cls_roll'] !== '' && $payload['sections'] !== 'others' ? (int) $payload['cls_roll'] : null;
         $payload['division'] = (int) ($payload['division'] ?: 0) > 0 ? (int) $payload['division'] : null;
         $payload['district'] = (int) ($payload['district'] ?: 0) > 0 ? (int) $payload['district'] : null;
         $payload['upazilla'] = (int) ($payload['upazilla'] ?: 0) > 0 ? (int) $payload['upazilla'] : null;
@@ -245,19 +245,31 @@ document.addEventListener('DOMContentLoaded', () => {
   ]);
   const cls = document.getElementById('cls');
   const sections = document.getElementById('sections');
-  const selectedSection = sections?.dataset.selected || '';
+  let selectedSection = sections?.dataset.selected || '';
   const loadSections = async () => {
-    sections.innerHTML = '<option value="">Select section</option>';
-    if (!cls.value) return;
+    sections.innerHTML = '<option value="">Select section</option><option value="others">শাখা নির্ধারিত হয় নাই (নতুন আবেদন)</option>';
+    if (selectedSection === 'others') sections.value = 'others';
+    if (!cls.value) { syncRoll(); return; }
     const rows = await (await fetch('academic-api.php?type=sections&class_id=' + encodeURIComponent(cls.value) + (sections.dataset.scoped === '1' ? '&for=attendance' : ''))).json();
     rows.forEach((row) => {
       const option = new Option(row.section_name_ban + ' / ' + row.section_name, row.id);
       if (String(row.id) === String(selectedSection)) option.selected = true;
       sections.add(option);
     });
+    syncRoll();
+  };
+  const rollInput = document.querySelector('input[name="cls_roll"]');
+  const rollStar = document.getElementById('rollRequiredMark');
+  const syncRoll = () => {
+    const pending = sections.value === 'others';
+    rollInput.required = !pending;
+    if (pending) rollInput.value = '';
+    rollInput.disabled = pending;
+    if (rollStar) rollStar.style.display = pending ? 'none' : '';
   };
   cls?.addEventListener('change', loadSections);
-  if (cls?.value) loadSections();
+  sections?.addEventListener('change', () => { selectedSection = sections.value; syncRoll(); });
+  loadSections();
 
   const division = document.getElementById('division');
   const district = document.getElementById('district');
@@ -350,14 +362,15 @@ include __DIR__ . '/../includes/layout-head.php';
                     <label class="form-label">Section <span class="text-danger fw-bold">*</span></label>
                     <select class="form-select" name="sections" id="sections" data-selected="<?= h($values['sections']) ?>" data-scoped="<?= $fullAdmission ? '0' : '1' ?>" required>
                       <option value="">Select</option>
+                      <option value="others" <?= $values['sections'] === 'others' ? 'selected' : '' ?>>শাখা নির্ধারিত হয় নাই (নতুন আবেদন)</option>
                       <?php foreach ($sections as $section): ?>
                         <option value="<?= (int) $section['id'] ?>" <?= (string) $section['id'] === $values['sections'] ? 'selected' : '' ?>><?= h($section['section_name_ban']) ?></option>
                       <?php endforeach; ?>
                     </select>
                   </div>
                   <div class="col-md-2">
-                    <label class="form-label">Class roll <span class="text-danger fw-bold">*</span></label>
-                    <input class="form-control" name="cls_roll" value="<?= h($values['cls_roll']) ?>" required>
+                    <label class="form-label">Class roll <span class="text-danger fw-bold" id="rollRequiredMark"<?= $values['sections'] === 'others' ? ' style="display:none"' : '' ?>>*</span></label>
+                    <input class="form-control" name="cls_roll" value="<?= h($values['cls_roll']) ?>"<?= $values['sections'] === 'others' ? ' disabled' : ' required' ?>>
                   </div>
                   <?php if ($hasRegNo): ?>
                   <div class="col-md-3">
@@ -395,6 +408,7 @@ include __DIR__ . '/../includes/layout-head.php';
                   <div class="col-md-4"><label class="form-label">Date of birth</label><input class="form-control" type="date" name="birth_date" value="<?= h($values['birth_date']) ?>"></div>
                   <div class="col-md-4"><label class="form-label">Birth registration no.</label><input class="form-control" name="birth_reg_no" value="<?= h($values['birth_reg_no']) ?>"></div>
                   <div class="col-md-4"><label class="form-label">Mobile</label><input class="form-control" name="mobile" value="<?= h($values['mobile']) ?>"></div>
+                  <div class="col-md-4"><label class="form-label">বিকল্প মোবাইল নাম্বার (ঐচ্ছিক)</label><input class="form-control" name="alt_mobile" value="<?= h($values['alt_mobile']) ?>" maxlength="11" inputmode="tel"></div>
 
                   <div class="col-12"><h2 class="h6 text-primary mt-2">Parents</h2></div>
                   <div class="col-md-6"><label class="form-label">Father (Bangla)</label><input class="form-control" name="fname_ban" value="<?= h($values['fname_ban']) ?>"></div>
