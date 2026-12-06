@@ -172,6 +172,7 @@ function studentProfileSheetHtml(array $vars, string $domId = ''): string
                       <tr><th>জন্ম তারিখ</th><td><?= h($display($birthDisplay, true)) ?></td></tr>
                       <tr><th>জন্ম সনদ নং</th><td><?= h($display($row['birth_reg_no'] ?? '', true)) ?></td></tr>
                       <tr><th>মোবাইল</th><td><?= h($mobileLabel) ?></td></tr>
+                      <?php if (trim((string) ($row['alt_mobile'] ?? '')) !== ''): ?><tr><th>বিকল্প মোবাইল</th><td><?= h($display((string) $row['alt_mobile'], true)) ?></td></tr><?php endif; ?>
                     </table>
                   </section>
                   <section class="adm-a4-card">
