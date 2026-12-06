@@ -34,16 +34,14 @@ function isTeacherSessionActive(): bool
 function requireTeacherLogin(): void
 {
     if (!isTeacherSessionActive()) {
-        http_response_code(401);
-        exit('Unauthorized');
+        show_error(401);
     }
 }
 
 function requireAdmissionLogin(): void
 {
     if (empty($_SESSION['admission_login_id']) || !ctype_digit((string) $_SESSION['admission_login_id'])) {
-        http_response_code(401);
-        exit('Unauthorized');
+        show_error(401);
     }
 }
 

@@ -1,8 +1,7 @@
 <?php
 // Shared admission sheet. Expects $row; $admPublicPreview hides the birth registration number.
 if (!isset($row) || !is_array($row)) {
-    http_response_code(404);
-    exit;
+    show_error(404);
 }
 $admPublicPreview = !empty($admPublicPreview);
 $school = currentSchool();

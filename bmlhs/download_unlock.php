@@ -8,7 +8,7 @@ header('Cache-Control: no-store');
 
 function unlockBn(int $n): string
 {
-    return strtr((string) $n, '0123456789', '০১২৩৪৫৬৭৮৯');
+    return strtr((string) $n, ['0' => '০', '1' => '১', '2' => '২', '3' => '৩', '4' => '৪', '5' => '৫', '6' => '৬', '7' => '৭', '8' => '৮', '9' => '৯']);
 }
 
 function unlockReply(bool $ok, string $message, array $extra = [], int $status = 200): void

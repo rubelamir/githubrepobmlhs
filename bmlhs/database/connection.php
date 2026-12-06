@@ -2,6 +2,7 @@
 declare(strict_types=1);
 
 require_once dirname(__DIR__, 2) . '/shared/deployment-config.php';
+require_once dirname(__DIR__, 2) . '/shared/error-pages.php';
 
 function schoolMysqli(): mysqli
 {
@@ -19,8 +20,7 @@ function schoolMysqli(): mysqli
     $mysqli = mysqli_connect($host, $user, $password, $database);
     if (!$mysqli) {
         error_log('Database connection failed: ' . mysqli_connect_error());
-        http_response_code(500);
-        exit('Database connection unavailable.');
+        show_error(503);
     }
     mysqli_set_charset($mysqli, 'utf8mb4');
     $GLOBALS['conn'] = $mysqli;
