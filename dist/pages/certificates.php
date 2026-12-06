@@ -321,6 +321,13 @@ $pageStyles = <<<CSS
   font-weight: 700;
   font-display: swap;
 }
+@font-face {
+  font-family: "Hind Siliguri";
+  src: url("../../bmlhs/fonts/ttf/HindSiliguri-Bold.ttf") format("truetype");
+  font-weight: 400;
+  font-display: swap;
+  unicode-range: U+0030-0039, U+09E6-09EF;
+}
 @page {
   size: A4 portrait;
   margin: 0;
