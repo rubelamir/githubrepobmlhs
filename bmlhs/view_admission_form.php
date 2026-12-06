@@ -23,7 +23,6 @@ if (!$row) {
     exit;
 }
 
-$admGenderSerial = (int) ($row['admission_gender_serial'] ?? 0);
 
 include('admission_sheet.php');
 include('footer.php');
