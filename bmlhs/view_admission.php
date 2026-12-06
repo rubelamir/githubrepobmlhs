@@ -30,11 +30,11 @@ if ($errors === [] && $cls !== '' && $gender !== '') {
     $searched = true;
     // Do not limit to the calendar/"current" session year — list every pending online application.
     if ($gender === 'all') {
-        $sql = "SELECT students_info.*, cls.class_name_ban FROM students_info JOIN cls ON students_info.cls = cls.id LEFT JOIN sections ON CAST(students_info.sections AS CHAR) = CAST(sections.id AS CHAR) WHERE students_info.cls = ? AND (students_info.sections = 'others' OR ((students_info.sections IS NULL OR students_info.sections = '') AND students_info.status = 0)) ORDER BY " . studentsListOrderSql('students_info', 'cls', 'sections');
+        $sql = "SELECT students_info.*, cls.class_name_ban FROM students_info JOIN cls ON students_info.cls = cls.id LEFT JOIN sections ON CAST(students_info.sections AS CHAR) = CAST(sections.id AS CHAR) WHERE students_info.cls = ? AND (students_info.sections = 'others' OR ((students_info.sections IS NULL OR students_info.sections = '') AND students_info.status = 0)) ORDER BY students_info.admission_serial IS NULL, students_info.admission_serial ASC, students_info.id ASC";
         $statement = $conn->prepare($sql);
         $statement->bind_param('s', $cls);
     } else {
-        $sql = "SELECT students_info.*, cls.class_name_ban FROM students_info JOIN cls ON students_info.cls = cls.id LEFT JOIN sections ON CAST(students_info.sections AS CHAR) = CAST(sections.id AS CHAR) WHERE students_info.cls = ? AND students_info.gender = ? AND (students_info.sections = 'others' OR ((students_info.sections IS NULL OR students_info.sections = '') AND students_info.status = 0)) ORDER BY " . studentsListOrderSql('students_info', 'cls', 'sections');
+        $sql = "SELECT students_info.*, cls.class_name_ban FROM students_info JOIN cls ON students_info.cls = cls.id LEFT JOIN sections ON CAST(students_info.sections AS CHAR) = CAST(sections.id AS CHAR) WHERE students_info.cls = ? AND students_info.gender = ? AND (students_info.sections = 'others' OR ((students_info.sections IS NULL OR students_info.sections = '') AND students_info.status = 0)) ORDER BY students_info.admission_serial IS NULL, students_info.admission_serial ASC, students_info.id ASC";
         $statement = $conn->prepare($sql);
         $statement->bind_param('ss', $cls, $gender);
     }
@@ -125,6 +125,7 @@ $pdfQuery = http_build_query(['cls' => $cls, 'gender' => $gender, 'v' => (int) @
                         <thead>
                             <tr>
                                 <th class="text-nowrap">#</th>
+                                <th class="text-nowrap">সিরিয়াল</th>
                                 <th class="text-nowrap">শ্রেণী</th>
                                 <th class="text-nowrap">নাম</th>
                                 <th class="text-nowrap">পিতার নাম</th>
@@ -145,6 +146,7 @@ $pdfQuery = http_build_query(['cls' => $cls, 'gender' => $gender, 'v' => (int) @
                                 ?>
                                 <tr>
                                     <td class="text-nowrap"><?= h(english_to_bengali((string) ($index + 1))) ?></td>
+                                    <td class="text-nowrap"><?= ($row['admission_serial'] ?? null) !== null ? h(english_to_bengali((string) $row['admission_serial'])) : '—' ?></td>
                                     <td class="text-nowrap"><?= h((string) ($row['class_name_ban'] ?? '')) ?></td>
                                     <td class="text-nowrap"><?= h((string) ($row['name_ban'] ?? '')) ?></td>
                                     <td class="text-nowrap"><?= h((string) ($row['fname_ban'] ?? '')) ?></td>

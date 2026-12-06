@@ -1552,6 +1552,7 @@ function studentImportCommit(PDO $db, int $classId, string $sessionYear, array $
                 'INSERT INTO students_info (' . implode(', ', $quoted) . ') VALUES (' . implode(', ', $placeholders) . ')'
             )->execute($payload);
             $studentId = (int) $db->lastInsertId();
+            assignAdmissionSerial($db, $studentId);
             openStudentEnrollmentPeriod(
                 $db,
                 $studentId,

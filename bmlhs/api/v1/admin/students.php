@@ -492,6 +492,7 @@ function mobileAdminStudentsCreate(PDO $db, array $payload): array
         );
         $statement->execute($values);
         $studentId = (int) $db->lastInsertId();
+        assignAdmissionSerial($db, $studentId);
         upsertStudentEnrollment($db, [
             'student_id' => $studentId,
             'session_year' => $session,

@@ -7834,3 +7834,25 @@ html[data-bs-theme="dark"] .school-cal-workdays p { color: #c9d4e0; }
 html[data-bs-theme="dark"] .adm-a4-head-seal { color: #1a1a8c; }
 @media print { .adm-a4-head-seal { color: #1a1a8c !important; print-color-adjust: exact; -webkit-print-color-adjust: exact; } }
 .adm-a4-head-seal-img { display: block; max-width: 48mm; max-height: 24mm; margin: 1mm auto 0; object-fit: contain; }
+.adm-a4-banner { position: relative; }
+.adm-a4-serial {
+  position: absolute;
+  right: 6px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 9mm;
+  height: 9mm;
+  border: 1.5px solid currentColor;
+  border-radius: 50%;
+  background: #fff;
+  color: #1a4d3e;
+  font-size: 15px;
+  font-weight: 800;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}

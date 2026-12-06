@@ -473,3 +473,25 @@
 
 .adm-a4-head-sign-img { margin-bottom: -12mm; }
 .adm-a4-line.adm-a4-line-head { margin-top: 12mm; padding-top: 0; }
+.adm-a4-banner { position: relative; }
+.adm-a4-serial {
+  position: absolute;
+  right: 6px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 9mm;
+  height: 9mm;
+  border: 1.5px solid currentColor;
+  border-radius: 50%;
+  background: #fff;
+  color: #1a4d3e;
+  font-size: 15px;
+  font-weight: 800;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}

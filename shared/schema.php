@@ -1,7 +1,9 @@
 <?php
 declare(strict_types=1);
 
-const SCHOOL_SCHEMA_VERSION = 27;
+require_once __DIR__ . '/admission-serial.php';
+
+const SCHOOL_SCHEMA_VERSION = 28;
 
 function schemaMigrationApplied(PDO $db, string $name): bool
 {
@@ -173,6 +175,7 @@ function ensureSchoolSchema(PDO $db): void
         }
         if (!tableExists($db, 'admission_mobile_otps') && function_exists('ensureAdmissionMobileOtpTable')) {
             ensureAdmissionMobileOtpTable($db);
+    ensureAdmissionSerialSchema($db);
         }
 
         return;
