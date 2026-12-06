@@ -295,7 +295,7 @@ function certificatePdfSheetHtml(array $student, string $type, array $settings, 
         . '<td class="sign-right">'
         . '<table class="sign-head-wrap" align="right"><tr><td nowrap="nowrap" style="white-space:nowrap;text-align:center;">'
         . headTeacherSignatureHtml(11, 0)
-        . '<div style="' . headTeacherLineCss('border-top:0.3mm solid #333;padding-top:1mm;') . 'font-size:9pt;">' . headTeacherSealHtml() . '</div>'
+        . '<div style="' . headTeacherLineCss('border-top:0.3mm solid #333;padding-top:0.5mm;') . 'font-size:9pt;">' . headTeacherSealHtml() . '</div>'
         . '</td></tr></table>'
         . '</td>'
         . '</tr></table>'

@@ -642,7 +642,7 @@ include __DIR__ . '/../includes/layout-head.php';
                 <?php require_once dirname(__DIR__, 2) . '/shared/head-seal.php'; ?>
                 <?= headTeacherSealFitScript() ?>
                 <div class="routine-sign">
-                  <div style="border-top:0;padding-top:0;"><?= headTeacherSignatureHtml(12) ?><div style="<?= headTeacherLineCss('border-top:0.3mm solid #0f2f26;padding-top:1mm;') ?>font-size:9pt;"><?= headTeacherSealHtml() ?></div></div>
+                  <div style="border-top:0;padding-top:0;"><?= headTeacherSignatureHtml(12) ?><div style="<?= headTeacherLineCss('border-top:0.3mm solid #0f2f26;padding-top:0.5mm;') ?>font-size:9pt;"><?= headTeacherSealHtml() ?></div></div>
                 </div>
                 </div>
               <?php endif; ?>

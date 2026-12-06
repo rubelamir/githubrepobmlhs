@@ -50,7 +50,7 @@ body { font-family: hindsiliguri, sans-serif; color: #17231e; font-size: 8.5pt; 
 .sp-fields th.wide { width: 18%; }
 .sp-foot { width: 100%; margin-top: 3mm; page-break-inside: avoid; border-collapse: collapse; }
 .sp-foot td { width: 33%; text-align: center; font-size: 9pt; padding-top: 1mm; }
-.sp-line { border-top: .3mm solid #333; width: 45mm; margin: 0 auto 1mm; }
+.sp-line { border-top: .3mm solid #333; width: 45mm; margin: 0 auto 0.5mm; }
 CSS;
 }
 

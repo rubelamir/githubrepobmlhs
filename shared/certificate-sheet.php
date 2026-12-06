@@ -409,7 +409,7 @@ function certificateTestimonialSheetHtml(array $student, array $context, string 
         . '<td class="certificate-sign-head" nowrap="nowrap" style="white-space:nowrap;">'
         . ($mode === 'html' ? '<span class="certificate-sign-block">' : '')
         . headTeacherSignatureHtml(11, 0)
-        . '<div style="' . headTeacherLineCss('border-top:0.3mm solid #333;padding-top:1mm;') . 'font-size:9pt;">' . headTeacherSealHtml() . '</div>'
+        . '<div style="' . headTeacherLineCss('border-top:0.3mm solid #333;padding-top:0.5mm;') . 'font-size:9pt;">' . headTeacherSealHtml() . '</div>'
         . ($mode === 'html' ? '</span>' : '')
         . '</td>'
         . '</tr></table>';

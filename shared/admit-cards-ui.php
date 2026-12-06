@@ -430,7 +430,7 @@ function renderAdmitCardSheets(
 
                     <div class="admit-sign">
                       <div><strong style="margin-top:12mm;">শ্রেণী শিক্ষক</strong></div>
-                      <div><?= headTeacherSignatureHtml(12, 0) ?><div style="<?= headTeacherLineCss('border-top:0.3mm solid #0f2f26;padding-top:1mm;') ?>"><?= headTeacherSealHtml() ?></div></div>
+                      <div><?= headTeacherSignatureHtml(12, 0) ?><div style="<?= headTeacherLineCss('border-top:0.3mm solid #0f2f26;padding-top:0.5mm;') ?>"><?= headTeacherSealHtml() ?></div></div>
                     </div>
                   </div>
                 </article>
