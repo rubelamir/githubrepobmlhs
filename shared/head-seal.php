@@ -147,13 +147,14 @@ function headTeacherSignatureHtml(float $heightMm = 12.0, float $topPadMm = 5.0)
         return '';
     }
     $src = headTeacherSignatureSrc();
-    $box = 'box-sizing:content-box;padding:' . $topPadMm . 'mm 0 0.5mm;height:' . $heightMm . 'mm;line-height:0;text-align:center;overflow:hidden;';
+    $imgMm = round($heightMm * 0.8, 2);
+    $box = 'box-sizing:content-box;padding:' . round($topPadMm + $heightMm - $imgMm, 2) . 'mm 0 0.5mm;height:' . $imgMm . 'mm;line-height:0;text-align:center;overflow:hidden;';
     if ($src === '') {
         return '<div data-head-seal="1" style="' . $box . '"></div>';
     }
 
     return '<div data-head-seal="1" style="' . $box . '"><img src="' . $src
-        . '" alt="" style="height:' . round($heightMm * 0.8, 2) . 'mm;max-width:27.2mm;vertical-align:bottom;"></div>';
+        . '" alt="" style="height:' . $imgMm . 'mm;max-width:27.2mm;vertical-align:bottom;"></div>';
 }
 
 /** Blue text seal shown below the signature line, same look as the public admission preview. */
