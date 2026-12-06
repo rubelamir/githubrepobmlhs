@@ -1,6 +1,9 @@
 #php extention remove
 RewriteEngine On
 
+# Download files are served through a gate so locked items cannot be fetched by direct URL.
+RewriteRule ^files_file/([^/]+)$ download_file.php?f=$1 [NC,L,QSA]
+
 # Legacy /bmlhs/... bookmarks: this physical folder must redirect to the domain root.
 # Not for /bmlhs/api/: a redirect would turn the mobile app's POST into GET.
 RewriteCond %{REQUEST_URI} !^/bmlhs/api(/|$) [NC]

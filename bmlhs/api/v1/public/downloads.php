@@ -12,7 +12,8 @@ try {
     $db = getDatabaseConnection();
     $rows = fetchRows(
         $db,
-        "SELECT id, files_text AS title, files_file AS file, files_creation_time AS published_at
+        "SELECT id, files_text AS title, files_file AS file, files_creation_time AS published_at,
+                (is_locked = 1 OR folder_id IN (SELECT id FROM file_folders WHERE is_locked = 1)) AS locked
          FROM files
          WHERE files_status = 1 AND files_file IS NOT NULL AND files_file <> ''
          ORDER BY " . downloadListOrderSql($db) . "
@@ -20,7 +21,8 @@ try {
     );
     foreach ($rows as &$row) {
         $file = basename((string) ($row['file'] ?? ''));
-        $row['file_url'] = $file !== '' ? publicSiteUrl('files_file/' . $file) : null;
+        $row['locked'] = (int) ($row['locked'] ?? 0) === 1;
+        $row['file_url'] = $file !== '' && !$row['locked'] ? publicSiteUrl('files_file/' . $file) : null;
         $row['file_type'] = strtolower((string) pathinfo($file, PATHINFO_EXTENSION));
         unset($row['file']);
     }

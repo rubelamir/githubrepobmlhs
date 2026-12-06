@@ -7857,3 +7857,24 @@ html[data-bs-theme="dark"] .adm-a4-head-seal { color: #1a1a8c; }
   print-color-adjust: exact;
 }
 
+
+.school-dl-lock { font-size: .95em; }
+.school-dl-locked-box { border: 2px dashed #6c757d; border-radius: 12px; padding: 1.5rem 1rem; background: rgba(108,117,125,.08); }
+body.school-dl-modal-open { overflow: hidden; }
+.school-dl-modal { position: fixed; inset: 0; z-index: 2000; display: flex; align-items: center; justify-content: center; padding: 1rem; }
+.school-dl-modal[hidden] { display: none; }
+.school-dl-modal-backdrop { position: absolute; inset: 0; background: rgba(0,0,0,.6); }
+.school-dl-modal-card { position: relative; width: 100%; max-width: 380px; background: #fff; color: #212529; border-radius: 16px; padding: 1.5rem 1.25rem; text-align: center; box-shadow: 0 20px 50px rgba(0,0,0,.35); }
+.school-dl-modal-card h5 { font-size: 1.1rem; margin-bottom: .5rem; }
+.school-dl-modal-icon { font-size: 2.4rem; line-height: 1; margin-bottom: .5rem; }
+.school-dl-modal-name { font-size: .9rem; color: #6c757d; word-break: break-word; margin-bottom: 1rem; }
+.school-dl-modal-x { position: absolute; top: .4rem; right: .7rem; border: 0; background: none; font-size: 1.8rem; line-height: 1; color: #6c757d; }
+.school-dl-pass { position: relative; margin-bottom: .75rem; }
+.school-dl-pass input { padding-right: 2.6rem; font-size: 16px; }
+.school-dl-pass button { position: absolute; top: 50%; right: .4rem; transform: translateY(-50%); border: 0; background: none; font-size: 1.2rem; padding: .25rem .5rem; }
+.school-dl-msg { background: #f8d7da; color: #842029; border-radius: 8px; padding: .5rem .75rem; font-size: .9rem; margin-bottom: .75rem; }
+.school-dl-msg[hidden] { display: none; }
+html[data-bs-theme="dark"] .school-dl-modal-card { background: #1f242b; color: #e9ecef; }
+html[data-bs-theme="dark"] .school-dl-modal-name { color: #adb5bd; }
+html[data-bs-theme="dark"] .school-dl-msg { background: #3a1d22; color: #f1aeb5; }
+html[data-bs-theme="dark"] .school-dl-locked-box { background: rgba(255,255,255,.05); border-color: #6c757d; }
