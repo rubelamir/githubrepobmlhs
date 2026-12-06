@@ -99,7 +99,8 @@ $mpdf->WriteHTML(
     . '.adm-pdf-table td.c { text-align: center; white-space: nowrap; } .adm-pdf-table th { white-space: nowrap; }'
     . '.adm-pdf-table th.w-sm { width: 7mm; } .adm-pdf-table th.w-cls { width: 15mm; } .adm-pdf-table th.w-date { width: 21mm; } .adm-pdf-table th.w-gen { width: 17mm; } .adm-pdf-table th.w-mob { width: 24mm; } .adm-pdf-table th.w-photo { width: 12mm; }'
     . '.adm-pdf-table td.photo { width: 12mm; text-align: center; }'
-    . '.adm-pdf-table td.photo img { width: 8mm; height: 10mm; }',
+    . '.adm-pdf-table td.photo img { width: 8mm; height: 10mm; }'
+    . '.adm-pdf-table tr { page-break-inside: avoid; }',
     \Mpdf\HTMLParserMode::HEADER_CSS
 );
 $mpdf->WriteHTML($html, \Mpdf\HTMLParserMode::HTML_BODY);
