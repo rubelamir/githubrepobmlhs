@@ -147,7 +147,7 @@ function headTeacherSignatureHtml(float $heightMm = 12.0, float $topPadMm = 5.0)
         return '';
     }
     $src = headTeacherSignatureSrc();
-    $box = 'box-sizing:content-box;padding-top:' . $topPadMm . 'mm;height:' . $heightMm . 'mm;line-height:0;text-align:center;overflow:hidden;';
+    $box = 'box-sizing:content-box;padding:' . $topPadMm . 'mm 0 0.5mm;height:' . $heightMm . 'mm;line-height:0;text-align:center;overflow:hidden;';
     if ($src === '') {
         return '<div data-head-seal="1" style="' . $box . '"></div>';
     }
