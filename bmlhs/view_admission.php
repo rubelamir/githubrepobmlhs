@@ -130,7 +130,6 @@ $pdfQuery = http_build_query(['cls' => $cls, 'gender' => $gender, 'v' => (int) @
                                 <th class="text-nowrap">নাম</th>
                                 <th class="text-nowrap">পিতার নাম</th>
                                 <th class="text-nowrap">মাতার নাম</th>
-                                <th class="text-nowrap">জন্ম তারিখ</th>
                                 <th class="text-nowrap">জেন্ডার</th>
                                 <th class="text-nowrap">মোবাইল</th>
                                 <th>ছবি</th>
@@ -141,7 +140,6 @@ $pdfQuery = http_build_query(['cls' => $cls, 'gender' => $gender, 'v' => (int) @
                             <?php foreach ($rows as $index => $row): ?>
                                 <?php
                                 $photo = studentPhotoUrl((string) ($row['student_pic'] ?? ''));
-                                $birth = publicStaffDate($row['birth_date'] ?? null);
                                 $genderLabel = (($row['gender'] ?? '') === 'male') ? 'ছাত্র' : ((($row['gender'] ?? '') === 'female') ? 'ছাত্রী' : '—');
                                 ?>
                                 <tr>
@@ -151,7 +149,6 @@ $pdfQuery = http_build_query(['cls' => $cls, 'gender' => $gender, 'v' => (int) @
                                     <td class="text-nowrap"><?= h((string) ($row['name_ban'] ?? '')) ?></td>
                                     <td class="text-nowrap"><?= h((string) ($row['fname_ban'] ?? '')) ?></td>
                                     <td class="text-nowrap"><?= h((string) ($row['mname_ban'] ?? '')) ?></td>
-                                    <td class="text-nowrap"><?= h($birth !== '' ? english_to_bengali($birth) : '—') ?></td>
                                     <td class="text-nowrap"><?= h($genderLabel) ?></td>
                                     <td class="text-nowrap"><?= h(english_to_bengali(publicStaffMobileDisplay((string) ($row['mobile'] ?? '')))) ?></td>
                                     <td><img src="<?= h($photo) ?>" alt="<?= h((string) ($row['name_ban'] ?? 'আবেদনকারী')) ?>" width="52" height="64" decoding="async"></td>
