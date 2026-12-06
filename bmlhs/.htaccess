@@ -31,7 +31,23 @@ RewriteRule ^(.*)$ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
 
 
 # Root .htaccess maps /404.php → bmlhs/404.php on the live domain.
-ErrorDocument 404 /404.php
+# Branded error pages (local paths keep the real status code).
+ErrorDocument 400 /error.php?code=400
+ErrorDocument 401 /error.php?code=401
+ErrorDocument 403 /error.php?code=403
+ErrorDocument 404 /error.php?code=404
+ErrorDocument 405 /error.php?code=405
+ErrorDocument 408 /error.php?code=408
+ErrorDocument 410 /error.php?code=410
+ErrorDocument 413 /error.php?code=413
+ErrorDocument 414 /error.php?code=414
+ErrorDocument 429 /error.php?code=429
+ErrorDocument 500 /error.php?code=500
+ErrorDocument 501 /error.php?code=501
+ErrorDocument 502 /error.php?code=502
+ErrorDocument 503 /error.php?code=503
+ErrorDocument 504 /error.php?code=504
+ErrorDocument 508 /error.php?code=508
 
 # Compress text responses
 <IfModule mod_deflate.c>

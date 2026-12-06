@@ -6,8 +6,7 @@ require_once __DIR__ . '/includes/site.php';
 $name = basename(rawurldecode((string) ($_GET['f'] ?? '')));
 $path = __DIR__ . '/files_file/' . $name;
 if ($name === '' || $name === '.htaccess' || $name[0] === '.' || !is_file($path)) {
-    http_response_code(404);
-    exit('File not found');
+    show_error(404);
 }
 
 $db = publicDatabase();
@@ -17,15 +16,7 @@ if ($file !== null) {
     $locked = !downloadFileAccessible($db, $file);
 }
 if ($locked) {
-    header('Cache-Control: no-store');
-    http_response_code(403);
-    $folderId = (int) ($file['folder_id'] ?? 0);
-    $back = $folderId > 0 ? 'download_preview.php?folder=' . $folderId : 'download_preview.php';
-    header('Content-Type: text/html; charset=UTF-8');
-    echo '<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
-        . '<body style="font-family:sans-serif;text-align:center;padding:3rem 1rem"><h2>&#128274; এই ফাইলটি লক করা আছে</h2>'
-        . '<p>ডাউনলোড পেজ থেকে পাসওয়ার্ড দিয়ে আনলক করুন।</p><p><a href="' . h($back) . '">ডাউনলোড পেজে যান</a></p></body>';
-    exit;
+    show_error(403);
 }
 
 $types = [
@@ -36,8 +27,7 @@ $types = [
 $ext = strtolower(pathinfo($name, PATHINFO_EXTENSION));
 $type = $types[$ext] ?? null;
 if ($type === null) {
-    http_response_code(404);
-    exit('File not found');
+    show_error(404);
 }
 $inline = in_array($ext, ['pdf', 'jpg', 'jpeg', 'png', 'webp'], true);
 $download = $file !== null ? preg_replace('/[^\p{L}\p{N}._ -]+/u', '', (string) ($file['files_text'] ?? '')) : '';

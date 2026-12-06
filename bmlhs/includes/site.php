@@ -10,6 +10,7 @@ require_once dirname(__DIR__, 2) . '/shared/deployment-config.php';
 require_once dirname(__DIR__, 2) . '/shared/sms.php';
 require_once dirname(__DIR__, 2) . '/shared/admission-otp.php';
 require_once dirname(__DIR__, 2) . '/shared/download-lock.php';
+require_once dirname(__DIR__, 2) . '/shared/error-pages.php';
 
 function publicDatabase(): PDO
 {
