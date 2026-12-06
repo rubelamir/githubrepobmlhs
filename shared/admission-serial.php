@@ -28,37 +28,29 @@ function ensureAdmissionSerialSchema(PDO $db): void
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4'
     );
     ensureColumn($db, 'students_info', 'admission_serial', 'INT UNSIGNED DEFAULT NULL');
-    ensureColumn($db, 'students_info', 'admission_gender_serial', 'INT UNSIGNED DEFAULT NULL');
     if (!schemaMigrationApplied($db, 'admission_serial_backfill_v1')) {
         backfillAdmissionSerials($db);
         recordSchemaMigration($db, 'admission_serial_backfill_v1');
     }
-    if (!schemaMigrationApplied($db, 'admission_gender_serial_backfill_v1')) {
-        backfillAdmissionSerials($db, true);
-        recordSchemaMigration($db, 'admission_gender_serial_backfill_v1');
+    if (!schemaMigrationApplied($db, 'admission_gender_serial_removed_v1')) {
+        dropColumn($db, 'students_info', 'admission_gender_serial');
+        $db->exec("DELETE FROM admission_serial_counters WHERE section_key LIKE 'g:%'");
+        recordSchemaMigration($db, 'admission_gender_serial_removed_v1');
     }
 }
 
-function admissionGenderKey($gender): string
-{
-    $gender = strtolower(trim((string) $gender));
-
-    return 'g:' . ($gender === '' ? 'unknown' : $gender);
-}
-
 /** Numbers existing forms 1.. by id inside each group, continuing after any counter already issued. */
-function backfillAdmissionSerials(PDO $db, bool $byGender = false): void
+function backfillAdmissionSerials(PDO $db): void
 {
-    $column = $byGender ? 'admission_gender_serial' : 'admission_serial';
     $db->beginTransaction();
     try {
         $rows = $db->query(
-            "SELECT id, session_year, cls, sections, gender FROM students_info WHERE {$column} IS NULL ORDER BY id ASC"
+            "SELECT id, session_year, cls, sections FROM students_info WHERE admission_serial IS NULL ORDER BY id ASC"
         )->fetchAll(PDO::FETCH_ASSOC);
         $next = [];
-        $update = $db->prepare("UPDATE students_info SET {$column} = :serial WHERE id = :id");
+        $update = $db->prepare("UPDATE students_info SET admission_serial = :serial WHERE id = :id");
         foreach ($rows as $row) {
-            $sectionKey = $byGender ? admissionGenderKey($row['gender']) : admissionSerialSectionKey($row['sections']);
+            $sectionKey = admissionSerialSectionKey($row['sections']);
             $key = trim((string) $row['session_year']) . '|' . (int) $row['cls'] . '|' . $sectionKey;
             if (!isset($next[$key])) {
                 $existing = $db->prepare('SELECT last_serial FROM admission_serial_counters WHERE session_year = :y AND cls = :c AND section_key = :s FOR UPDATE');
@@ -93,7 +85,7 @@ function issueAdmissionSerial(PDO $db, string $sessionYear, int $cls, $section):
          VALUES (:y, :c, :s, LAST_INSERT_ID(1))
          ON DUPLICATE KEY UPDATE last_serial = LAST_INSERT_ID(last_serial + 1)'
     );
-    $statement->execute(['y' => trim($sessionYear), 'c' => $cls, 's' => str_starts_with((string) $section, 'g:') ? (string) $section : admissionSerialSectionKey($section)]);
+    $statement->execute(['y' => trim($sessionYear), 'c' => $cls, 's' => admissionSerialSectionKey($section)]);
 
     return (int) $db->query('SELECT LAST_INSERT_ID()')->fetchColumn();
 }
@@ -102,7 +94,7 @@ function issueAdmissionSerial(PDO $db, string $sessionYear, int $cls, $section):
 function assignAdmissionSerial(PDO $db, int $studentId): void
 {
     try {
-        $statement = $db->prepare('SELECT session_year, cls, sections, gender, admission_serial, admission_gender_serial FROM students_info WHERE id = :id LIMIT 1');
+        $statement = $db->prepare('SELECT session_year, cls, sections, admission_serial FROM students_info WHERE id = :id LIMIT 1');
         $statement->execute(['id' => $studentId]);
         $row = $statement->fetch(PDO::FETCH_ASSOC);
         if (!$row || (int) $row['cls'] < 1) {
@@ -111,11 +103,6 @@ function assignAdmissionSerial(PDO $db, int $studentId): void
         if ($row['admission_serial'] === null) {
             $serial = issueAdmissionSerial($db, (string) $row['session_year'], (int) $row['cls'], $row['sections']);
             $db->prepare('UPDATE students_info SET admission_serial = :serial WHERE id = :id AND admission_serial IS NULL')
-                ->execute(['serial' => $serial, 'id' => $studentId]);
-        }
-        if ($row['admission_gender_serial'] === null) {
-            $serial = issueAdmissionSerial($db, (string) $row['session_year'], (int) $row['cls'], admissionGenderKey($row['gender']));
-            $db->prepare('UPDATE students_info SET admission_gender_serial = :serial WHERE id = :id AND admission_gender_serial IS NULL')
                 ->execute(['serial' => $serial, 'id' => $studentId]);
         }
     } catch (Throwable $exception) {
