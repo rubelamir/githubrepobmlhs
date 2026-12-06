@@ -788,7 +788,7 @@ include __DIR__ . '/../includes/layout-head.php';
                     <div class="certificate-sign-head">
                       <?php require_once dirname(__DIR__, 2) . '/shared/head-seal.php'; ?>
                       <?= headTeacherSignatureHtml(11, 0) ?>
-                      <div style="<?= headTeacherLineCss('border-top:0.3mm solid #333;padding-top:1mm;') ?>"><?= headTeacherSealHtml() ?></div>
+                      <div style="<?= headTeacherLineCss('border-top:0.3mm solid #333;padding-top:0.5mm;') ?>"><?= headTeacherSealHtml() ?></div>
                     </div>
                   </div>
                   <?= certificateBorderCloseHtml('html') ?>

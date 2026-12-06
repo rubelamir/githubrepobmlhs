@@ -128,7 +128,7 @@ body {
   width: 45mm;
   text-align: center;
   border-top: 0.3mm solid #0f2f26;
-  padding-top: 1mm;
+  padding-top: 0.5mm;
 }
 CSS;
 }

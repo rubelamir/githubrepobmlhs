@@ -165,7 +165,7 @@ function headTeacherSealHtml(): string
         return '';
     }
 
-    return '<div data-head-seal="1" style="text-align:center;padding-top:1mm;"><img src="' . $sealSrc . '" alt="" style="max-width:38.4mm;max-height:19.2mm;"></div>';
+    return '<div data-head-seal="1" style="text-align:center;padding-top:0;"><img src="' . $sealSrc . '" alt="" style="max-width:38.4mm;max-height:19.2mm;"></div>';
 }
 
 /**
