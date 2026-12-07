@@ -12,10 +12,10 @@ function navActive(string $name, string $active): string
 {
     return $active === $name ? ' active' : '';
 }
-$academicPages = ['students', 'student-form', 'student-import', 'student-profile', 'student-profiles', 'student-details-list', 'admissions', 'admission-tokens', 'attendance', 'student-attendance-report', 'promotions', 'bulk-promotion', 'subject-assignment', 'results', 'subject-choices', 'result-publication', 'tabulation-sheet', 'routine', 'exam-routine', 'admit-card', 'id-cards', 'seat-level', 'testimonials', 'ssc-batch-data', 'certificates'];
+$academicPages = ['students', 'student-form', 'student-import', 'student-profile', 'student-profiles', 'student-details-list', 'admissions', 'admission-tokens', 'attendance', 'student-attendance-report', 'promotions', 'results', 'subject-choices', 'result-publication', 'tabulation-sheet', 'routine', 'exam-routine', 'admit-card', 'id-cards', 'seat-level', 'testimonials', 'ssc-batch-data', 'certificates'];
 $academicOpen = in_array($active, $academicPages, true);
 require_once dirname(__DIR__, 2) . '/shared/Accounting/bootstrap.php';
-$structureOpen = in_array($active, ['classes', 'sections', 'subjects', 'subject-offerings', 'exams', 'periods'], true) || accCurrentPage() === 'petty-cash';
+$structureOpen = in_array($active, ['classes', 'sections', 'subjects', 'exams', 'periods'], true) || accCurrentPage() === 'petty-cash';
 $can = static fn (string $module): bool => canAccessModule($module);
 $showPettyCash = false;
 try {
@@ -133,7 +133,6 @@ $showWebsite = $can('nav-menus') || $can('notices') || $can('headlines') || $can
                   <?php if ($can('classes')): ?><li class="nav-item"><a href="<?= $basePath ?>pages/classes.php" class="nav-link<?= navActive('classes', $active) ?>"><i class="nav-icon bi bi-layers"></i><p>Classes</p></a></li><?php endif; ?>
                   <?php if ($can('sections')): ?><li class="nav-item"><a href="<?= $basePath ?>pages/sections.php" class="nav-link<?= navActive('sections', $active) ?>"><i class="nav-icon bi bi-columns-gap"></i><p>Sections / Groups</p></a></li><?php endif; ?>
                   <?php if ($can('subjects')): ?><li class="nav-item"><a href="<?= $basePath ?>pages/subjects.php" class="nav-link<?= navActive('subjects', $active) ?>"><i class="nav-icon bi bi-journal-text"></i><p>Subjects</p></a></li><?php endif; ?>
-                  <?php if ($can('subjects')): ?><li class="nav-item"><a href="<?= $basePath ?>pages/subject-offerings.php" class="nav-link<?= navActive('subject-offerings', $active) ?>"><i class="nav-icon bi bi-list-check"></i><p>বিষয় নির্ধারণ</p></a></li><?php endif; ?>
                   <?php if ($can('exams')): ?><li class="nav-item"><a href="<?= $basePath ?>pages/exams.php" class="nav-link<?= navActive('exams', $active) ?>"><i class="nav-icon bi bi-clipboard-check"></i><p>Exams</p></a></li><?php endif; ?>
                   <?php if ($can('periods')): ?><li class="nav-item"><a href="<?= $basePath ?>pages/periods.php" class="nav-link<?= navActive('periods', $active) ?>"><i class="nav-icon bi bi-clock"></i><p>Periods</p></a></li><?php endif; ?>
                   <?php if ($showPettyCash): ?><li class="nav-item"><a href="<?= $basePath ?>pages/accounts/petty-cash.php" class="nav-link<?= ($accActive === 'petty-cash' ? ' active' : '') ?>"><i class="nav-icon bi bi-journal-text"></i><p>Petty Cash Book</p></a></li><?php endif; ?>
@@ -155,8 +154,6 @@ $showWebsite = $can('nav-menus') || $can('notices') || $can('headlines') || $can
                   <?php if ($can('attendance')): ?><li class="nav-item"><a href="<?= $basePath ?>pages/attendance.php" class="nav-link<?= navActive('attendance', $active) ?>"><i class="nav-icon bi bi-calendar-check"></i><p>Attendance</p></a></li><?php endif; ?>
                   <?php if ($can('student-attendance-report')): ?><li class="nav-item"><a href="<?= $basePath ?>pages/student-attendance-report.php" class="nav-link<?= navActive('student-attendance-report', $active) ?>"><i class="nav-icon bi bi-file-earmark-bar-graph"></i><p>Attendance report</p></a></li><?php endif; ?>
                   <?php if ($can('promotions')): ?><li class="nav-item"><a href="<?= $basePath ?>pages/promotions.php" class="nav-link<?= navActive('promotions', $active) ?>"><i class="nav-icon bi bi-arrow-up-right-circle"></i><p>Class promotion</p></a></li><?php endif; ?>
-                  <?php if ($can('promotions')): ?><li class="nav-item"><a href="<?= $basePath ?>pages/bulk-promotion.php" class="nav-link<?= navActive('bulk-promotion', $active) ?>"><i class="nav-icon bi bi-people"></i><p>একসাথে উন্নয়ন (৬–১০)</p></a></li><?php endif; ?>
-                  <?php if ($can('subjects')): ?><li class="nav-item"><a href="<?= $basePath ?>pages/subject-assignment.php" class="nav-link<?= navActive('subject-assignment', $active) ?>"><i class="nav-icon bi bi-diagram-2"></i><p>শিক্ষার্থীর বিষয় ও বিভাগ</p></a></li><?php endif; ?>
                   <?php if ($can('results')): ?><li class="nav-item"><a href="<?= $basePath ?>pages/results.php" class="nav-link<?= navActive('results', $active) ?>"><i class="nav-icon bi bi-clipboard-data"></i><p>Mark Entry</p></a></li><?php endif; ?>
                   <?php if ($can('result-publication')): ?><li class="nav-item"><a href="<?= $basePath ?>pages/result-publication.php" class="nav-link<?= navActive('result-publication', $active) ?>"><i class="nav-icon bi bi-megaphone"></i><p>Public result publication</p></a></li><?php endif; ?>
                   <?php if ($can('tabulation-sheet')): ?><li class="nav-item"><a href="<?= $basePath ?>pages/tabulation-sheet.php" class="nav-link<?= navActive('tabulation-sheet', $active) ?>"><i class="nav-icon bi bi-table"></i><p>Tabulation sheet</p></a></li><?php endif; ?>
