@@ -322,15 +322,16 @@ include __DIR__ . '/../includes/layout-head.php';
             <div class="card stat-card">
               <div class="table-responsive">
                 <table class="table align-middle mb-0">
-                  <thead><tr><th>Token</th><th>Status</th><th>Created</th><th>Used by</th><th class="no-print"></th></tr></thead>
+                  <thead><tr><th>Serial</th><th>Token</th><th>Status</th><th>Created</th><th>Used by</th><th class="no-print"></th></tr></thead>
                   <tbody>
-                    <?php foreach ($rows as $row): ?>
+                    <?php foreach ($rows as $rowIndex => $row): ?>
                       <?php
                         $isUsed = (int) ($row['token_status'] ?? 0) === 1 || (int) ($row['student_id'] ?? 0) > 0;
                         $created = trim((string) ($row['token_creation_time'] ?? ''));
                         $applicant = trim((string) (($row['name_ban'] ?? '') !== '' ? $row['name_ban'] : ($row['name_eng'] ?? '')));
                       ?>
                       <tr>
+                        <td class="text-secondary"><?= $rowIndex + 1 ?></td>
                         <td class="fw-semibold font-monospace"><?= h((string) $row['token']) ?></td>
                         <td>
                           <?php if ($isUsed): ?>
@@ -364,7 +365,7 @@ include __DIR__ . '/../includes/layout-head.php';
                       </tr>
                     <?php endforeach; ?>
                     <?php if ($rows === []): ?>
-                      <tr><td colspan="5" class="text-center text-secondary py-4">No tokens found.</td></tr>
+                      <tr><td colspan="6" class="text-center text-secondary py-4">No tokens found.</td></tr>
                     <?php endif; ?>
                   </tbody>
                 </table>
