@@ -13,19 +13,19 @@ $sessionYear = trim((string) ($_REQUEST['session_year'] ?? date('Y')));
 if (preg_match('/^\d{4}$/', $sessionYear) !== 1) {
     $sessionYear = (string) date('Y');
 }
-$classNumbers = subjectClassNumbers($db);
-$classes = array_values(array_filter(schoolClasses($db), static fn (array $c): bool => isset($classNumbers[(int) $c['id']])));
+$classSettings = subjectClassSettings($db);
+$classes = schoolClasses($db);
 $classId = (int) ($_REQUEST['cls'] ?? 0);
-if (!isset($classNumbers[$classId])) {
+if (!isset($classSettings[$classId])) {
     $classId = 0;
 }
-$classNumber = $classNumbers[$classId] ?? 0;
-$sections = ($classId > 0 && subjectRuleHasSection($classNumber)) ? schoolSections($db, $classId) : [];
+$hasDivision = $classSettings[$classId]['has_division'] ?? false;
+$sections = ($classId > 0 && $hasDivision) ? schoolSections($db, $classId) : [];
 $sectionId = (int) ($_REQUEST['sections'] ?? 0);
-if (subjectRuleHasSection($classNumber) && $sectionId === 0 && $sections !== []) {
+if ($hasDivision && $sectionId === 0 && $sections !== []) {
     $sectionId = (int) $sections[0]['id'];
 }
-$sectionKey = subjectOfferingSectionKey($classNumber, $sectionId);
+$sectionKey = subjectOfferingSectionKey($hasDivision, $sectionId);
 $self = 'subject-offerings.php?' . http_build_query(['session_year' => $sessionYear, 'cls' => $classId, 'sections' => $sectionId]);
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -35,7 +35,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
         $action = (string) ($_POST['action'] ?? '');
         if ($action === 'generate') {
-            $source = subjectOfferingsGenerate($db, $sessionYear, $classId, $sectionKey, $classNumber);
+            $source = subjectOfferingsGenerate($db, $sessionYear, $classId, $sectionKey);
             writeAuditLog($db, 'generate', 'subject_offerings', null, "{$sessionYear} class {$classId} section {$sectionKey}");
             redirectWithMessage($self, 'success', 'বিষয় তালিকা তৈরি হয়েছে (' . $source . ')। যাচাই করে সেভ করুন।');
         }
@@ -88,7 +88,7 @@ include __DIR__ . '/../includes/layout-head.php';
         <div class="app-content-header">
           <div class="container-fluid">
             <h3 class="mb-0">বিষয় নির্ধারণ (শিক্ষাবর্ষ অনুযায়ী)</h3>
-            <p class="text-secondary mb-0">৬ষ্ঠ–১০ম শ্রেণির কোন বিষয় কোন নিয়মে থাকবে তা শিক্ষাবর্ষ, শ্রেণি ও বিভাগ ধরে ঠিক করুন। নাম, কোড ও নম্বর <a href="subjects.php">বিষয়</a> পাতায় থাকে।</p>
+            <p class="text-secondary mb-0">কোন বিষয় কোন নিয়মে থাকবে তা শিক্ষাবর্ষ, শ্রেণি ও বিভাগ ধরে ঠিক করুন। বিভাগ ও উন্নয়নের নিয়ম <a href="subject-class-settings.php">শ্রেণি সেটিংস</a>-এ ঠিক হয়; নাম, কোড ও নম্বর <a href="subjects.php">বিষয়</a> পাতায় থাকে।</p>
           </div>
         </div>
         <div class="app-content">

@@ -10,8 +10,8 @@ $teacher = getAuthenticatedTeacher();
 $basePath = '../';
 $pageTitle = 'একসাথে উন্নয়ন | School Admin';
 $actor = (string) ($teacher['teacher_mobile'] ?? '');
-$classNumbers = subjectClassNumbers($db);
-$classes = array_values(array_filter(schoolClasses($db), static fn (array $c): bool => isset($classNumbers[(int) $c['id']])));
+$classSettings = subjectClassSettings($db);
+$classes = schoolClasses($db);
 $classLabel = [];
 foreach (schoolClasses($db) as $class) {
     $classLabel[(int) $class['id']] = (string) ($class['class_name_ban'] ?: $class['class_name']);
@@ -92,8 +92,8 @@ include __DIR__ . '/../includes/layout-head.php';
 ?>
         <div class="app-content-header">
           <div class="container-fluid">
-            <h3 class="mb-0">একসাথে শ্রেণি উন্নয়ন (৬ষ্ঠ–১০ম)</h3>
-            <p class="text-secondary mb-0">শ্রেণি ও শাখা ধরে অনেক শিক্ষার্থীকে একসাথে উন্নীত করুন। চূড়ান্ত করার আগে পূর্বরূপ দেখুন। দশম শ্রেণির উত্তীর্ণদের জন্য <a href="promotions.php">এসএসসি ব্যাচ</a> ব্যবহার করুন।</p>
+            <h3 class="mb-0">একসাথে শ্রেণি উন্নয়ন</h3>
+            <p class="text-secondary mb-0">শ্রেণি ও শাখা ধরে অনেক শিক্ষার্থীকে একসাথে উন্নীত করুন। চূড়ান্ত করার আগে পূর্বরূপ দেখুন। নিয়ম <a href="subject-class-settings.php">শ্রেণি সেটিংস</a>-এ ঠিক হয়। শেষ শ্রেণির উত্তীর্ণদের জন্য <a href="promotions.php">সমাপনী ব্যাচ</a> ব্যবহার করুন।</p>
           </div>
         </div>
         <div class="app-content">
@@ -154,8 +154,8 @@ include __DIR__ . '/../includes/layout-head.php';
                               $sid = (int) $s['id'];
                               $in = $row['input'];
                               $plan = $row['plan'];
-                              $isEightToNine = $row['outcome'] === 'pass' && ($classNumbers[$classId] ?? 0) === 8;
-                              $targetOfferings = ($isEightToNine && (int) $row['to_section'] > 0) ? subjectOfferingsLoad($db, $toSession, (int) $row['to_class'], (int) $row['to_section']) : [];
+                              $isEightToNine = $row['repick'];
+                              $targetOfferings = ($isEightToNine && (int) $row['to_section'] > 0) ? subjectOfferingsLoad($db, $toSession, (int) $row['to_class'], subjectOfferingSectionKey($classSettings[(int) $row['to_class']]['has_division'] ?? false, (int) $row['to_section'])) : [];
                               $checked = $in === [] ? $row['status'] === 'ready' : $row['selected'];
                             ?>
                             <tr class="bp-row-<?= h($row['status']) ?>">

@@ -2,7 +2,8 @@
 declare(strict_types=1);
 
 /**
- * Pure (database-free) rules for class 6-10 subject assignment and promotion.
+ * Pure (database-free) rules for subject assignment and promotion. Nothing here depends on a class number or subject name,
+ * so the same engine serves schools, madrasas, colleges and kindergartens.
  *
  * An offering is: ['id' => class_subject_id, 'name' => string, 'rule_type' => compulsory|religion|pick_one|fourth|continuous,
  *                  'rule_group' => string, 'religion' => string]
@@ -27,26 +28,8 @@ function subjectRuleNormalizeName(string $name): string
     return preg_replace('/\s+/u', ' ', mb_strtolower(trim($name))) ?? '';
 }
 
-/** Class number 6-10 from a class name such as "Six", "Class 7" or "৮". */
-function subjectRuleClassNumber(string $className): int
-{
-    $name = strtr(mb_strtolower(trim($className)), ['০' => '0', '১' => '1', '২' => '2', '৩' => '3', '৪' => '4', '৫' => '5', '৬' => '6', '৭' => '7', '৮' => '8', '৯' => '9']);
-    foreach (['six' => 6, 'seven' => 7, 'eight' => 8, 'nine' => 9, 'ten' => 10] as $word => $number) {
-        if (str_contains($name, $word)) {
-            return $number;
-        }
-    }
-    if (preg_match('/\b(10|[6-9])\b/', $name, $match) === 1) {
-        return (int) $match[1];
-    }
-
-    return 0;
-}
-
-function subjectRuleHasSection(int $classNumber): bool
-{
-    return $classNumber >= 9;
-}
+/** Promotion modes configured per class: carry = keep religion/pick/fourth subjects, repick = student chooses again. */
+const SUBJECT_PROMOTE_MODES = ['carry', 'repick'];
 
 /** Same religion text, or an offering that is open to every religion. */
 function subjectRuleReligionMatches(string $offeringReligion, string $studentReligion): bool
@@ -170,30 +153,22 @@ function subjectRuleAutoAssignments(array $offerings, string $studentReligion): 
 /**
  * Promotion plan for one student.
  *
- * @param array{from:int,passed:bool,religion:string,current:list<array<string,mixed>>,choices?:array<string,int>,fourth?:int} $student
- *        choices = pick_one group => class_subject_id, fourth = class_subject_id (used when the student re-picks, i.e. 8 -> 9)
+ * @param array{passed:bool,repick?:bool,religion:string,current:list<array<string,mixed>>,choices?:array<string,int>,fourth?:int} $student
+ *        repick = the student chooses pick_one/fourth subjects again (class setting "repick", applies only when passed);
+ *        choices = pick_one group => class_subject_id, fourth = class_subject_id (used when repick is true)
  * @param list<array<string,mixed>> $targetOfferings offerings of the target class/section/session
- * @return array{status:string,reason:string,target_class:int,assignments:list<array<string,mixed>>,added:list<string>,removed:list<string>}
+ * @return array{status:string,reason:string,assignments:list<array<string,mixed>>,added:list<string>,removed:list<string>}
  */
 function subjectRulePlanPromotion(array $student, array $targetOfferings): array
 {
-    $from = (int) $student['from'];
     $passed = (bool) $student['passed'];
-    $targetClass = $passed ? $from + 1 : $from;
-    $plan = ['status' => 'ready', 'reason' => '', 'target_class' => $targetClass, 'assignments' => [], 'added' => [], 'removed' => []];
+    $plan = ['status' => 'ready', 'reason' => '', 'assignments' => [], 'added' => [], 'removed' => []];
 
-    if ($passed && $from >= 10) {
-        return ['status' => 'blocked', 'reason' => 'দশম শ্রেণির উত্তীর্ণ শিক্ষার্থী এসএসসি ব্যাচ থেকে সম্পন্ন হবে'] + $plan;
-    }
-    if ($from < 6 || $from > 10) {
-        return ['status' => 'blocked', 'reason' => 'শ্রেণি ৬–১০ এর বাইরে'] + $plan;
-    }
     if ($targetOfferings === []) {
         return ['status' => 'incomplete', 'reason' => 'লক্ষ্য শ্রেণি/শিক্ষাবর্ষের বিষয় তালিকা তৈরি হয়নি'] + $plan;
     }
 
-    // 8 -> 9 re-picks; every other transition keeps the previous elective choices.
-    $repick = $passed && $from === 8;
+    $repick = $passed && !empty($student['repick']);
     $current = (array) $student['current'];
     $assignments = subjectRuleAutoAssignments($targetOfferings, (string) $student['religion']);
 
