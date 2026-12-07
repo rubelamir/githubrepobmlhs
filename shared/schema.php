@@ -102,6 +102,73 @@ function ensureSubjectRosterStorage(PDO $db): void
     );
 }
 
+function ensureSubjectPromotionSchema(PDO $db): void
+{
+    $db->exec(
+        "CREATE TABLE IF NOT EXISTS subject_offerings (
+            id INT AUTO_INCREMENT PRIMARY KEY,
+            session_year VARCHAR(20) NOT NULL,
+            class_id INT NOT NULL,
+            section_id INT NOT NULL DEFAULT 0,
+            class_subject_id INT NOT NULL,
+            rule_type VARCHAR(20) NOT NULL,
+            rule_group VARCHAR(40) NOT NULL DEFAULT '',
+            religion VARCHAR(20) NOT NULL DEFAULT '',
+            UNIQUE KEY uniq_subject_offering (session_year, class_id, section_id, class_subject_id, rule_type, rule_group),
+            KEY idx_subject_offering_scope (session_year, class_id, section_id)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4"
+    );
+    $db->exec(
+        "CREATE TABLE IF NOT EXISTS student_subject_assignments (
+            id INT AUTO_INCREMENT PRIMARY KEY,
+            student_id INT NOT NULL,
+            session_year VARCHAR(20) NOT NULL,
+            class_id INT NOT NULL,
+            section_id INT NOT NULL DEFAULT 0,
+            class_subject_id INT NOT NULL,
+            role VARCHAR(20) NOT NULL,
+            rule_group VARCHAR(40) NOT NULL DEFAULT '',
+            source VARCHAR(20) NOT NULL DEFAULT 'manual',
+            batch_id INT DEFAULT NULL,
+            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+            UNIQUE KEY uniq_student_assignment (student_id, session_year, class_id, class_subject_id),
+            KEY idx_assignment_student (student_id, session_year),
+            KEY idx_assignment_batch (batch_id)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4"
+    );
+    $db->exec(
+        "CREATE TABLE IF NOT EXISTS promotion_batches (
+            id INT AUTO_INCREMENT PRIMARY KEY,
+            from_session VARCHAR(20) NOT NULL,
+            to_session VARCHAR(20) NOT NULL,
+            from_class INT NOT NULL,
+            from_section INT NOT NULL DEFAULT 0,
+            exam_id INT NOT NULL DEFAULT 0,
+            status VARCHAR(12) NOT NULL DEFAULT 'active',
+            created_by VARCHAR(40) NOT NULL DEFAULT '',
+            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+            undone_by VARCHAR(40) NOT NULL DEFAULT '',
+            undone_at DATETIME DEFAULT NULL,
+            KEY idx_promotion_batch_status (status, created_at)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4"
+    );
+    $db->exec(
+        "CREATE TABLE IF NOT EXISTS promotion_batch_items (
+            id INT AUTO_INCREMENT PRIMARY KEY,
+            batch_id INT NOT NULL,
+            student_id INT NOT NULL,
+            outcome VARCHAR(8) NOT NULL,
+            from_session VARCHAR(20) NOT NULL,
+            from_class INT NOT NULL,
+            before_json TEXT NOT NULL,
+            after_json TEXT NOT NULL,
+            promotion_id INT DEFAULT NULL,
+            KEY idx_batch_item_batch (batch_id),
+            KEY idx_batch_item_student (student_id, from_session, from_class)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4"
+    );
+}
+
 function ensureIndex(PDO $db, string $table, string $indexName, array $columns): void
 {
     if (!tableExists($db, $table)) {
@@ -235,6 +302,7 @@ function ensureSchoolSchema(PDO $db): void
     ensureContactMessagesTable($db);
     ensureHistoryTimelineTable($db);
     ensureSubjectRosterStorage($db);
+    ensureSubjectPromotionSchema($db);
     ensureStudentRegistrationColumn($db);
     if (!function_exists('ensureAdmissionMobileOtpTable')) {
         require_once __DIR__ . '/admission-otp.php';
