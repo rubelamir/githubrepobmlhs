@@ -212,6 +212,7 @@ function dashboardLinkSections(): array
             $c('promotions', 'bi-graph-up-arrow', 'শ্রেণি উন্নয়ন', 'শিক্ষার্থীদের পরবর্তী শ্রেণিতে উন্নীত করুন', 'promotions'),
             $c('bulk-promotion', 'bi-people', 'একসাথে উন্নয়ন (৬–১০)', 'বিষয়সহ ব্যাচ উন্নয়ন, পূর্বরূপ ও ফিরিয়ে নেওয়া', 'promotions'),
             $c('subject-assignment', 'bi-diagram-2', 'শিক্ষার্থীর বিষয় ও বিভাগ', 'শিক্ষাবর্ষ অনুযায়ী বিষয় ও বিভাগ বদল', 'subjects'),
+            $c('subject-class-settings', 'bi-sliders', 'শ্রেণি সেটিংস (বিষয়)', 'বিভাগ, উন্নয়নের নিয়ম ও পরবর্তী শ্রেণি', 'subjects'),
             $c('subject-offerings', 'bi-list-check', 'বিষয় নির্ধারণ', 'শিক্ষাবর্ষ, শ্রেণি ও বিভাগ অনুযায়ী বিষয়ের নিয়ম', 'subjects'),
             $c('meritorious-students', 'bi-award', 'কৃতি শিক্ষার্থী', 'কৃতি শিক্ষার্থীদের তালিকা', 'meritorious-students', ['table' => 'meritorious_students', 'unit' => 'জন']),
         ]],
