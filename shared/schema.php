@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/admission-serial.php';
 
-const SCHOOL_SCHEMA_VERSION = 31;
+const SCHOOL_SCHEMA_VERSION = 32;
 
 function schemaMigrationApplied(PDO $db, string $name): bool
 {
@@ -83,6 +83,17 @@ function ensureStudentRegistrationColumn(PDO $db): void
     // Older dumps had NOT NULL without DEFAULT; omitting the column then breaks admissions under strict SQL mode.
     $db->exec("ALTER TABLE `students_info` MODIFY `reg_no` VARCHAR(255) NOT NULL DEFAULT ''");
     recordSchemaMigration($db, 'students_info_reg_no_default_v1');
+}
+
+function dropRetiredSubjectPromotionTables(PDO $db): void
+{
+    if (schemaMigrationApplied($db, 'drop_subject_promotion_tables_v1')) {
+        return;
+    }
+    foreach (['subject_offerings', 'student_subject_assignments', 'promotion_batches', 'promotion_batch_items', 'subject_class_settings'] as $table) {
+        $db->exec('DROP TABLE IF EXISTS `' . $table . '`');
+    }
+    recordSchemaMigration($db, 'drop_subject_promotion_tables_v1');
 }
 
 function ensureSubjectRosterStorage(PDO $db): void
@@ -235,6 +246,7 @@ function ensureSchoolSchema(PDO $db): void
     ensureContactMessagesTable($db);
     ensureHistoryTimelineTable($db);
     ensureSubjectRosterStorage($db);
+    dropRetiredSubjectPromotionTables($db);
     ensureStudentRegistrationColumn($db);
     if (!function_exists('ensureAdmissionMobileOtpTable')) {
         require_once __DIR__ . '/admission-otp.php';
