@@ -638,7 +638,6 @@ function currentScriptPanelModule(): ?string
         'admin-roles' => 'admin-roles',
         'class-teachers' => 'class-teachers',
         'subject-offerings' => 'subjects',
-        'subject-class-settings' => 'subjects',
         'subject-assignment' => 'subjects',
         'bulk-promotion' => 'promotions',
         'academic-api' => null,

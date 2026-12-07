@@ -167,14 +167,6 @@ function ensureSubjectPromotionSchema(PDO $db): void
             KEY idx_batch_item_student (student_id, from_session, from_class)
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4"
     );
-    $db->exec(
-        "CREATE TABLE IF NOT EXISTS subject_class_settings (
-            class_id INT NOT NULL PRIMARY KEY,
-            has_division TINYINT(1) NOT NULL DEFAULT 0,
-            promote_mode VARCHAR(10) NOT NULL DEFAULT 'carry',
-            next_class_id INT NOT NULL DEFAULT 0
-        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4"
-    );
 }
 
 function ensureIndex(PDO $db, string $table, string $indexName, array $columns): void
