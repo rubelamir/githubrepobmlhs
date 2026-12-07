@@ -70,6 +70,8 @@ $byName = static function (array $offerings, string $name, string $type = ''): a
 };
 $asg = static fn (array $o): array => ['id' => $o['id'], 'role' => $o['rule_type'], 'group' => $o['rule_group'], 'name' => $o['name']];
 
+$check('class number', [subjectRuleClassNumber('Six'), subjectRuleClassNumber('Class 10'), subjectRuleClassNumber('Ten'), subjectRuleClassNumber('৮'), subjectRuleClassNumber('Five')], [6, 10, 10, 8, 0]);
+
 // Class 6 student (Islam, Agriculture)
 $c6 = $junior();
 $cur6 = array_merge(subjectRuleAutoAssignments($c6, 'Islam'), [$asg($byName($c6, 'কৃষিশিক্ষা'))]);
@@ -84,8 +86,9 @@ $check('duplicate rejected', count(subjectRuleValidate($c6, $dup, 'Islam')) > 0,
 
 // 6 -> 7: religion and optional kept
 $c7 = $junior();
-$plan = subjectRulePlanPromotion(['passed' => true, 'religion' => 'Islam', 'current' => $cur6], $c7);
+$plan = subjectRulePlanPromotion(['from' => 6, 'passed' => true, 'religion' => 'Islam', 'current' => $cur6], $c7);
 $check('6->7 ready', $plan['status'], 'ready');
+$check('6->7 class', $plan['target_class'], 7);
 $names = array_column($plan['assignments'], 'name');
 $check('6->7 keeps agriculture', in_array('কৃষিশিক্ষা', $names, true) && !in_array('গার্হস্থ্য বিজ্ঞান', $names, true), true);
 $check('6->7 keeps religion', in_array('ইসলাম শিক্ষা', $names, true), true);
@@ -93,22 +96,23 @@ $check('6->7 ids from new class', min(array_column($plan['assignments'], 'id')) 
 $check('6->7 nothing added/removed', [$plan['added'], $plan['removed']], [[], []]);
 
 // 6 -> 7 with no target list
-$check('empty target incomplete', subjectRulePlanPromotion(['passed' => true, 'religion' => 'Islam', 'current' => $cur6], [])['status'], 'incomplete');
+$check('empty target incomplete', subjectRulePlanPromotion(['from' => 6, 'passed' => true, 'religion' => 'Islam', 'current' => $cur6], [])['status'], 'incomplete');
 
 // Failed: same class, new session list
 $c6new = $junior();
-$fail = subjectRulePlanPromotion(['passed' => false, 'religion' => 'Islam', 'current' => $cur6], $c6new);
+$fail = subjectRulePlanPromotion(['from' => 6, 'passed' => false, 'religion' => 'Islam', 'current' => $cur6], $c6new);
 $check('fail ready', $fail['status'], 'ready');
+$check('fail same class', $fail['target_class'], 6);
 $check('fail new ids', min(array_column($fail['assignments'], 'id')) >= $c6new[0]['id'], true);
 
 // 8 -> 9: needs picks
 $c8 = $junior();
 $cur8 = array_merge(subjectRuleAutoAssignments($c8, 'Hindu'), [$asg($byName($c8, 'গার্হস্থ্য বিজ্ঞান'))]);
 $sci = $senior('science');
-$p = subjectRulePlanPromotion(['repick' => true, 'passed' => true, 'religion' => 'Hindu', 'current' => $cur8], $sci);
+$p = subjectRulePlanPromotion(['from' => 8, 'passed' => true, 'religion' => 'Hindu', 'current' => $cur8], $sci);
 $check('8->9 incomplete without picks', $p['status'], 'incomplete');
 $p = subjectRulePlanPromotion([
-    'repick' => true, 'passed' => true, 'religion' => 'Hindu', 'current' => $cur8,
+    'from' => 8, 'passed' => true, 'religion' => 'Hindu', 'current' => $cur8,
     'choices' => ['বিভাগ' => $byName($sci, 'জীববিজ্ঞান', 'pick_one')['id']],
     'fourth' => $byName($sci, 'উচ্চতর গণিত', 'fourth')['id'],
 ], $sci);
@@ -117,7 +121,7 @@ $check('8->9 hindu religion', in_array('হিন্দু ধর্ম শি�
 $check('8->9 removed continuous', in_array('শারীরিক শিক্ষা', $p['removed'], true), true);
 $check('8->9 added physics', in_array('পদার্থ', $p['added'], true), true);
 $bad = subjectRulePlanPromotion([
-    'repick' => true, 'passed' => true, 'religion' => 'Hindu', 'current' => $cur8,
+    'from' => 8, 'passed' => true, 'religion' => 'Hindu', 'current' => $cur8,
     'choices' => ['বিভাগ' => $byName($sci, 'জীববিজ্ঞান', 'pick_one')['id']],
     'fourth' => $byName($sci, 'জীববিজ্ঞান', 'fourth')['id'],
 ], $sci);
@@ -126,7 +130,7 @@ $check('same subject as pick and 4th rejected', $bad['status'], 'incomplete');
 // Humanities 8 -> 9
 $hum = $senior('humanities');
 $ph = subjectRulePlanPromotion([
-    'repick' => true, 'passed' => true, 'religion' => 'Hindu', 'current' => $cur8,
+    'from' => 8, 'passed' => true, 'religion' => 'Hindu', 'current' => $cur8,
     'choices' => ['বিভাগ' => $byName($hum, 'পৌরনীতি')['id']],
     'fourth' => $byName($hum, 'কৃষিশিক্ষা', 'fourth')['id'],
 ], $hum);
@@ -134,18 +138,20 @@ $check('8->9 humanities ready', $ph['status'], 'ready');
 
 // 9 -> 10 keeps everything
 $sci10 = $senior('science');
-$p10 = subjectRulePlanPromotion(['passed' => true, 'religion' => 'Hindu', 'current' => $p['assignments']], $sci10);
+$p10 = subjectRulePlanPromotion(['from' => 9, 'passed' => true, 'religion' => 'Hindu', 'current' => $p['assignments']], $sci10);
 $check('9->10 ready', $p10['status'], 'ready');
+$check('9->10 class', $p10['target_class'], 10);
 $check('9->10 same subjects', [$p10['added'], $p10['removed']], [[], []]);
 $check('9->10 same names', array_column($p10['assignments'], 'name') === array_column($p10['assignments'], 'name') && count($p10['assignments']) === count($p['assignments']), true);
 $k = static function (array $rows): array { $n = array_map(static fn ($r) => $r['role'] . ':' . $r['name'], $rows); sort($n); return $n; };
 $check('9->10 identical roles', $k($p10['assignments']), $k($p['assignments']));
 // 9 -> 10 into a different division is not carried
-$p10b = subjectRulePlanPromotion(['passed' => true, 'religion' => 'Hindu', 'current' => $p['assignments']], $hum);
+$p10b = subjectRulePlanPromotion(['from' => 9, 'passed' => true, 'religion' => 'Hindu', 'current' => $p['assignments']], $hum);
 $check('9->10 other division incomplete', $p10b['status'], 'incomplete');
 
 // Class 10 pass is handled by SSC flow
-$check('10 fail ok', subjectRulePlanPromotion(['passed' => false, 'religion' => 'Hindu', 'current' => $p10['assignments']], $senior('science'))['status'], 'ready');
+$check('10 pass blocked', subjectRulePlanPromotion(['from' => 10, 'passed' => true, 'religion' => 'Islam', 'current' => []], $sci10)['status'], 'blocked');
+$check('10 fail ok', subjectRulePlanPromotion(['from' => 10, 'passed' => false, 'religion' => 'Hindu', 'current' => $p10['assignments']], $senior('science'))['status'], 'ready');
 
 if ($failures !== []) {
     fwrite(STDERR, implode(PHP_EOL, $failures) . PHP_EOL);

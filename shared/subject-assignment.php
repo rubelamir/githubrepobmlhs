@@ -3,66 +3,38 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/subject-rules.php';
 
-/**
- * Per-class subject settings. Missing rows fall back to sensible defaults so a fresh copy of the site works without setup:
- * has_division = the class has sections, promote_mode = carry, next class = the following class in the class order.
- *
- * @return array<int,array{has_division:bool,promote_mode:string,next_class_id:int,saved:bool}>
- */
-function subjectClassSettings(PDO $db): array
+/** @return array<int,int> class id => class number (6-10 only) */
+function subjectClassNumbers(PDO $db): array
 {
-    $classes = schoolClasses($db);
-    $saved = [];
-    if (tableExists($db, 'subject_class_settings')) {
-        foreach (fetchRows($db, 'SELECT * FROM subject_class_settings') as $row) {
-            $saved[(int) $row['class_id']] = $row;
+    $map = [];
+    foreach (schoolClasses($db) as $class) {
+        $number = subjectRuleClassNumber((string) ($class['class_name'] ?? ''));
+        if ($number === 0) {
+            $number = subjectRuleClassNumber((string) ($class['class_name_ban'] ?? ''));
+        }
+        if ($number >= 6 && $number <= 10) {
+            $map[(int) $class['id']] = $number;
         }
     }
-    $settings = [];
-    foreach ($classes as $index => $class) {
-        $classId = (int) $class['id'];
-        if (isset($saved[$classId])) {
-            $settings[$classId] = [
-                'has_division' => (int) $saved[$classId]['has_division'] === 1,
-                'promote_mode' => in_array($saved[$classId]['promote_mode'], SUBJECT_PROMOTE_MODES, true) ? (string) $saved[$classId]['promote_mode'] : 'carry',
-                'next_class_id' => (int) $saved[$classId]['next_class_id'],
-                'saved' => true,
-            ];
-            continue;
+
+    return $map;
+}
+
+function subjectClassIdByNumber(PDO $db, int $number): int
+{
+    foreach (subjectClassNumbers($db) as $classId => $classNumber) {
+        if ($classNumber === $number) {
+            return $classId;
         }
-        $settings[$classId] = [
-            'has_division' => schoolSections($db, $classId) !== [],
-            'promote_mode' => 'carry',
-            'next_class_id' => isset($classes[$index + 1]) ? (int) $classes[$index + 1]['id'] : 0,
-            'saved' => false,
-        ];
     }
 
-    return $settings;
+    return 0;
 }
 
-function subjectClassSettingsSave(PDO $db, int $classId, bool $hasDivision, string $mode, int $nextClassId): void
+/** Offering rows are keyed by section only for classes 9-10; 6-8 always use section 0. */
+function subjectOfferingSectionKey(int $classNumber, int $sectionId): int
 {
-    $valid = array_map(static fn (array $c): int => (int) $c['id'], schoolClasses($db));
-    if (!in_array($classId, $valid, true)) {
-        throw new RuntimeException('শ্রেণি পাওয়া যায়নি।');
-    }
-    if (!in_array($mode, SUBJECT_PROMOTE_MODES, true)) {
-        throw new RuntimeException('উন্নয়নের নিয়ম সঠিক নয়।');
-    }
-    if ($nextClassId !== 0 && (!in_array($nextClassId, $valid, true) || $nextClassId === $classId)) {
-        throw new RuntimeException('পরবর্তী শ্রেণি সঠিক নয়।');
-    }
-    $db->prepare(
-        'INSERT INTO subject_class_settings (class_id, has_division, promote_mode, next_class_id) VALUES (:c, :d, :m, :n)
-         ON DUPLICATE KEY UPDATE has_division = VALUES(has_division), promote_mode = VALUES(promote_mode), next_class_id = VALUES(next_class_id)'
-    )->execute(['c' => $classId, 'd' => $hasDivision ? 1 : 0, 'm' => $mode, 'n' => $nextClassId]);
-}
-
-/** Offering rows are keyed by section only for classes that have divisions; the others always use section 0. */
-function subjectOfferingSectionKey(bool $hasDivision, int $sectionId): int
-{
-    return $hasDivision ? max(0, $sectionId) : 0;
+    return subjectRuleHasSection($classNumber) ? max(0, $sectionId) : 0;
 }
 
 function subjectOfferingsLoad(PDO $db, string $session, int $classId, int $sectionKey): array
@@ -128,7 +100,7 @@ function subjectOfferingsSave(PDO $db, string $session, int $classId, int $secti
 }
 
 /** Suggested rows from the legacy class_subjects flags (religion, choice group, optional). */
-function subjectOfferingsDerive(PDO $db, int $classId, int $sectionKey): array
+function subjectOfferingsDerive(PDO $db, int $classId, int $sectionKey, int $classNumber): array
 {
     $rows = [];
     foreach (classSubjects($db, $classId, $sectionKey) as $subject) {
@@ -141,6 +113,8 @@ function subjectOfferingsDerive(PDO $db, int $classId, int $sectionKey): array
             $type = 'pick_one';
         } elseif ((int) ($subject['is_optional'] ?? 0) === 1) {
             $type = 'fourth';
+        } elseif ($classNumber <= 8 && preg_match('/শারীরিক|চারু|কারুকলা|কর্ম ও জীবন|physical|arts|work and life|work & life/iu', $name) === 1) {
+            $type = 'continuous';
         } else {
             $type = 'compulsory';
         }
@@ -151,7 +125,7 @@ function subjectOfferingsDerive(PDO $db, int $classId, int $sectionKey): array
 }
 
 /** Copy the most recent earlier session's offerings, or derive them from class_subjects when none exist. */
-function subjectOfferingsGenerate(PDO $db, string $session, int $classId, int $sectionKey): string
+function subjectOfferingsGenerate(PDO $db, string $session, int $classId, int $sectionKey, int $classNumber): string
 {
     $previous = fetchRows(
         $db,
@@ -164,7 +138,7 @@ function subjectOfferingsGenerate(PDO $db, string $session, int $classId, int $s
         ], subjectOfferingsLoad($db, (string) $previous[0]['session_year'], $classId, $sectionKey));
         $source = $previous[0]['session_year'] . ' শিক্ষাবর্ষ থেকে';
     } else {
-        $rows = subjectOfferingsDerive($db, $classId, $sectionKey);
+        $rows = subjectOfferingsDerive($db, $classId, $sectionKey, $classNumber);
         $source = 'বিদ্যমান বিষয় তালিকা থেকে';
     }
     if ($rows === []) {
@@ -218,9 +192,9 @@ function subjectAssignmentsEffective(PDO $db, int $studentId, string $session, i
  * Validate and store one student's subjects for a session/class. Other sessions are never touched.
  * Throws RuntimeException with Bengali messages when the rules are not met.
  */
-function subjectAssignmentsStore(PDO $db, int $studentId, string $session, int $classId, int $sectionId, bool $hasDivision, string $religion, array $assignments, string $source = 'manual', ?int $batchId = null): void
+function subjectAssignmentsStore(PDO $db, int $studentId, string $session, int $classId, int $sectionId, int $classNumber, string $religion, array $assignments, string $source = 'manual', ?int $batchId = null): void
 {
-    $sectionKey = subjectOfferingSectionKey($hasDivision, $sectionId);
+    $sectionKey = subjectOfferingSectionKey($classNumber, $sectionId);
     $offerings = subjectOfferingsLoad($db, $session, $classId, $sectionKey);
     if ($offerings === []) {
         throw new RuntimeException($session . ' শিক্ষাবর্ষের এই শ্রেণি/বিভাগের বিষয় তালিকা তৈরি করা হয়নি।');
@@ -299,7 +273,7 @@ function subjectPromotionSuggestOutcome(PDO $db, array $student, array $assignme
     return 'pass';
 }
 
-function subjectPromotionTargetSection(PDO $db, int $fromClass, string $fromSection, int $toClass, array $input): array
+function subjectPromotionTargetSection(PDO $db, int $fromClass, string $fromSection, int $toClass, int $toNumber, array $input): array
 {
     $sections = schoolSections($db, $toClass);
     if ($sections === []) {
@@ -340,9 +314,10 @@ function subjectPromotionTargetSection(PDO $db, int $fromClass, string $fromSect
  */
 function subjectPromotionBuildRows(PDO $db, string $fromSession, string $toSession, int $fromClass, int $fromSection, int $examId, array $inputs): array
 {
-    $settings = subjectClassSettings($db);
-    if (!isset($settings[$fromClass])) {
-        throw new RuntimeException('শ্রেণি পাওয়া যায়নি।');
+    $numbers = subjectClassNumbers($db);
+    $fromNumber = $numbers[$fromClass] ?? 0;
+    if ($fromNumber === 0) {
+        throw new RuntimeException('শুধু ৬ষ্ঠ–১০ম শ্রেণির জন্য প্রযোজ্য।');
     }
     if (preg_match('/^\d{4}$/', $fromSession) !== 1 || preg_match('/^\d{4}$/', $toSession) !== 1 || $fromSession === $toSession) {
         throw new RuntimeException('বর্তমান ও নতুন শিক্ষাবর্ষ আলাদা ও সঠিক হতে হবে।');
@@ -351,9 +326,9 @@ function subjectPromotionBuildRows(PDO $db, string $fromSession, string $toSessi
     $rows = [];
     $cache = [];
     $planned = [];
-    $offeringsFor = static function (int $classId, int $sectionId, string $session) use ($db, $settings, &$cache): array {
-        $sectionKey = subjectOfferingSectionKey($settings[$classId]['has_division'] ?? false, $sectionId);
-        return $cache[$session . '|' . $classId . '|' . $sectionKey] ??= subjectOfferingsLoad($db, $session, $classId, $sectionKey);
+    $offeringsFor = static function (int $classId, int $number, int $sectionId, string $session) use ($db, &$cache): array {
+        $key = $session . '|' . $classId . '|' . subjectOfferingSectionKey($number, $sectionId);
+        return $cache[$key] ??= subjectOfferingsLoad($db, $session, $classId, subjectOfferingSectionKey($number, $sectionId));
     };
     foreach ($students as $student) {
         $studentId = (int) $student['id'];
@@ -361,14 +336,14 @@ function subjectPromotionBuildRows(PDO $db, string $fromSession, string $toSessi
         $student['cls'] = $fromClass;
         $student['session_year'] = $fromSession;
         $religion = (string) ($student['religion'] ?? '');
-        $currentOfferings = $offeringsFor($fromClass, (int) $student['sections'], $fromSession);
+        $currentOfferings = $offeringsFor($fromClass, $fromNumber, (int) $student['sections'], $fromSession);
         $current = subjectAssignmentsEffective($db, $studentId, $fromSession, $fromClass, $currentOfferings, $religion);
         $suggested = subjectPromotionSuggestOutcome($db, $student, $current, $examId);
         $outcome = in_array($input['outcome'] ?? '', ['pass', 'fail'], true) ? (string) $input['outcome'] : $suggested;
         $row = [
             'student' => $student, 'current' => $current, 'suggested' => $suggested, 'outcome' => $outcome, 'input' => $input,
             'status' => 'incomplete', 'reason' => '', 'plan' => null, 'to_class' => 0, 'to_section' => '', 'to_roll' => '', 'selected' => !empty($input['selected']),
-            'already' => false, 'repick' => false,
+            'already' => false,
         ];
         $already = fetchRows(
             $db,
@@ -388,33 +363,31 @@ function subjectPromotionBuildRows(PDO $db, string $fromSession, string $toSessi
             $rows[] = $row;
             continue;
         }
-        $nextClass = (int) $settings[$fromClass]['next_class_id'];
-        if ($outcome === 'pass' && $nextClass < 1) {
+        $toNumber = $outcome === 'pass' ? $fromNumber + 1 : $fromNumber;
+        if ($outcome === 'pass' && $fromNumber >= 10) {
             $row['status'] = 'blocked';
-            $row['reason'] = 'এটি শেষ শ্রেণি; উত্তীর্ণ শিক্ষার্থীকে পাস-আউট/সমাপনী প্রক্রিয়ায় সম্পন্ন করুন';
+            $row['reason'] = 'দশম শ্রেণির পাস শিক্ষার্থী এসএসসি ব্যাচ থেকে সম্পন্ন করুন';
             $rows[] = $row;
             continue;
         }
-        $toClass = $outcome === 'pass' ? $nextClass : $fromClass;
-        if (!isset($settings[$toClass])) {
+        $toClass = $toNumber === $fromNumber ? $fromClass : subjectClassIdByNumber($db, $toNumber);
+        if ($toClass < 1) {
             $row['reason'] = 'গন্তব্য শ্রেণি পাওয়া যায়নি';
             $rows[] = $row;
             continue;
         }
-        // The student picks the division and elective subjects again only when the class is set to "repick".
-        $repick = $outcome === 'pass' && $settings[$fromClass]['promote_mode'] === 'repick';
-        [$toSection, $sectionError] = subjectPromotionTargetSection($db, $fromClass, (string) $student['sections'], $toClass, $repick ? $input : []);
+        // Division is re-picked only when moving 8 -> 9; otherwise the section follows the student.
+        [$toSection, $sectionError] = subjectPromotionTargetSection($db, $fromClass, (string) $student['sections'], $toClass, $toNumber, $outcome === 'pass' && $fromNumber === 8 ? $input : []);
         $row['to_class'] = $toClass;
         $row['to_section'] = $toSection;
-        $row['repick'] = $repick;
         if ($sectionError !== '') {
             $row['reason'] = $sectionError;
             $rows[] = $row;
             continue;
         }
-        $toOfferings = $offeringsFor($toClass, (int) $toSection, $toSession);
+        $toOfferings = $offeringsFor($toClass, $toNumber, (int) $toSection, $toSession);
         $plan = subjectRulePlanPromotion([
-            'passed' => $outcome === 'pass', 'repick' => $repick, 'religion' => $religion, 'current' => $current,
+            'from' => $fromNumber, 'passed' => $outcome === 'pass', 'religion' => $religion, 'current' => $current,
             'choices' => (array) ($input['choices'] ?? []), 'fourth' => (int) ($input['fourth'] ?? 0),
         ], $toOfferings);
         $row['plan'] = $plan;
@@ -455,7 +428,7 @@ function subjectPromotionExecute(PDO $db, string $fromSession, string $toSession
             throw new RuntimeException(($row['student']['name_ban'] ?: $row['student']['name_eng']) . ': ' . ($row['reason'] ?: 'তথ্য অসম্পূর্ণ'));
         }
     }
-    $settings = subjectClassSettings($db);
+    $numbers = subjectClassNumbers($db);
     $db->beginTransaction();
     try {
         $db->prepare('INSERT INTO promotion_batches (from_session, to_session, from_class, from_section, exam_id, created_by) VALUES (:fs, :ts, :fc, :fsec, :exam, :by)')
@@ -486,7 +459,7 @@ function subjectPromotionExecute(PDO $db, string $fromSession, string $toSession
             ]);
             $promotionId = (int) $db->lastInsertId();
             recordStudentClassPromotionEnrollments($db, ['student_id' => $studentId] + $before, $after, 'class');
-            subjectAssignmentsStore($db, $studentId, $toSession, $toClass, (int) $after['sections'], $settings[$toClass]['has_division'] ?? false, (string) ($student['religion'] ?? ''), $row['plan']['assignments'], 'promotion', $batchId);
+            subjectAssignmentsStore($db, $studentId, $toSession, $toClass, (int) $after['sections'], $numbers[$toClass] ?? 0, (string) ($student['religion'] ?? ''), $row['plan']['assignments'], 'promotion', $batchId);
             $item->execute(['batch' => $batchId, 'student' => $studentId, 'outcome' => $row['outcome'], 'fs' => $fromSession, 'fc' => $fromClass, 'before' => json_encode($before), 'after' => json_encode($after), 'promotion' => $promotionId]);
             $count++;
         }

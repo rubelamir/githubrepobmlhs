@@ -13,22 +13,22 @@ $sessionYear = trim((string) ($_REQUEST['session_year'] ?? date('Y')));
 if (preg_match('/^\d{4}$/', $sessionYear) !== 1) {
     $sessionYear = (string) date('Y');
 }
-$classSettings = subjectClassSettings($db);
-$classes = schoolClasses($db);
+$classNumbers = subjectClassNumbers($db);
+$classes = array_values(array_filter(schoolClasses($db), static fn (array $c): bool => isset($classNumbers[(int) $c['id']])));
 $classId = (int) ($_REQUEST['cls'] ?? 0);
-if (!isset($classSettings[$classId])) {
+if (!isset($classNumbers[$classId])) {
     $classId = 0;
 }
-$hasDivision = $classSettings[$classId]['has_division'] ?? false;
-$sections = ($classId > 0 && $hasDivision) ? schoolSections($db, $classId) : [];
+$classNumber = $classNumbers[$classId] ?? 0;
+$sections = ($classId > 0 && subjectRuleHasSection($classNumber)) ? schoolSections($db, $classId) : [];
 $sectionId = (int) ($_REQUEST['sections'] ?? 0);
-if ($hasDivision && $sectionId === 0 && $sections !== []) {
+if (subjectRuleHasSection($classNumber) && $sectionId === 0 && $sections !== []) {
     $sectionId = (int) $sections[0]['id'];
 }
 $studentId = (int) ($_REQUEST['student'] ?? 0);
 $listUrl = 'subject-assignment.php?' . http_build_query(['session_year' => $sessionYear, 'cls' => $classId, 'sections' => $sectionId]);
 
-$students = $classId > 0 ? classSectionStudents($db, $classId, $hasDivision ? $sectionId : 0, $sessionYear) : [];
+$students = $classId > 0 ? classSectionStudents($db, $classId, subjectRuleHasSection($classNumber) ? $sectionId : 0, $sessionYear) : [];
 $student = null;
 foreach ($students as $row) {
     if ((int) $row['id'] === $studentId) {
@@ -42,14 +42,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             throw new RuntimeException('শিক্ষার্থী পাওয়া যায়নি।');
         }
         $religion = (string) ($student['religion'] ?? '');
-        $targetSection = $hasDivision ? (int) ($_POST['division'] ?? $sectionId) : 0;
-        if ($hasDivision) {
+        $targetSection = subjectRuleHasSection($classNumber) ? (int) ($_POST['division'] ?? $sectionId) : 0;
+        if (subjectRuleHasSection($classNumber)) {
             $valid = array_map(static fn (array $s): int => (int) $s['id'], $sections);
             if (!in_array($targetSection, $valid, true)) {
                 throw new RuntimeException('বিভাগ সঠিক নয়।');
             }
         }
-        $offerings = subjectOfferingsLoad($db, $sessionYear, $classId, subjectOfferingSectionKey($hasDivision, $targetSection));
+        $offerings = subjectOfferingsLoad($db, $sessionYear, $classId, subjectOfferingSectionKey($classNumber, $targetSection));
         $assignments = subjectRuleAutoAssignments($offerings, $religion);
         $byId = [];
         foreach ($offerings as $offering) {
@@ -71,7 +71,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $assignments[] = ['id' => $fourthId, 'role' => 'fourth', 'group' => '', 'name' => (string) $offering['name']];
         }
         $db->beginTransaction();
-        if ($hasDivision && $targetSection !== $sectionId) {
+        if (subjectRuleHasSection($classNumber) && $targetSection !== $sectionId) {
             $roll = (string) $student['cls_roll'];
             assertActiveStudentRollAvailable($db, $classId, $sessionYear, (string) $targetSection, $roll, $studentId);
             completeStudentEnrollmentPeriod($db, $studentId, $sessionYear, $classId, $sectionId, $roll, 'completed', 'Division changed');
@@ -79,7 +79,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             openStudentEnrollmentPeriod($db, $studentId, $sessionYear, $classId, $targetSection, $roll, 'division_change');
             writeAuditLog($db, 'division_change', 'student', $studentId, "section {$sectionId} -> {$targetSection}, session {$sessionYear}");
         }
-        subjectAssignmentsStore($db, $studentId, $sessionYear, $classId, $targetSection, $hasDivision, $religion, $assignments, 'manual');
+        subjectAssignmentsStore($db, $studentId, $sessionYear, $classId, $targetSection, $classNumber, $religion, $assignments, 'manual');
         $db->commit();
         writeAuditLog($db, 'save', 'student_subject_assignments', $studentId, "session {$sessionYear} class {$classId}");
         redirectWithMessage($listUrl, 'success', 'বিষয় সেভ হয়েছে।');
@@ -91,7 +91,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 
-$sectionKey = subjectOfferingSectionKey($hasDivision, $sectionId);
+$sectionKey = subjectOfferingSectionKey($classNumber, $sectionId);
 $offerings = $classId > 0 ? subjectOfferingsLoad($db, $sessionYear, $classId, $sectionKey) : [];
 $status = [];
 if ($student === null && $offerings !== []) {
@@ -107,8 +107,8 @@ $editDivision = $sectionId;
 $editOfferings = $offerings;
 $editCurrent = [];
 if ($student !== null) {
-    $editDivision = $hasDivision ? (int) ($_GET['division'] ?? $sectionId) : 0;
-    $editOfferings = subjectOfferingsLoad($db, $sessionYear, $classId, subjectOfferingSectionKey($hasDivision, $editDivision));
+    $editDivision = subjectRuleHasSection($classNumber) ? (int) ($_GET['division'] ?? $sectionId) : 0;
+    $editOfferings = subjectOfferingsLoad($db, $sessionYear, $classId, subjectOfferingSectionKey($classNumber, $editDivision));
     $editCurrent = subjectAssignmentsEffective($db, $studentId, $sessionYear, $classId, $offerings, (string) ($student['religion'] ?? ''));
 }
 $chosenNames = [];
@@ -208,7 +208,7 @@ include __DIR__ . '/../includes/layout-head.php';
               <div class="card stat-card">
                 <div class="card-body">
                   <h5><?= h((string) $student['cls_roll']) ?> — <?= h((string) ($student['name_ban'] ?: $student['name_eng'])) ?> <small class="text-secondary">(<?= h((string) ($student['religion'] ?? 'ধর্ম নেই')) ?>)</small></h5>
-                  <?php if ($hasDivision): ?>
+                  <?php if (subjectRuleHasSection($classNumber)): ?>
                     <form method="get" class="row g-2 mb-3">
                       <input type="hidden" name="session_year" value="<?= h($sessionYear) ?>">
                       <input type="hidden" name="cls" value="<?= $classId ?>">

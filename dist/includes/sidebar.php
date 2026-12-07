@@ -15,7 +15,7 @@ function navActive(string $name, string $active): string
 $academicPages = ['students', 'student-form', 'student-import', 'student-profile', 'student-profiles', 'student-details-list', 'admissions', 'admission-tokens', 'attendance', 'student-attendance-report', 'promotions', 'bulk-promotion', 'subject-assignment', 'results', 'subject-choices', 'result-publication', 'tabulation-sheet', 'routine', 'exam-routine', 'admit-card', 'id-cards', 'seat-level', 'testimonials', 'ssc-batch-data', 'certificates'];
 $academicOpen = in_array($active, $academicPages, true);
 require_once dirname(__DIR__, 2) . '/shared/Accounting/bootstrap.php';
-$structureOpen = in_array($active, ['classes', 'sections', 'subjects', 'subject-offerings', 'subject-class-settings', 'exams', 'periods'], true) || accCurrentPage() === 'petty-cash';
+$structureOpen = in_array($active, ['classes', 'sections', 'subjects', 'subject-offerings', 'exams', 'periods'], true) || accCurrentPage() === 'petty-cash';
 $can = static fn (string $module): bool => canAccessModule($module);
 $showPettyCash = false;
 try {
@@ -133,7 +133,6 @@ $showWebsite = $can('nav-menus') || $can('notices') || $can('headlines') || $can
                   <?php if ($can('classes')): ?><li class="nav-item"><a href="<?= $basePath ?>pages/classes.php" class="nav-link<?= navActive('classes', $active) ?>"><i class="nav-icon bi bi-layers"></i><p>Classes</p></a></li><?php endif; ?>
                   <?php if ($can('sections')): ?><li class="nav-item"><a href="<?= $basePath ?>pages/sections.php" class="nav-link<?= navActive('sections', $active) ?>"><i class="nav-icon bi bi-columns-gap"></i><p>Sections / Groups</p></a></li><?php endif; ?>
                   <?php if ($can('subjects')): ?><li class="nav-item"><a href="<?= $basePath ?>pages/subjects.php" class="nav-link<?= navActive('subjects', $active) ?>"><i class="nav-icon bi bi-journal-text"></i><p>Subjects</p></a></li><?php endif; ?>
-                  <?php if ($can('subjects')): ?><li class="nav-item"><a href="<?= $basePath ?>pages/subject-class-settings.php" class="nav-link<?= navActive('subject-class-settings', $active) ?>"><i class="nav-icon bi bi-sliders"></i><p>শ্রেণি সেটিংস (বিষয়)</p></a></li><?php endif; ?>
                   <?php if ($can('subjects')): ?><li class="nav-item"><a href="<?= $basePath ?>pages/subject-offerings.php" class="nav-link<?= navActive('subject-offerings', $active) ?>"><i class="nav-icon bi bi-list-check"></i><p>বিষয় নির্ধারণ</p></a></li><?php endif; ?>
                   <?php if ($can('exams')): ?><li class="nav-item"><a href="<?= $basePath ?>pages/exams.php" class="nav-link<?= navActive('exams', $active) ?>"><i class="nav-icon bi bi-clipboard-check"></i><p>Exams</p></a></li><?php endif; ?>
                   <?php if ($can('periods')): ?><li class="nav-item"><a href="<?= $basePath ?>pages/periods.php" class="nav-link<?= navActive('periods', $active) ?>"><i class="nav-icon bi bi-clock"></i><p>Periods</p></a></li><?php endif; ?>

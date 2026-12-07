@@ -59,13 +59,6 @@ foreach ([9, 10] as $n) {
     }
 }
 
-// Rules come from settings, not from class names: class 8 is configured to re-pick.
-$settings = subjectClassSettings($db);
-$check($settings[$classIds[6]]['next_class_id'] === $classIds[7] && $settings[$classIds[10]]['next_class_id'] === 0, 'default next class follows class order, last class has none');
-$check(!$settings[$classIds[6]]['has_division'] && $settings[$classIds[9]]['has_division'], 'default division flag follows sections');
-subjectClassSettingsSave($db, $classIds[8], false, 'repick', $classIds[9]);
-$expectThrow(fn () => subjectClassSettingsSave($db, $classIds[8], false, 'bogus', 0), 'invalid promote mode rejected');
-
 $subj = [];
 $addSubject = static function (int $classNumber, int $sectionId, string $name, array $extra = []) use ($db, $classIds, &$subj): int {
     $db->prepare('INSERT INTO class_subjects (class_id, section_id, subject_name, subject_name_ban, audience_religion, choice_group) VALUES (?, ?, ?, ?, ?, ?)')
@@ -120,7 +113,7 @@ $student = static function (string $name, int $classNumber, int $section, string
     return $id;
 };
 $assign = static function (int $studentId, int $classNumber, int $section, string $religion, array $names, string $session = '2025') use ($db, $classIds): void {
-    $offerings = subjectOfferingsLoad($db, $session, $classIds[$classNumber], subjectOfferingSectionKey($classNumber >= 9, $section));
+    $offerings = subjectOfferingsLoad($db, $session, $classIds[$classNumber], subjectOfferingSectionKey($classNumber, $section));
     $rows = subjectRuleAutoAssignments($offerings, $religion);
     foreach ($names as $role => $name) {
         foreach ($offerings as $o) {
@@ -129,7 +122,7 @@ $assign = static function (int $studentId, int $classNumber, int $section, strin
             }
         }
     }
-    subjectAssignmentsStore($db, $studentId, $session, $classIds[$classNumber], $section, $classNumber >= 9, $religion, $rows);
+    subjectAssignmentsStore($db, $studentId, $session, $classIds[$classNumber], $section, $classNumber, $religion, $rows);
 };
 $pass = static function (int $studentId, int $classNumber, int $section, string $roll, int $examId, bool $fail) use ($db, $classIds, $subj): void {
     $subjectId = $subj[$classNumber . '|' . ($classNumber >= 9 ? $section : 0) . '|' . ($classNumber >= 9 ? 'Math' : 'Math')] ?? 0;
@@ -161,8 +154,8 @@ foreach ($offerings6 as $o) {
         $bothOptional[] = ['id' => (int) $o['id'], 'role' => 'pick_one', 'group' => (string) $o['rule_group'], 'name' => $o['name']];
     }
 }
-$expectThrow(fn () => subjectAssignmentsStore($db, $s6, '2025', $classIds[6], 0, false, 'Islam', $bothOptional), 'two optional subjects rejected on the server');
-$expectThrow(fn () => subjectAssignmentsStore($db, $s6, '2025', $classIds[6], 0, false, 'Islam', [], 'manual'), 'empty assignment rejected');
+$expectThrow(fn () => subjectAssignmentsStore($db, $s6, '2025', $classIds[6], 0, 6, 'Islam', $bothOptional), 'two optional subjects rejected on the server');
+$expectThrow(fn () => subjectAssignmentsStore($db, $s6, '2025', $classIds[6], 0, 6, 'Islam', [], 'manual'), 'empty assignment rejected');
 
 $snapshot = static fn (int $id): array => $db->query("SELECT cls, sections, session_year, cls_roll FROM students_info WHERE id = {$id}")->fetch();
 $oldAssignments = static fn (int $id): int => (int) $db->query("SELECT COUNT(*) FROM student_subject_assignments WHERE student_id = {$id} AND session_year = '2025'")->fetchColumn();
