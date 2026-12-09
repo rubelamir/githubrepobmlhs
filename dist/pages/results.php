@@ -189,7 +189,9 @@ $pageStyles = <<<'CSS'
   font-size: .9rem;
 }
 .results-mark-summary:not([hidden]) { display: block; }
-.results-mark-sheet .mark-total.is-over {
+.results-mark-sheet .mark-total.is-over,
+.results-mark-sheet .mark-total.is-fail,
+.results-mark-sheet .mark-grade.is-fail {
   color: #b42318;
   font-weight: 800;
 }
@@ -210,6 +212,11 @@ $pageStyles = <<<'CSS'
   .results-mark-sheet .table-responsive { overflow: visible !important; }
   .results-mark-sheet table { width: 100% !important; }
   .results-mark-sheet th, .results-mark-sheet td { color: #000 !important; background: #fff !important; }
+  .results-mark-sheet .mark-total.is-fail,
+  .results-mark-sheet .mark-grade.is-fail {
+    color: #b42318 !important;
+    font-weight: 800 !important;
+  }
   .results-mark-sheet tr { break-inside: avoid; }
   .results-print-heading { display: block !important; margin-bottom: 1rem; }
   /* Keep school pad; hide UI copy that sits above it on screen. */
@@ -853,6 +860,8 @@ include __DIR__ . '/../includes/layout-head.php';
                             $practical = formatMarkValue($mark['practical'] ?? '');
                             $hasMarks = $mcq !== '' || $cq !== '' || $practical !== '';
                             $total = (float) $mcq + (float) $cq + (float) $practical;
+                            $grade = $hasMarks ? subjectPaperGrade($selectedSubject, $mcq, $cq, $practical) : '';
+                            $failClass = $grade === 'F' ? ' is-fail' : '';
                             $rollLabel = (string) $student['cls_roll'];
                           ?>
                           <tr data-mark-row data-roll="<?= h($rollLabel) ?>">
@@ -933,8 +942,8 @@ include __DIR__ . '/../includes/layout-head.php';
                                 <?php endif; ?>
                               </td>
                             <?php endif; ?>
-                            <td class="mark-total"><?= $hasMarks ? h(formatMarkValue($total)) : '—' ?></td>
-                            <td class="mark-grade"><?= $hasMarks ? h(subjectPaperGrade($selectedSubject, $mcq, $cq, $practical)) : '—' ?></td>
+                            <td class="mark-total<?= $failClass ?>"><?= $hasMarks ? h(formatMarkValue($total)) : '—' ?></td>
+                            <td class="mark-grade<?= $failClass ?>"><?= $hasMarks ? h($grade) : '—' ?></td>
                           </tr>
                         <?php endforeach; ?>
                       </tbody>

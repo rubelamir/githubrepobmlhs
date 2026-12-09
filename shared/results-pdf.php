@@ -62,6 +62,7 @@ body { font-family: hindsiliguri, sans-serif; color: #111; font-size: 10pt; }
 .results-table th, .results-table td { border: .25mm solid #555; padding: 1.5mm 1mm; vertical-align: middle; }
 .results-table th.center, .results-table td.center { text-align: center; }
 .results-table tr.alt td { background-color: #f7faf8; }
+.results-table td.is-fail { color: #b42318; font-weight: bold; }
 CSS;
 }
 
@@ -132,14 +133,18 @@ function resultsPdfHtml(
         $practical = formatMarkValue($mark['practical'] ?? '');
         $hasMarks = $mcq !== '' || $cq !== '' || $practical !== '';
         $total = (float) $mcq + (float) $cq + (float) $practical;
+        $grade = $hasMarks
+            ? subjectPaperGrade($subject, $mark['mcq'] ?? null, $mark['cq'] ?? null, $mark['practical'] ?? null)
+            : '';
+        $failClass = $grade === 'F' ? ' is-fail' : '';
         $html .= '<tr' . ($index % 2 === 1 ? ' class="alt"' : '') . '>'
             . '<td class="center">' . h((string) $student['cls_roll']) . '</td>'
             . '<td>' . h((string) $student['name_ban']) . '</td>'
             . ($hasMcq ? '<td class="center">' . h($mcq !== '' ? $mcq : '—') . '</td>' : '')
             . ($hasCq ? '<td class="center">' . h($cq !== '' ? $cq : '—') . '</td>' : '')
             . ($hasPractical ? '<td class="center">' . h($practical !== '' ? $practical : '—') . '</td>' : '')
-            . '<td class="center">' . ($hasMarks ? h((string) (int) round($total)) : '—') . '</td>'
-            . '<td class="center">' . ($hasMarks ? h(subjectPaperGrade($subject, $mark['mcq'] ?? null, $mark['cq'] ?? null, $mark['practical'] ?? null)) : '—') . '</td>'
+            . '<td class="center' . $failClass . '">' . ($hasMarks ? h((string) (int) round($total)) : '—') . '</td>'
+            . '<td class="center' . $failClass . '">' . ($hasMarks ? h($grade) : '—') . '</td>'
             . '</tr>';
     }
 

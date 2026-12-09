@@ -1,0 +1,45 @@
+<?php
+declare(strict_types=1);
+
+$root = dirname(__DIR__, 2);
+$results = (string) file_get_contents($root . '/dist/pages/results.php');
+$js = (string) file_get_contents($root . '/dist/js/marks-validation.js');
+$pdf = (string) file_get_contents($root . '/shared/results-pdf.php');
+$failed = 0;
+$check = static function (bool $ok, string $message) use (&$failed): void {
+    if (!$ok) {
+        fwrite(STDERR, 'FAIL: ' . $message . PHP_EOL);
+        $failed++;
+    }
+};
+
+$check(
+    str_contains($results, '.mark-total.is-fail')
+    && str_contains($results, '.mark-grade.is-fail')
+    && str_contains($results, 'color: #b42318')
+    && str_contains($results, 'font-weight: 800'),
+    'results CSS marks F total/grade red and bold'
+);
+$check(
+    str_contains($results, "\$failClass = \$grade === 'F' ? ' is-fail' : ''")
+    && str_contains($results, 'class="mark-total<?= $failClass ?>"')
+    && str_contains($results, 'class="mark-grade<?= $failClass ?>"'),
+    'results PHP adds is-fail on Total and Grade when grade is F'
+);
+$check(
+    str_contains($js, "var isFail = gradeText === 'F'")
+    && str_contains($js, "totalCell.classList.toggle('is-fail', isFail)")
+    && str_contains($js, "gradeCell.classList.toggle('is-fail', isFail)"),
+    'live mark entry toggles is-fail on Total and Grade'
+);
+$check(
+    str_contains($pdf, '.results-table td.is-fail')
+    && str_contains($pdf, "\$failClass = \$grade === 'F' ? ' is-fail' : ''"),
+    'results PDF highlights F total and grade'
+);
+
+if ($failed > 0) {
+    fwrite(STDERR, $failed . " check(s) failed\n");
+    exit(1);
+}
+echo "ok\n";

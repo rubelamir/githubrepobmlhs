@@ -189,14 +189,18 @@
     var totalCell = row.querySelector('.mark-total');
     var gradeCell = row.querySelector('.mark-grade');
     var over = hasValue && fullMarks > 0 && total > fullMarks + 1e-9;
+    var gradeText = hasValue && !invalid && !over
+      ? (failedPart ? 'F' : letterGrade(total, gradeFull))
+      : '—';
+    var isFail = gradeText === 'F';
     if (totalCell) {
       totalCell.textContent = hasValue && !invalid ? formatMarkDisplay(total) : '—';
       totalCell.classList.toggle('is-over', over);
+      totalCell.classList.toggle('is-fail', isFail);
     }
     if (gradeCell) {
-      gradeCell.textContent = hasValue && !invalid && !over
-        ? (failedPart ? 'F' : letterGrade(total, gradeFull))
-        : '—';
+      gradeCell.textContent = gradeText;
+      gradeCell.classList.toggle('is-fail', isFail);
     }
     return { total: hasValue ? total : null, over: over, invalid: invalid };
   }
