@@ -295,12 +295,12 @@ function classSubjects(PDO $db, int $classId, int $sectionId, bool $activeOnly =
         ['class_id' => $classId, 'section_id' => $sectionId]
     );
     if ($own !== [] || $sectionId === 0) {
-        return pairAgricultureHomeScienceSubjects(assignReligionSubjects(
+        return pairElectiveSubjectChoices(assignReligionSubjects(
             stampSubjectsWithClassPassMode($db, $classId, $own)
         ));
     }
 
-    return pairAgricultureHomeScienceSubjects(assignReligionSubjects(
+    return pairElectiveSubjectChoices(assignReligionSubjects(
         stampSubjectsWithClassPassMode($db, $classId, fetchRows(
             $db,
             "SELECT * FROM class_subjects

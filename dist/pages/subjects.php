@@ -327,7 +327,7 @@ include __DIR__ . '/../includes/layout-head.php';
               </p>
             </div>
             <?php if (canAccessModule('subject-choices')): ?>
-              <a class="btn btn-outline-primary text-nowrap flex-shrink-0" href="subject-choices.php?<?= h(http_build_query(['cls' => $selectedClassId, 'sections' => $selectedSectionId])) ?>">কৃষি ও গার্হস্থ্য</a>
+              <a class="btn btn-outline-primary text-nowrap flex-shrink-0" href="subject-choices.php?<?= h(http_build_query(['cls' => $selectedClassId, 'sections' => $selectedSectionId])) ?>">বিষয় নির্ধারণ</a>
             <?php endif; ?>
           </div>
         </div>
