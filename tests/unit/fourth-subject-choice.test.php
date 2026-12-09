@@ -73,7 +73,7 @@ $check(
     str_contains($page, 'fourthSubjectCandidates')
     && str_contains($page, 'চতুর্থ বিষয় (GPA বোনাস)')
     && str_contains($page, 'clearSiblingFourthConflict')
-    && str_contains($page, 'চতুর্থ বিষয় একটির বেশি'),
+    && str_contains($page, 'oneFourthSubjectRuleBn'),
     'determination page exposes the per-student fourth panel and one-fourth rule'
 );
 

@@ -262,8 +262,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             ? 'বিষয় নির্ধারণ সেভ হয়েছে। এখনো বাকি ' . bnDigits((string) $incomplete) . 'টি পছন্দ।'
             : 'বিষয় নির্ধারণ সম্পূর্ণ সেভ হয়েছে।';
         if ($fourthConflicts > 0) {
-            $message .= ' চতুর্থ বিষয় একটির বেশি রাখা যায় না—কৃষি/গার্হস্থ্য থাকা '
-                . bnDigits((string) $fourthConflicts) . ' জনের আলাদা চতুর্থ পছন্দ সরানো হয়েছে।';
+            $message .= ' ' . oneFourthSubjectRuleBn()
+                . ' কৃষি/গার্হস্থ্য থাকা ' . bnDigits((string) $fourthConflicts)
+                . ' জনের আলাদা চতুর্থ পছন্দ সরানো হয়েছে।';
         }
         redirectWithMessage($choiceQuery(), 'success', $message);
     } catch (Throwable $exception) {
@@ -486,7 +487,7 @@ include __DIR__ . '/../includes/layout-head.php';
           <div class="container-fluid choice-hero">
             <div>
               <h3>বিষয় নির্ধারণ</h3>
-              <p class="text-secondary">সারা দেশের মাধ্যমিক নিয়ম: চতুর্থ বিষয় একটিই। ধর্ম অটো; কৃষি/গার্হস্থ্য অথবা জীববিজ্ঞান–উচ্চতর গণিত/মানবিকের চতুর্থ—একসাথে নয়। কৃষি/গার্হস্থ্য নিলে উচ্চতর গণিত বা অর্থনীতি মার্কশিটে আসে না।</p>
+              <p class="text-secondary"><?= h(oneFourthSubjectRuleBn()) ?> ধর্ম অটো। কৃষি/গার্হস্থ্য নিলে উচ্চতর গণিত বা অর্থনীতি মার্কশিটে আসে না।</p>
             </div>
             <div class="choice-badges">
               <?php if ($isJuniorClass): ?>
@@ -529,7 +530,7 @@ include __DIR__ . '/../includes/layout-head.php';
             <?php endif; ?>
             <?php if ($conflictCount > 0): ?>
               <div class="alert alert-warning">
-                <?= h(bnDigits((string) $conflictCount)) ?> জন শিক্ষার্থীর কৃষি/গার্হস্থ্য ও আলাদা চতুর্থ পছন্দ দুটোই আছে—প্রচলিত নিয়মে চতুর্থ একটিই। সেভ করলে আলাদা চতুর্থ পছন্দ সরবে; কৃষি/গার্হস্থ্যই থাকবে।
+                <?= h(bnDigits((string) $conflictCount)) ?> জন শিক্ষার্থীর কৃষি/গার্হস্থ্য ও আলাদা চতুর্থ পছন্দ দুটোই আছে। <?= h(oneFourthSubjectRuleBn()) ?> সেভ করলে আলাদা চতুর্থ পছন্দ সরবে; কৃষি/গার্হস্থ্যই থাকবে।
               </div>
             <?php endif; ?>
             <?php if ($missingReligion > 0): ?>
@@ -680,7 +681,7 @@ include __DIR__ . '/../includes/layout-head.php';
               <div class="alert alert-info">
                 এই শাখায় এখনো পছন্দের দল নেই (কৃষি/গার্হস্থ্য বা চতুর্থ বিষয়ের প্রার্থী)।
                 <?php if ($templateKey !== '' && $canManageSubjects): ?>
-                  উপরে <strong><?= $templateKey === 'junior' ? 'জুনিয়র টেমপ্লেট বসান' : 'গ্রুপ টেমপ্লেট বসান' ?></strong> চাপলে বিষয় তালিকা তৈরি হবে—মানবিকে সামাজিক বিজ্ঞান ও বিজ্ঞানে জীববিজ্ঞান/উচ্চতর গণিত চতুর্থ পছন্দ হিসেবে আসবে।
+                  উপরে <strong><?= $templateKey === 'junior' ? 'জুনিয়র টেমপ্লেট বসান' : 'গ্রুপ টেমপ্লেট বসান' ?></strong> চাপলে বিষয় তালিকা তৈরি হবে—বিজ্ঞানে উচ্চতর গণিত, মানবিকে অর্থনীতি/সামাজিক বিজ্ঞান, ব্যবসায়ে কৃষি/গার্হস্থ্য; <?= h(oneFourthSubjectRuleBn()) ?>
                 <?php elseif (canManageModule('subjects', $teacher)): ?>
                   <a href="subjects.php?class_id=<?= (int) $classId ?>&amp;section_id=<?= (int) $sectionId ?>">Subjects</a> থেকে কৃষি/গার্হস্থ্য বা মানবিকের সামাজিক বিজ্ঞান যোগ করুন।
                 <?php endif; ?>
@@ -750,7 +751,7 @@ include __DIR__ . '/../includes/layout-head.php';
                     <section class="choice-panel" data-choice-panel data-group="<?= (int) $groupIndex ?>"<?= $isFourthGroup ? ' data-choice-optional-panel="1"' : '' ?>>
                       <h4><?= $isFourthGroup ? 'চতুর্থ বিষয় (GPA বোনাস)' : h(implode(' বা ', $labels)) ?></h4>
                       <?php if ($isFourthGroup): ?>
-                        <p class="text-secondary small mb-2">প্রচলিত নিয়ম: চতুর্থ বিষয় একটিই। যেটি বেছে নেবেন শুধু সেটি GPA বোনাস পাবে; খালি রাখলে টেমপ্লেট ডিফল্ট। কৃষি/গার্হস্থ্য নিলে উচ্চতর গণিত বা অর্থনীতি মার্কশিটে থাকবে না—এখানে আলাদা চতুর্থ পছন্দও রাখা যাবে না।</p>
+                        <p class="text-secondary small mb-2"><?= h(oneFourthSubjectRuleBn()) ?> যেটি বেছে নেবেন শুধু সেটি GPA বোনাস পাবে; খালি রাখলে টেমপ্লেট ডিফল্ট। কৃষি/গার্হস্থ্য থাকলে এই প্যানেলের পছন্দ রাখা যায় না।</p>
                       <?php endif; ?>
                       <div class="choice-stats">
                         <?php foreach ($groupSubjects as $subject): ?>
@@ -804,7 +805,7 @@ include __DIR__ . '/../includes/layout-head.php';
                   <?php endforeach; ?>
                   <?php if ($canEdit && $students !== []): ?>
                     <div class="choice-savebar">
-                      <span class="text-secondary">হলুদ সারি শুধু বাধ্যতামূলক পছন্দে বাকি (কৃষি/গার্হস্থ্য)। চতুর্থ একটিই—কৃষি/গার্হস্থ্য ও আলাদা চতুর্থ একসাথে নয়।</span>
+                      <span class="text-secondary">হলুদ সারি শুধু বাধ্যতামূলক পছন্দে বাকি (কৃষি/গার্হস্থ্য)। <?= h(oneFourthSubjectRuleBn()) ?></span>
                       <button class="btn btn-primary">বিষয় নির্ধারণ সেভ</button>
                     </div>
                   <?php endif; ?>

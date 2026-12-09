@@ -161,6 +161,16 @@ function fourthSubjectChoiceGroupName(): string
 }
 
 /**
+ * Staff-facing rule for বিজ্ঞান / মানবিক / ব্যবসায় শিক্ষা (and any secondary section).
+ * GPA বোনাস ও নির্ধারণে চতুর্থ বিষয় সর্বদা একটিই।
+ */
+function oneFourthSubjectRuleBn(): string
+{
+    return 'বিজ্ঞান, মানবিক ও ব্যবসায় শিক্ষা—সকল বিভাগে চতুর্থ বিষয় একটির বেশি নির্ধারণ করা যাবে না।'
+        . ' কৃষি/গার্হস্থ্য অথবা উচ্চতর গণিত/অর্থনীতি/অন্য চতুর্থ পছন্দ—একটিই।';
+}
+
+/**
  * Papers that stay on every student's sheet while one may be marked চতুর্থ for GPA.
  * Exclusive agri/home electives are excluded — they use pick-one roster groups instead.
  */
