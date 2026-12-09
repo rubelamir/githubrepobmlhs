@@ -197,7 +197,13 @@ $pageStyles = <<<'CSS'
 @media print {
   @page { margin: 12mm; }
   body { background: #fff !important; }
-  .app-content-header, .results-filters, .results-flash, .results-edit-hint, .results-save { display: none !important; }
+  .app-content-header,
+  .results-filters,
+  .results-flash,
+  .results-edit-hint,
+  .results-save,
+  .results-status-card,
+  .results-mark-summary { display: none !important; }
   .results-mark-sheet { border: 0 !important; box-shadow: none !important; }
   .results-mark-sheet .card-header { display: none !important; }
   .results-mark-sheet .card-body { padding: 0 !important; }
@@ -206,9 +212,13 @@ $pageStyles = <<<'CSS'
   .results-mark-sheet th, .results-mark-sheet td { color: #000 !important; background: #fff !important; }
   .results-mark-sheet tr { break-inside: avoid; }
   .results-print-heading { display: block !important; margin-bottom: 1rem; }
-  /* School pad (logo / name / address / EIIN) stays off printed mark sheets. */
-  .results-print-brand { display: none !important; }
-  .results-print-title { margin-top: 0; text-align: center; }
+  /* Keep school pad; hide UI copy that sits above it on screen. */
+  .results-print-brand { display: flex; align-items: center; gap: 1rem; padding-bottom: .75rem; border-bottom: 1px solid #444; }
+  .results-print-logo { width: 72px; height: 72px; object-fit: contain; }
+  .results-print-school { flex: 1; text-align: center; }
+  .results-print-school h2 { margin: 0 0 .2rem; font-size: 1.4rem; }
+  .results-print-school p { margin: 0; }
+  .results-print-title { margin-top: .75rem; text-align: center; }
   .results-print-title h3, .results-print-title p { margin: 0; }
   .results-print-title h3 { font-size: 1.15rem; }
   .results-mark-sheet .mark-input { display: none !important; }
@@ -577,7 +587,7 @@ include __DIR__ . '/../includes/layout-head.php';
               <div class="alert alert-warning">আপনার মোবাইল নম্বরে এখনো কোনো বিষয় শিক্ষক হিসেবে নির্ধারণ করা হয়নি। অন্য শিক্ষকের মার্কশিট দেখা যাবে না। প্রধান শিক্ষক Academic structure → Subjects থেকে আপনাকে বিষয় শিক্ষক হিসেবে যোগ করুন।</div>
             <?php endif; ?>
             <?php if ($selectedSubject && $examId > 0 && $students !== [] && ($isOwnerTeacher || ($seeAll && $submission !== null))): ?>
-              <div class="card stat-card mb-3">
+              <div class="card stat-card mb-3 results-status-card no-print">
                 <div class="card-body d-flex flex-wrap align-items-center justify-content-between gap-3">
                   <div>
                     <?php if ($isFinal): ?>
