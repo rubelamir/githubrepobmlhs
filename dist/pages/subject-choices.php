@@ -71,9 +71,14 @@ if ($templateKey === 'junior') {
 }
 
 $legacyMigratedChoices = 0;
+$rosterSync = ['paired' => 0, 'cleared' => 0];
 if ($classId > 0 && $sectionId > 0 && $filterNotice === '' && $_SERVER['REQUEST_METHOD'] !== 'POST') {
+    $rosterSync = syncRuntimeSubjectRosterGroups($db, $classId, $sectionId);
     $legacyMigratedChoices = migrateLegacyBiologyHigherMathChoices($db, $classId, $sectionId);
 }
+$sectionCompletenessReport = ($classId > 0 && $filterNotice === '' && $sections !== [])
+    ? sscClassDeterminationCompletenessReport($db, $classId, $sessionYear, $sections)
+    : [];
 $subjects = ($classId > 0 && $filterNotice === '') ? classSubjects($db, $classId, $sectionId) : [];
 $groups = [];
 foreach ($subjects as $subject) {
@@ -473,6 +478,16 @@ include __DIR__ . '/../includes/layout-head.php';
             <?php if ($legacyMigratedChoices > 0): ?>
               <div class="alert alert-success">পুরনো জীববিজ্ঞান/উচ্চতর গণিত পছন্দ চতুর্থ বিষয়ে সরিয়ে নেওয়া হয়েছে (<?= h(bnDigits((string) $legacyMigratedChoices)) ?>টি)।</div>
             <?php endif; ?>
+            <?php if (($rosterSync['paired'] ?? 0) > 0 || ($rosterSync['cleared'] ?? 0) > 0): ?>
+              <div class="alert alert-success">
+                <?php if (($rosterSync['paired'] ?? 0) > 0): ?>
+                  কৃষি/গার্হস্থ্য পছন্দ-দল ডাটাবেসে সেভ হয়েছে (<?= h(bnDigits((string) $rosterSync['paired'])) ?>টি)।
+                <?php endif; ?>
+                <?php if (($rosterSync['cleared'] ?? 0) > 0): ?>
+                  পুরনো জীববিজ্ঞান/উচ্চতর গণিত পছন্দ-দল মুছে সেভ হয়েছে (<?= h(bnDigits((string) $rosterSync['cleared'])) ?>টি)।
+                <?php endif; ?>
+              </div>
+            <?php endif; ?>
             <?php if ($conflictCount > 0): ?>
               <div class="alert alert-warning">
                 <?= h(bnDigits((string) $conflictCount)) ?> জন শিক্ষার্থীর কৃষি/গার্হস্থ্য পছন্দ থাকায় আলাদা চতুর্থ পছন্দ GPA-তে গণনা হবে না—কৃষি/গার্হস্থ্যই চতুর্থ।
@@ -507,6 +522,52 @@ include __DIR__ . '/../includes/layout-head.php';
                 <div class="col-md-2"><button class="btn btn-outline-primary w-100">দেখুন</button></div>
               </div>
             </form>
+
+            <?php if ($sectionCompletenessReport !== []): ?>
+              <section class="card stat-card mb-3">
+                <div class="card-body">
+                  <h4 class="h6 mb-2">শাখাভিত্তিক নির্ধারণ সম্পূর্ণতা (<?= h($sessionYear) ?>)</h4>
+                  <div class="table-responsive">
+                    <table class="table table-sm align-middle mb-0">
+                      <thead>
+                        <tr>
+                          <th>শাখা</th>
+                          <th>শিক্ষার্থী</th>
+                          <th>পছন্দ দল</th>
+                          <th>সম্পূর্ণ</th>
+                          <th>বাকি</th>
+                          <th></th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        <?php foreach ($sectionCompletenessReport as $row): ?>
+                          <tr>
+                            <td><?= h($row['label']) ?></td>
+                            <td><?= h(bnDigits((string) $row['students'])) ?></td>
+                            <td><?= $row['groups'] > 0 ? h(bnDigits((string) $row['groups'])) : '—' ?></td>
+                            <td>
+                              <?php if ($row['groups'] < 1): ?>
+                                <span class="text-secondary">দল নেই</span>
+                              <?php else: ?>
+                                <?= h(bnDigits((string) $row['percent'])) ?>%
+                              <?php endif; ?>
+                            </td>
+                            <td><?= $row['groups'] > 0 ? h(bnDigits((string) $row['pending'])) : '—' ?></td>
+                            <td class="text-end">
+                              <a class="btn btn-sm btn-outline-primary" href="subject-choices.php?<?= h(http_build_query([
+                                  'cls' => $classId,
+                                  'sections' => $row['section_id'],
+                                  'session_year' => $sessionYear,
+                              ])) ?>">খুলুন</a>
+                            </td>
+                          </tr>
+                        <?php endforeach; ?>
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              </section>
+            <?php endif; ?>
 
             <?php if ($filterNotice !== ''): ?>
               <div class="alert alert-warning"><?= h($filterNotice) ?></div>

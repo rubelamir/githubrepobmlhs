@@ -40,6 +40,8 @@ $scienceByKey = [];
 foreach ($science as $paper) {
     $scienceByKey[$paper['key']] = $paper;
 }
+$check((int) ($scienceByKey['ict']['has_practical'] ?? 0) === 1, 'common ICT paper includes practical');
+$check((int) ($scienceByKey['agriculture']['has_practical'] ?? 0) === 1, 'agriculture paper includes practical');
 $check(
     ($scienceByKey['biology']['role'] ?? '') === 'compulsory'
     && (int) ($scienceByKey['biology']['is_optional'] ?? 1) === 0

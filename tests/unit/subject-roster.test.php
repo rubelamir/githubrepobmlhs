@@ -71,7 +71,12 @@ $check(subjectAudienceReligion($religionPapers[4]['audience_religion']) === '', 
 $check(subjectAudienceReligion($religionPapers[5]['audience_religion']) === '', 'a history paper keeps the whole class');
 $subjectsPage = file_get_contents(__DIR__ . '/../../dist/pages/subjects.php');
 $check(!str_contains($subjectsPage, 'name="audience_religion"'), 'the subject form has no religion dropdown');
-$check(!str_contains($subjectsPage, 'name="choice_group"'), 'the subject form has no choice-group field');
+$check(
+    str_contains($subjectsPage, 'name="choice_group"')
+    && str_contains($subjectsPage, 'পছন্দের দল')
+    && str_contains($subjectsPage, 'subjectRosterChoiceGroupOptions'),
+    'the subject form exposes a roster choice-group select'
+);
 $check(str_contains($subjectsPage, 'subject-choices.php') && str_contains($subjectsPage, 'বিষয় নির্ধারণ'), 'subjects page links to subject determination');
 $sidebar = file_get_contents(__DIR__ . '/../../dist/includes/sidebar.php');
 $check(str_contains($sidebar, 'বিষয় নির্ধারণ') && str_contains($sidebar, 'subject-choices.php'), 'the sidebar lists subject determination');
@@ -119,6 +124,21 @@ $versionGate = strpos($schema, 'if (schemaVersionIsCurrent($db))');
 $check(
     $storageCall !== false && $versionGate !== false && $storageCall < $versionGate,
     'roster columns are created before the current-schema shortcut'
+);
+
+$check(
+    subjectRosterChoiceGroupFromInput('  কৃষি-গার্হস্থ্য  ') === 'কৃষি-গার্হস্থ্য',
+    'Subjects form accepts the agriculture/home choice group'
+);
+$check(
+    subjectRosterChoiceGroupFromInput(fourthSubjectChoiceGroupName()) === ''
+    && subjectRosterChoiceGroupFromInput(biologyHigherMathExclusiveGroupName()) === '',
+    'Subjects form rejects reserved and legacy exclusive choice groups'
+);
+$options = subjectRosterChoiceGroupOptions('');
+$check(
+    isset($options['']) && isset($options['কৃষি-গার্হস্থ্য']),
+    'Subjects choice-group select includes empty and agriculture/home presets'
 );
 
 if ($failures > 0) {

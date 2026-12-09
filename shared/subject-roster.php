@@ -38,6 +38,55 @@ function subjectChoiceGroup(mixed $value): string
     return mb_substr($value, 0, 40);
 }
 
+/**
+ * Preset class_subjects.choice_group values staff can assign on Subjects.
+ *
+ * @return array<string, string> value => Bangla label
+ */
+function subjectRosterChoiceGroupPresets(): array
+{
+    return [
+        'কৃষি-গার্হস্থ্য' => 'কৃষি-গার্হস্থ্য (শিক্ষার্থী একটি বেছে নেবে)',
+    ];
+}
+
+/**
+ * Normalize a posted roster choice_group for class_subjects.
+ * Rejects reserved student-only keys and the legacy bio/higher-math exclusive group.
+ */
+function subjectRosterChoiceGroupFromInput(mixed $value): string
+{
+    $group = subjectChoiceGroup($value);
+    if (
+        $group === ''
+        || $group === fourthSubjectChoiceGroupName()
+        || $group === biologyHigherMathExclusiveGroupName()
+    ) {
+        return '';
+    }
+
+    return $group;
+}
+
+/**
+ * Select options for Subjects (empty + presets + current custom if still set).
+ *
+ * @return array<string, string> value => label
+ */
+function subjectRosterChoiceGroupOptions(?string $current = null): array
+{
+    $options = ['' => '— নেই —'];
+    foreach (subjectRosterChoiceGroupPresets() as $key => $label) {
+        $options[$key] = $label;
+    }
+    $current = subjectRosterChoiceGroupFromInput($current ?? '');
+    if ($current !== '' && !isset($options[$current])) {
+        $options[$current] = $current;
+    }
+
+    return $options;
+}
+
 function subjectNameHaystack(array $subject): string
 {
     return mb_strtolower(trim((string) ($subject['subject_name_ban'] ?? '') . ' ' . (string) ($subject['subject_name'] ?? '')));
@@ -449,6 +498,73 @@ function pairBiologyHigherMathSubjects(array $subjects): array
 function pairElectiveSubjectChoices(array $subjects): array
 {
     return pairAgricultureHomeScienceSubjects(clearBiologyHigherMathExclusiveGroup($subjects));
+}
+
+/**
+ * Persist runtime agri/home pairing and clear legacy bio/higher-math exclusive groups in DB.
+ *
+ * @return array{paired: int, cleared: int}
+ */
+function syncRuntimeSubjectRosterGroups(PDO $db, int $classId, int $sectionId): array
+{
+    $empty = ['paired' => 0, 'cleared' => 0];
+    if (
+        $classId < 1
+        || !tableExists($db, 'class_subjects')
+        || !columnExists($db, 'class_subjects', 'choice_group')
+    ) {
+        return $empty;
+    }
+    $raw = fetchRows(
+        $db,
+        'SELECT id, subject_name, subject_name_ban, choice_group
+         FROM class_subjects
+         WHERE class_id = :class_id AND section_id = :section_id
+         ORDER BY sort_order ASC, id ASC',
+        ['class_id' => $classId, 'section_id' => $sectionId]
+    );
+    if ($raw === []) {
+        return $empty;
+    }
+    $paired = pairElectiveSubjectChoices(assignReligionSubjects($raw));
+    $byId = [];
+    foreach ($raw as $row) {
+        if (is_array($row)) {
+            $byId[(int) ($row['id'] ?? 0)] = $row;
+        }
+    }
+    $update = $db->prepare(
+        'UPDATE class_subjects SET choice_group = :choice_group WHERE id = :id'
+    );
+    $pairedCount = 0;
+    $clearedCount = 0;
+    foreach ($paired as $subject) {
+        if (!is_array($subject)) {
+            continue;
+        }
+        $id = (int) ($subject['id'] ?? 0);
+        if ($id < 1 || !isset($byId[$id])) {
+            continue;
+        }
+        $newGroup = subjectChoiceGroup($subject['choice_group'] ?? '');
+        $oldGroup = subjectChoiceGroup($byId[$id]['choice_group'] ?? '');
+        if ($newGroup === $oldGroup) {
+            continue;
+        }
+        $update->execute([
+            'id' => $id,
+            'choice_group' => $newGroup !== '' ? $newGroup : null,
+        ]);
+        if ($oldGroup === biologyHigherMathExclusiveGroupName() && $newGroup === '') {
+            $clearedCount++;
+        } elseif ($newGroup !== '' && $oldGroup === '') {
+            $pairedCount++;
+        } elseif ($newGroup !== $oldGroup) {
+            $pairedCount++;
+        }
+    }
+
+    return ['paired' => $pairedCount, 'cleared' => $clearedCount];
 }
 
 /**

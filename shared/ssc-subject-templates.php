@@ -141,14 +141,14 @@ function sscCommonTemplatePapers(): array
         sscTemplatePaper('bangla', 'Bangla', 'বাংলা', 'compulsory', '', 0, 1, 1, 0, ['বাংলা', 'bangla', 'bengali']),
         sscTemplatePaper('english', 'English', 'ইংরেজি', 'compulsory', '', 0, 1, 1, 0, ['ইংরেজি', 'english']),
         sscTemplatePaper('math', 'Mathematics', 'গণিত', 'compulsory', '', 0, 1, 1, 0, ['গণিত', 'mathematics', 'general math']),
-        sscTemplatePaper('ict', 'ICT', 'তথ্য ও যোগাযোগ প্রযুক্তি', 'compulsory', '', 0, 1, 1, 0, ['আইসিটি', 'ict', 'তথ্য ও যোগাযোগ']),
+        sscTemplatePaper('ict', 'ICT', 'তথ্য ও যোগাযোগ প্রযুক্তি', 'compulsory', '', 0, 1, 1, 1, ['আইসিটি', 'ict', 'তথ্য ও যোগাযোগ']),
         sscTemplatePaper('bgs', 'Bangladesh and Global Studies', 'বাংলাদেশ ও বিশ্বপরিচয়', 'compulsory', '', 0, 1, 1, 0, ['বাংলাদেশ ও বিশ্ব', 'bangladesh and global', 'bgs']),
         sscTemplatePaper('islam', 'Islam and Moral Education', 'ইসলাম শিক্ষা', 'religion', '', 0, 1, 1, 0, ['ইসলাম শিক্ষা', 'islam and moral', 'islamic studies']),
         sscTemplatePaper('hindu', 'Hindu Religion and Moral Education', 'হিন্দু ধর্ম শিক্ষা', 'religion', '', 0, 1, 1, 0, ['হিন্দু ধর্ম', 'hindu religion']),
         sscTemplatePaper('buddhist', 'Buddhist Religion and Moral Education', 'বৌদ্ধ ধর্ম শিক্ষা', 'religion', '', 0, 1, 1, 0, ['বৌদ্ধ ধর্ম', 'buddhist religion']),
         sscTemplatePaper('christian', 'Christian Religion and Moral Education', 'খ্রিস্টান ধর্ম শিক্ষা', 'religion', '', 0, 1, 1, 0, ['খ্রিস্টান ধর্ম', 'খ্রিষ্টধর্ম', 'christian religion']),
-        sscTemplatePaper('agriculture', 'Agriculture Studies', 'কৃষি শিক্ষা', 'optional_fourth', 'কৃষি-গার্হস্থ্য', 1, 1, 1, 0, ['কৃষি শিক্ষা', 'কৃষি', 'agriculture']),
-        sscTemplatePaper('home_science', 'Home Science', 'গার্হস্থ্য বিজ্ঞান', 'optional_fourth', 'কৃষি-গার্হস্থ্য', 1, 1, 1, 0, ['গার্হস্থ্য', 'home science', 'homescience']),
+        sscTemplatePaper('agriculture', 'Agriculture Studies', 'কৃষি শিক্ষা', 'optional_fourth', 'কৃষি-গার্হস্থ্য', 1, 1, 1, 1, ['কৃষি শিক্ষা', 'কৃষি', 'agriculture']),
+        sscTemplatePaper('home_science', 'Home Science', 'গার্হস্থ্য বিজ্ঞান', 'optional_fourth', 'কৃষি-গার্হস্থ্য', 1, 1, 1, 1, ['গার্হস্থ্য', 'home science', 'homescience']),
     ];
 }
 
@@ -390,6 +390,67 @@ function sscElectiveCompleteness(array $students, array $groups, array $choiceMa
         'complete' => $completeStudents,
         'percent' => $totalSlots > 0 ? (int) round(($filled / $totalSlots) * 100) : 100,
     ];
+}
+
+/**
+ * Completeness snapshot for every section of a class (required electives only).
+ *
+ * @param list<array<string, mixed>> $sections
+ * @return list<array{section_id: int, label: string, students: int, groups: int, pending: int, complete: int, percent: int}>
+ */
+function sscClassDeterminationCompletenessReport(
+    PDO $db,
+    int $classId,
+    string $sessionYear,
+    array $sections
+): array {
+    if ($classId < 1 || $sections === []) {
+        return [];
+    }
+    $rows = [];
+    foreach ($sections as $section) {
+        if (!is_array($section)) {
+            continue;
+        }
+        $sectionId = (int) ($section['id'] ?? 0);
+        if ($sectionId < 1) {
+            continue;
+        }
+        $subjects = classSubjects($db, $classId, $sectionId);
+        $groups = [];
+        foreach ($subjects as $subject) {
+            $group = subjectChoiceGroup($subject['choice_group'] ?? '');
+            if ($group === '' || $group === fourthSubjectChoiceGroupName()) {
+                continue;
+            }
+            $groups[$group][] = $subject;
+        }
+        $students = classSectionStudents($db, $classId, $sectionId, $sessionYear);
+        $choiceMap = studentSubjectChoiceMap(
+            $db,
+            array_map(static fn (array $student): int => (int) ($student['id'] ?? 0), $students),
+            $sessionYear
+        );
+        $completeness = sscElectiveCompleteness($students, $groups, $choiceMap);
+        $label = trim((string) ($section['section_name_ban'] ?? ''));
+        if ($label === '') {
+            $label = trim((string) ($section['section_name'] ?? ''));
+        }
+        if ($label === '') {
+            $label = 'শাখা ' . $sectionId;
+        }
+        $rows[] = [
+            'section_id' => $sectionId,
+            'label' => $label,
+            'students' => $completeness['students'],
+            'groups' => $completeness['groups'],
+            'pending' => $completeness['pending'],
+            'complete' => $completeness['complete'],
+            'percent' => $completeness['percent'],
+        ];
+    }
+
+    return $rows;
 }
 
 /** Short nationwide rules blurb for the staff determination page. */
