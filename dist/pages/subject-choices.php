@@ -88,6 +88,8 @@ $choiceMap = studentSubjectChoiceMap(
     array_map(static fn (array $student): int => (int) $student['id'], $students),
     $sessionYear
 );
+$completeness = sscElectiveCompleteness($students, $groups, $choiceMap);
+$rulesGuide = $templateKey !== '' ? sscNationwideRulesGuide($templateKey) : sscNationwideRulesGuide('');
 $choiceQuery = static fn (): string => 'subject-choices.php?' . http_build_query([
     'cls' => $classId,
     'sections' => $sectionId,
@@ -126,11 +128,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             if ($result['skipped'] > 0 && $result['added'] > 0) {
                 $message .= ' আগের ' . bnDigits((string) $result['skipped']) . 'টি অপরিবর্তিত।';
             }
+            if (($result['repaired'] ?? 0) > 0) {
+                $message .= ' জীববিজ্ঞান/উচ্চতর গণিতের পুরনো পছন্দ-দল সরিয়ে চতুর্থ-বিষয় নিয়মে মিলিয়ে নেওয়া হয়েছে ('
+                    . bnDigits((string) $result['repaired']) . 'টি)।';
+            }
             redirectWithMessage($choiceQuery(), 'success', $message);
         }
 
         if ($groups === []) {
-            throw new RuntimeException('এই শাখায় পছন্দের দল নেই। আগে গ্রুপ টেমপ্লেট বসান বা Subjects-এ কৃষি/গার্হস্থ্য ও জীববিজ্ঞান/উচ্চতর গণিত যোগ করুন।');
+            throw new RuntimeException('এই শাখায় পছন্দের দল নেই। আগে টেমপ্লেট বসান বা Subjects-এ কৃষি শিক্ষা ও গার্হস্থ্য বিজ্ঞান যোগ করুন।');
         }
         $posted = $_POST['choice'] ?? [];
         if (!is_array($posted)) {
@@ -221,6 +227,23 @@ $pageStyles = <<<'CSS'
 }
 .choice-badge.is-warn { background: #fff7ed; color: #9a3412; border-color: #fdba74; }
 .choice-badge.is-muted { background: #f3f4f6; color: #4b5563; border-color: #e5e7eb; }
+.choice-badge.is-ok { background: #ecfdf5; color: #065f46; border-color: #a7f3d0; }
+.choice-rules {
+  margin-bottom: 1rem; border-left: 4px solid #1f8a4c;
+  background: linear-gradient(90deg, rgba(31,138,76,.08), transparent);
+}
+.choice-rules p { margin: 0; }
+.choice-complete-meter {
+  display: flex; flex-wrap: wrap; gap: .5rem 1rem; align-items: center;
+  margin-bottom: .85rem; font-size: .92rem;
+}
+.choice-complete-bar {
+  flex: 1 1 12rem; height: .55rem; border-radius: 999px;
+  background: #e5e7eb; overflow: hidden; min-width: 8rem;
+}
+.choice-complete-bar > span {
+  display: block; height: 100%; background: #1f8a4c; border-radius: inherit;
+}
 .choice-curriculum { margin-bottom: 1rem; }
 .choice-curriculum-grid {
   display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: .75rem;
@@ -371,7 +394,7 @@ include __DIR__ . '/../includes/layout-head.php';
           <div class="container-fluid choice-hero">
             <div>
               <h3>বিষয় নির্ধারণ</h3>
-              <p class="text-secondary">৬ষ্ঠ–৮মে জুনিয়র টেমপ্লেট, নবম–দশমে গ্রুপ টেমপ্লেট বসান। ধর্ম বিষয় অটো থাকে; কৃষি/গার্হস্থ্য<?= $isSecondaryClass ? ' ও জীববিজ্ঞান/উচ্চতর গণিত' : '' ?> পছন্দ এখানে সেভ করুন।</p>
+              <p class="text-secondary">সারা দেশের মাধ্যমিক নিয়ম অনুসারে টেমপ্লেট বসান। ধর্ম বিষয় অটো; একমাত্র পছন্দ এখানে—কৃষি শিক্ষা বা গার্হস্থ্য বিজ্ঞান। বিজ্ঞানে জীববিজ্ঞান ও উচ্চতর গণিত দুটোই তালিকায় থাকে (একটি চতুর্থ)।</p>
             </div>
             <div class="choice-badges">
               <?php if ($isJuniorClass): ?>
@@ -387,6 +410,11 @@ include __DIR__ . '/../includes/layout-head.php';
                 <span class="choice-badge is-muted">ম্যানুয়াল বিষয় তালিকা</span>
               <?php else: ?>
                 <span class="choice-badge is-muted">শ্রেণী ও শাখা বেছে নিন</span>
+              <?php endif; ?>
+              <?php if ($classId > 0 && $filterNotice === '' && $groups !== []): ?>
+                <span class="choice-badge<?= $completeness['pending'] === 0 ? ' is-ok' : ' is-warn' ?>">
+                  নির্ধারণ <?= h(bnDigits((string) $completeness['percent'])) ?>%<?= $completeness['pending'] > 0 ? ' · বাকি ' . h(bnDigits((string) $completeness['pending'])) : '' ?>
+                </span>
               <?php endif; ?>
             </div>
           </div>
@@ -424,6 +452,9 @@ include __DIR__ . '/../includes/layout-head.php';
             <?php elseif ($classId < 1): ?>
               <div class="alert alert-info">শ্রেণী ও শাখা বেছে নিন। নবম/দশমে শাখার নাম বিজ্ঞান, মানবিক বা ব্যবসায় শিক্ষা রাখলে টেমপ্লেট চালু হবে।</div>
             <?php else: ?>
+              <div class="alert choice-rules">
+                <p class="small"><?= h($rulesGuide) ?></p>
+              </div>
               <?php if (is_array($curriculum)): ?>
                 <section class="card stat-card choice-curriculum">
                   <div class="card-body">
@@ -486,11 +517,11 @@ include __DIR__ . '/../includes/layout-head.php';
 
             <?php if ($groups === []): ?>
               <div class="alert alert-info">
-                এই শাখায় এখনো পছন্দের দল নেই।
+                এই শাখায় এখনো পছন্দের দল নেই (সারা দেশে সাধারণত শুধু কৃষি বনাম গার্হস্থ্য)।
                 <?php if ($templateKey !== '' && $canManageSubjects): ?>
-                  উপরে <strong><?= $templateKey === 'junior' ? 'জুনিয়র টেমপ্লেট বসান' : 'গ্রুপ টেমপ্লেট বসান' ?></strong> চাপলে কৃষি/গার্হস্থ্য<?= $templateKey === 'science' ? ' ও জীববিজ্ঞান/উচ্চতর গণিত' : '' ?>সহ বিষয় তালিকা তৈরি হবে।
+                  উপরে <strong><?= $templateKey === 'junior' ? 'জুনিয়র টেমপ্লেট বসান' : 'গ্রুপ টেমপ্লেট বসান' ?></strong> চাপলে কৃষি/গার্হস্থ্যসহ বিষয় তালিকা তৈরি হবে<?= $templateKey === 'science' ? ' (জীববিজ্ঞান ও উচ্চতর গণিতও যোগ হবে—পছন্দের দল নয়)' : '' ?>।
                 <?php elseif (canManageModule('subjects', $teacher)): ?>
-                  <a href="subjects.php?class_id=<?= (int) $classId ?>&amp;section_id=<?= (int) $sectionId ?>">Subjects</a> থেকে কৃষি শিক্ষা ও গার্হস্থ্য বিজ্ঞান<?= $isSecondaryClass ? ' (এবং বিজ্ঞানে জীববিজ্ঞান ও উচ্চতর গণিত)' : '' ?> যোগ করুন—নাম মিললে এখানে অটো আসবে।
+                  <a href="subjects.php?class_id=<?= (int) $classId ?>&amp;section_id=<?= (int) $sectionId ?>">Subjects</a> থেকে কৃষি শিক্ষা ও গার্হস্থ্য বিজ্ঞান যোগ করুন—নাম মিললে এখানে অটো আসবে।
                 <?php endif; ?>
               </div>
             <?php else: ?>
@@ -501,6 +532,11 @@ include __DIR__ . '/../includes/layout-head.php';
                 <input type="hidden" name="sections" value="<?= (int) $sectionId ?>">
                 <input type="hidden" name="session_year" value="<?= h($sessionYear) ?>">
                 <div class="card-body">
+                  <div class="choice-complete-meter" data-completeness>
+                    <strong>সম্পূর্ণতা <?= h(bnDigits((string) $completeness['percent'])) ?>%</strong>
+                    <div class="choice-complete-bar" aria-hidden="true"><span style="width: <?= (int) $completeness['percent'] ?>%"></span></div>
+                    <span class="text-secondary">শিক্ষার্থী <?= h(bnDigits((string) $completeness['complete'])) ?>/<?= h(bnDigits((string) $completeness['students'])) ?> · বাকি পছন্দ <?= h(bnDigits((string) $completeness['pending'])) ?></span>
+                  </div>
                   <div class="choice-toolbar">
                     <input class="form-control choice-search" type="search" placeholder="রোল বা নাম" data-choice-search>
                     <?php if ($canEdit && ($isSecondaryClass || $isJuniorClass)): ?>

@@ -194,8 +194,40 @@ function pairAgricultureHomeScienceSubjects(array $subjects): array
     );
 }
 
+/** Auto group name previously used when Biology and Higher Math were treated as exclusive. */
+function biologyHigherMathExclusiveGroupName(): string
+{
+    return 'জীববিজ্ঞান-উচ্চতর গণিত';
+}
+
 /**
- * Biology and higher mathematics form one Science elective choice.
+ * Drop the old exclusive Biology/Higher Math group so both papers stay on every Science sheet.
+ *
+ * @param list<array<string, mixed>> $subjects
+ * @return list<array<string, mixed>>
+ */
+function clearBiologyHigherMathExclusiveGroup(array $subjects): array
+{
+    $legacy = biologyHigherMathExclusiveGroupName();
+    foreach ($subjects as $index => $subject) {
+        if (!is_array($subject)) {
+            continue;
+        }
+        if (subjectChoiceGroup($subject['choice_group'] ?? '') !== $legacy) {
+            continue;
+        }
+        if (subjectIsBiologyPaper($subject) || subjectIsHigherMathPaper($subject)) {
+            $subjects[$index]['choice_group'] = '';
+        }
+    }
+
+    return $subjects;
+}
+
+/**
+ * Biology and higher mathematics are NOT exclusive in Bangladesh SSC practice:
+ * schools usually teach both (one often marked চতুর্থ বিষয়). Do not auto-pair them
+ * into a pick-one roster group. Kept for rare manual choice_group repairs only.
  *
  * @param list<array<string, mixed>> $subjects
  * @return list<array<string, mixed>>
@@ -206,19 +238,20 @@ function pairBiologyHigherMathSubjects(array $subjects): array
         $subjects,
         'subjectIsBiologyPaper',
         'subjectIsHigherMathPaper',
-        'জীববিজ্ঞান-উচ্চতর গণিত'
+        biologyHigherMathExclusiveGroupName()
     );
 }
 
 /**
- * Apply every built-in SSC elective pairing used by mark entry and determination.
+ * Built-in exclusive electives used by mark entry: agriculture vs home science only.
+ * (Science Biology / Higher Math stay on every student's sheet unless staff set a manual group.)
  *
  * @param list<array<string, mixed>> $subjects
  * @return list<array<string, mixed>>
  */
 function pairElectiveSubjectChoices(array $subjects): array
 {
-    return pairBiologyHigherMathSubjects(pairAgricultureHomeScienceSubjects($subjects));
+    return pairAgricultureHomeScienceSubjects(clearBiologyHigherMathExclusiveGroup($subjects));
 }
 
 /**

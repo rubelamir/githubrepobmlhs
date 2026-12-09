@@ -80,9 +80,9 @@ $bioPair = pairBiologyHigherMathSubjects([
     ['id' => 2, 'subject_name_ban' => 'উচ্চতর গণিত', 'subject_name' => 'Higher Mathematics', 'choice_group' => ''],
     ['id' => 3, 'subject_name_ban' => 'পদার্থবিজ্ঞান', 'subject_name' => 'Physics', 'choice_group' => ''],
 ]);
-$check(subjectChoiceGroup($bioPair[0]['choice_group']) === 'জীববিজ্ঞান-উচ্চতর গণিত', 'biology joins the science elective pair');
-$check(subjectChoiceGroup($bioPair[1]['choice_group']) === 'জীববিজ্ঞান-উচ্চতর গণিত', 'higher math joins the same science elective pair');
-$check(subjectChoiceGroup($bioPair[2]['choice_group']) === '', 'physics stays outside the elective pair');
+$check(subjectChoiceGroup($bioPair[0]['choice_group']) === 'জীববিজ্ঞান-উচ্চতর গণিত', 'manual helper can still pair biology and higher math');
+$check(subjectChoiceGroup($bioPair[1]['choice_group']) === 'জীববিজ্ঞান-উচ্চতর গণিত', 'manual helper pairs higher math with biology');
+$check(subjectChoiceGroup($bioPair[2]['choice_group']) === '', 'physics stays outside the manual bio pair');
 $allPairs = pairElectiveSubjectChoices([
     ['subject_name_ban' => 'কৃষি শিক্ষা', 'subject_name' => '', 'choice_group' => ''],
     ['subject_name_ban' => 'গার্হস্থ্য বিজ্ঞান', 'subject_name' => '', 'choice_group' => ''],
@@ -91,8 +91,22 @@ $allPairs = pairElectiveSubjectChoices([
 ]);
 $check(
     subjectChoiceGroup($allPairs[0]['choice_group']) === 'কৃষি-গার্হস্থ্য'
-    && subjectChoiceGroup($allPairs[2]['choice_group']) === 'জীববিজ্ঞান-উচ্চতর গণিত',
-    'both SSC elective pairs are applied together'
+    && subjectChoiceGroup($allPairs[1]['choice_group']) === 'কৃষি-গার্হস্থ্য'
+    && subjectChoiceGroup($allPairs[2]['choice_group']) === ''
+    && subjectChoiceGroup($allPairs[3]['choice_group']) === '',
+    'built-in pairing only exclusives agriculture vs home science'
+);
+$legacyCleared = pairElectiveSubjectChoices([
+    ['subject_name_ban' => 'জীববিজ্ঞান', 'subject_name' => 'Biology', 'choice_group' => 'জীববিজ্ঞান-উচ্চতর গণিত'],
+    ['subject_name_ban' => 'উচ্চতর গণিত', 'subject_name' => 'Higher Math', 'choice_group' => 'জীববিজ্ঞান-উচ্চতর গণিত'],
+    ['subject_name_ban' => 'কৃষি শিক্ষা', 'subject_name' => '', 'choice_group' => ''],
+    ['subject_name_ban' => 'গার্হস্থ্য বিজ্ঞান', 'subject_name' => '', 'choice_group' => ''],
+]);
+$check(
+    subjectChoiceGroup($legacyCleared[0]['choice_group']) === ''
+    && subjectChoiceGroup($legacyCleared[1]['choice_group']) === ''
+    && subjectChoiceGroup($legacyCleared[2]['choice_group']) === 'কৃষি-গার্হস্থ্য',
+    'legacy biology/higher-math exclusive groups are cleared at runtime'
 );
 $check(subjectAudienceReligion($religionPapers[6]['audience_religion']) === 'Christian', 'the moral-education spelling still matches Christian students');
 $check(subjectAppliesToStudent($religionPapers[0], 'Islam', null) && !subjectAppliesToStudent($religionPapers[0], 'Hindu', null), 'only a Muslim student sits the Islam paper');

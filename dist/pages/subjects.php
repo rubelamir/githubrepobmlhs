@@ -204,7 +204,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 if (subjectIsBiologyPaper($newPaper)) {
                     foreach ($listBefore as $existing) {
                         if (subjectIsHigherMathPaper($existing)) {
-                            $pairHints[] = 'জীববিজ্ঞান ও উচ্চতর গণিত এখন পছন্দের দল—বিষয় নির্ধারণ পাতায় পছন্দ বসান।';
+                            $pairHints[] = 'জীববিজ্ঞান ও উচ্চতর গণিত দুটোই তালিকায় থাকতে পারে—একটিকে চতুর্থ বিষয় হিসেবে টিক দিন (পছন্দের দল নয়)।';
                             break;
                         }
                     }
@@ -212,7 +212,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 if (subjectIsHigherMathPaper($newPaper)) {
                     foreach ($listBefore as $existing) {
                         if (subjectIsBiologyPaper($existing)) {
-                            $pairHints[] = 'জীববিজ্ঞান ও উচ্চতর গণিত এখন পছন্দের দল—বিষয় নির্ধারণ পাতায় পছন্দ বসান।';
+                            $pairHints[] = 'জীববিজ্ঞান ও উচ্চতর গণিত দুটোই তালিকায় থাকতে পারে—একটিকে চতুর্থ বিষয় হিসেবে টিক দিন (পছন্দের দল নয়)।';
                             break;
                         }
                     }
