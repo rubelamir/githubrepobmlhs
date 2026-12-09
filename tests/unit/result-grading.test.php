@@ -45,6 +45,30 @@ assertSameValue('50+30 is A+', subjectPaperGrade($ordinary, 30, 50, null), 'A+')
 assertSameValue('70+9 is A', subjectPaperGrade($ordinary, 30, 49, null), 'A');
 assertSameValue('blank MCQ fails', subjectPaperGrade($ordinary, null, 70, null), 'F');
 
+$junior = $ordinary + [
+    'combined_mcq_cq_pass' => true,
+    'class_name' => 'Six',
+    'class_name_ban' => 'ষষ্ঠ',
+];
+assertSameValue('junior Six uses combined pass', academicClassUsesCombinedMcqCqPass(['class_name' => 'Six', 'class_name_ban' => 'ষষ্ঠ']), true);
+assertSameValue('junior Seven uses combined pass', academicClassUsesCombinedMcqCqPass(['class_name' => 'Seven', 'class_name_ban' => 'সপ্তম']), true);
+assertSameValue('junior Eight uses combined pass', academicClassUsesCombinedMcqCqPass(['class_name' => 'Eight', 'class_name_ban' => 'অষ্টম']), true);
+assertSameValue('Nine keeps separate pass', academicClassUsesCombinedMcqCqPass(['class_name' => 'Nine', 'class_name_ban' => 'নবম']), false);
+assertSameValue('Ten keeps separate pass', academicClassUsesCombinedMcqCqPass(['class_name' => 'Ten', 'class_name_ban' => 'দশম']), false);
+assertSameValue('junior low CQ still passes on total', subjectPaperGrade($junior, 30, 22, null), 'B');
+assertSameValue('junior low MCQ still passes on total', subjectPaperGrade($junior, 9, 24, null), 'D');
+assertSameValue('junior total below 33 fails', subjectPaperGrade($junior, 9, 23, null), 'F');
+assertSameValue('junior blank MCQ can still pass', subjectPaperGrade($junior, null, 70, null), 'A');
+assertSameValue('junior pass summary is combined', subjectPassSummary($junior), 'সম্মিলিত পাস 33/100');
+
+$senior = $ordinary + [
+    'combined_mcq_cq_pass' => false,
+    'class_name' => 'Nine',
+    'class_name_ban' => 'নবম',
+];
+assertSameValue('nine still fails separate CQ', subjectPaperGrade($senior, 30, 22, null), 'F');
+assertSameValue('nine pass summary stays split', subjectPassSummary($senior), 'CQ 23/70, MCQ 10/30');
+
 assertSameValue('practical CQ 16 fails', subjectPaperGrade($practical, 25, 16, 25), 'F');
 assertSameValue('practical MCQ 7 fails', subjectPaperGrade($practical, 7, 50, 25), 'F');
 assertSameValue('practical 7 fails', subjectPaperGrade($practical, 25, 50, 7), 'F');

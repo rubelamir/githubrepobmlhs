@@ -82,8 +82,9 @@ function buildTabulationSheetRows(array $students, array $subjects, array $marks
             );
             $optional = (int) ($subject['optional_by_section'][$subjectSourceSectionId] ?? $subject['is_optional'] ?? 0) === 1;
             $rules = function_exists('subjectComponentRules') ? subjectComponentRules($subject) : ['mcq' => null, 'cq' => null, 'practical' => null];
-            $passMcq = is_array($rules['mcq'] ?? null) ? (float) $rules['mcq']['pass'] : null;
-            $passCq = is_array($rules['cq'] ?? null) ? (float) $rules['cq']['pass'] : null;
+            $combinedPass = function_exists('subjectUsesCombinedMcqCqPass') && subjectUsesCombinedMcqCqPass($subject);
+            $passMcq = !$combinedPass && is_array($rules['mcq'] ?? null) ? (float) $rules['mcq']['pass'] : null;
+            $passCq = !$combinedPass && is_array($rules['cq'] ?? null) ? (float) $rules['cq']['pass'] : null;
             $passPractical = is_array($rules['practical'] ?? null) ? (float) $rules['practical']['pass'] : null;
             $mark = $subjectId > 0
                 ? ($marks[$roll][$sectionId][$subjectId] ?? $marks[$roll][0][$subjectId] ?? null)

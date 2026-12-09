@@ -101,21 +101,38 @@
     return isFinite(number) ? number : null;
   }
 
+  function usesCombinedPass(form) {
+    return !!(form && form.getAttribute('data-combined-pass') === '1');
+  }
+
+  function combinedPassTotal(form) {
+    var raw = form ? form.getAttribute('data-pass-total') : '';
+    if (raw === null || raw === '') {
+      return null;
+    }
+    var number = Number(raw);
+    return isFinite(number) ? number : null;
+  }
+
   function updateRowTotal(row, fullMarks) {
     if (!row) {
       return { total: null, over: false };
     }
     var form = row.closest('form');
+    var combined = usesCombinedPass(form);
     var inputs = row.querySelectorAll('.mark-input');
     var total = 0;
+    var mcqCqTotal = 0;
     var hasValue = false;
+    var hasMcqCq = false;
     var invalid = false;
     var failedPart = false;
     Array.prototype.forEach.call(inputs, function (input) {
       var number = parseNumber(input.value);
-      var pass = passMark(form, input.getAttribute('data-component'));
+      var component = input.getAttribute('data-component');
+      var pass = passMark(form, component);
       if (number === null) {
-        if (pass !== null && hasValue) {
+        if (!combined && pass !== null && hasValue) {
           failedPart = true;
         }
         return;
@@ -126,11 +143,18 @@
       }
       hasValue = true;
       total += number;
-      if (pass !== null && number < pass) {
+      if (component === 'MCQ' || component === 'CQ') {
+        hasMcqCq = true;
+        mcqCqTotal += number;
+      }
+      if (!combined && pass !== null && number < pass) {
+        failedPart = true;
+      }
+      if (combined && component === 'Practical' && pass !== null && number < pass) {
         failedPart = true;
       }
     });
-    if (hasValue) {
+    if (hasValue && !combined) {
       Array.prototype.forEach.call(inputs, function (input) {
         var pass = passMark(form, input.getAttribute('data-component'));
         if (pass !== null && parseNumber(input.value) === null) {
@@ -138,11 +162,22 @@
         }
       });
     }
+    if (combined && hasMcqCq) {
+      var totalPass = combinedPassTotal(form);
+      if (totalPass !== null && mcqCqTotal + 1e-9 < totalPass) {
+        failedPart = true;
+      }
+    }
     var gradeFull = 0;
     if (hasValue && !invalid) {
       Array.prototype.forEach.call(inputs, function (input) {
-        var pass = passMark(form, input.getAttribute('data-component'));
+        var component = input.getAttribute('data-component');
+        var pass = passMark(form, component);
         var max = Number(input.getAttribute('data-max') || '0');
+        if (combined && (component === 'MCQ' || component === 'CQ') && max > 0) {
+          gradeFull += max;
+          return;
+        }
         if (pass !== null && max > 0) {
           gradeFull += max;
         }
