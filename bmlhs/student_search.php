@@ -73,7 +73,7 @@ include 'navbar&marqueetag.php';
 
 $resultCount = count($students);
 ?>
-<?php schoolPageHero('সার্চ ফলাফল', 'নাম, রোল, পিতা বা মাতার নাম লিখে সরাসরি খুঁজুন'); ?>
+<?php schoolPageHero('সার্চ ফলাফল', 'নাম, পিতা বা মাতার নাম লিখে সরাসরি খুঁজুন'); ?>
 
 <div class="school-student-search">
     <div class="container py-4 py-lg-5">
@@ -83,12 +83,12 @@ $resultCount = count($students);
                 <label class="visually-hidden" for="resultStudentSearchInput">ছাত্র-ছাত্রীর তথ্য খুজুন</label>
                 <div class="school-home-search-field">
                     <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
-                    <input class="school-home-search-input" type="search" id="resultStudentSearchInput" name="q" value="<?= h($searchQuery) ?>" placeholder="নাম, রোল, পিতা বা মাতার নাম" maxlength="120" autocomplete="off" enterkeyhint="search" aria-controls="resultStudentTable" autofocus>
+                    <input class="school-home-search-input" type="search" id="resultStudentSearchInput" name="q" value="<?= h($searchQuery) ?>" placeholder="নাম, পিতা বা মাতার নাম" maxlength="120" autocomplete="off" enterkeyhint="search" aria-controls="resultStudentTable" autofocus>
                 </div>
             </form>
         </div>
 
-        <p class="school-student-search-meta" id="resultStudentCount" role="status" aria-live="polite"><?= $searchQuery === '' ? 'খুঁজতে নাম, রোল, পিতা বা মাতার নাম লিখুন' : 'এর সাথে মিলেছে ' . h(bnDigits((string) count($students))) . ' জন ছাত্র-ছাত্রী' ?></p>
+        <p class="school-student-search-meta" id="resultStudentCount" role="status" aria-live="polite"><?= $searchQuery === '' ? 'খুঁজতে নাম, পিতা বা মাতার নাম লিখুন' : 'এর সাথে মিলেছে ' . h(bnDigits((string) count($students))) . ' জন ছাত্র-ছাত্রী' ?></p>
 
         <div class="school-student-search-table-wrap">
             <table class="table school-student-search-table align-middle mb-0" id="resultStudentTable">

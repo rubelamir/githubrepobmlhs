@@ -183,23 +183,19 @@ function publicStudentSearchMatchSql(string $query, bool $includeMobile = true):
     $like = publicStudentSearchLike($needle);
     $digits = preg_replace('/\D+/', '', $query) ?? '';
 
-    // Public search: student/parent names (BN/EN), mobile, and class roll (BN/EN digits).
+    // Public search: student/parent names (BN/EN) and optional mobile — not class roll.
     $sql = '(LOWER(CONCAT_WS(\' \',
                 s.name_ban, s.name_eng,
                 s.fname_ban, s.fname_eng,
-                s.mname_ban, s.mname_eng,
-                ' . ($includeMobile ? 's.mobile, ' : '') . 's.cls_roll
+                s.mname_ban, s.mname_eng'
+                . ($includeMobile ? ', s.mobile' : '') . '
             )) LIKE :q ESCAPE \'\\\\\')';
     $params = ['q' => $like];
 
-    if ($digits !== '') {
+    if ($includeMobile && $digits !== '') {
         $digitLike = publicStudentSearchLike($digits);
-        $sql .= ' OR CAST(s.cls_roll AS CHAR) LIKE :d2 ESCAPE \'\\\\\'';
-        $params['d2'] = $digitLike;
-        if ($includeMobile) {
-            $sql .= ' OR REPLACE(REPLACE(REPLACE(IFNULL(s.mobile, \'\'), \'-\', \'\'), \' \', \'\'), \'+\', \'\') LIKE :d1 ESCAPE \'\\\\\'';
-            $params['d1'] = $digitLike;
-        }
+        $sql .= ' OR REPLACE(REPLACE(REPLACE(IFNULL(s.mobile, \'\'), \'-\', \'\'), \' \', \'\'), \'+\', \'\') LIKE :d1 ESCAPE \'\\\\\'';
+        $params['d1'] = $digitLike;
     }
 
     return ['(' . $sql . ')', $params];

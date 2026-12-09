@@ -52,7 +52,7 @@
       body.appendChild(tr);
     });
     if (!query) {
-      status.textContent = 'খুঁজতে নাম, রোল, পিতা/মাতার নাম বা মোবাইল নম্বর লিখুন';
+      status.textContent = 'খুঁজতে নাম, পিতা/মাতার নাম বা মোবাইল নম্বর লিখুন';
     } else if (!rows.length) {
       status.textContent = 'কোন তথ্য খুঁজে পাওয়া যায় নাই';
     } else {
