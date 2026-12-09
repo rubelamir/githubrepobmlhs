@@ -167,13 +167,44 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
 
         if ($id > 0) {
+            $beforeRows = fetchRows(
+                $db,
+                'SELECT cls, sections, session_year FROM students_info WHERE id = :id LIMIT 1',
+                ['id' => $id]
+            );
+            $before = $beforeRows[0] ?? [
+                'cls' => $student['cls'] ?? null,
+                'sections' => $student['sections'] ?? null,
+                'session_year' => $student['session_year'] ?? '',
+            ];
             $sets = [];
             foreach ($payload as $column => $value) {
                 $sets[] = "`{$column}` = :{$column}";
             }
             $payload['id'] = $id;
             $db->prepare('UPDATE students_info SET ' . implode(', ', $sets) . ' WHERE id = :id')->execute($payload);
-            redirectWithMessage(signedRecordUrl('student-form.php', $id, 'student'), 'success', 'Student record updated.');
+            $choiceSync = reconcileStudentSubjectChoicesAfterPlacementChange(
+                $db,
+                $id,
+                [
+                    'cls' => $before['cls'] ?? null,
+                    'sections' => $before['sections'] ?? null,
+                    'session_year' => $before['session_year'] ?? '',
+                ],
+                [
+                    'cls' => $payload['cls'] ?? null,
+                    'sections' => $payload['sections'] ?? null,
+                    'session_year' => $payload['session_year'] ?? '',
+                ]
+            );
+            $message = 'Student record updated.';
+            if ($choiceSync['changed']) {
+                $message .= ' ' . subjectChoiceLifecycleNotice(
+                    (int) $choiceSync['remapped'],
+                    (int) $choiceSync['dropped']
+                );
+            }
+            redirectWithMessage(signedRecordUrl('student-form.php', $id, 'student'), 'success', $message);
         }
 
         $payload['admission_token'] = uniqueAdmissionToken($db);

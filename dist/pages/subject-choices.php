@@ -51,26 +51,39 @@ $canEdit = $classId > 0 && $filterNotice === '' && (
     $manageAll || classTeacherScopeAllows($scope, $classId, $sectionId)
 );
 $isSecondaryClass = is_array($selectedClass) && sscIsSecondaryClass($selectedClass);
+$isJuniorClass = is_array($selectedClass) && sscIsJuniorClass($selectedClass);
 $studyGroupKey = is_array($selectedSection)
     ? sscDetectStudyGroup(
         (string) ($selectedSection['section_name_ban'] ?? ''),
         (string) ($selectedSection['section_name'] ?? '')
     )
     : '';
+$templateKey = is_array($selectedClass)
+    ? sscTemplateKeyForClass(
+        $selectedClass,
+        (string) ($selectedSection['section_name_ban'] ?? ''),
+        (string) ($selectedSection['section_name'] ?? '')
+    )
+    : '';
 $studyGroupLabel = $studyGroupKey !== '' ? (string) (sscStudyGroups()[$studyGroupKey]['label_bn'] ?? $studyGroupKey) : '';
+if ($templateKey === 'junior') {
+    $studyGroupLabel = '৬ষ্ঠ–৮ম';
+}
 
 $subjects = ($classId > 0 && $filterNotice === '') ? classSubjects($db, $classId, $sectionId) : [];
 $groups = [];
 foreach ($subjects as $subject) {
     $group = subjectChoiceGroup($subject['choice_group'] ?? '');
-    if ($group === '') {
+    if ($group === '' || $group === fourthSubjectChoiceGroupName()) {
         continue;
     }
     $groups[$group][] = $subject;
 }
-$curriculum = ($isSecondaryClass && $studyGroupKey !== '')
-    ? sscCurriculumStatus($subjects, $studyGroupKey)
-    : null;
+$fourthCandidates = fourthSubjectCandidates($subjects);
+if ($fourthCandidates !== []) {
+    $groups[fourthSubjectChoiceGroupName()] = $fourthCandidates;
+}
+$curriculum = $templateKey !== '' ? sscCurriculumStatus($subjects, $templateKey) : null;
 $students = ($classId > 0 && $filterNotice === '')
     ? classSectionStudents($db, $classId, $sectionId, $sessionYear)
     : [];
@@ -79,6 +92,8 @@ $choiceMap = studentSubjectChoiceMap(
     array_map(static fn (array $student): int => (int) $student['id'], $students),
     $sessionYear
 );
+$completeness = sscElectiveCompleteness($students, $groups, $choiceMap);
+$rulesGuide = $templateKey !== '' ? sscNationwideRulesGuide($templateKey) : sscNationwideRulesGuide('');
 $choiceQuery = static fn (): string => 'subject-choices.php?' . http_build_query([
     'cls' => $classId,
     'sections' => $sectionId,
@@ -95,12 +110,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             if (!$canManageSubjects) {
                 throw new RuntimeException('বিষয় টেমপ্লেট বসাতে Subjects ম্যানেজ করার অনুমতি লাগবে।');
             }
-            if (!$isSecondaryClass) {
+            $templateGroup = trim((string) ($_POST['study_group'] ?? $templateKey));
+            if ($templateGroup === 'junior') {
+                if (!$isJuniorClass) {
+                    throw new RuntimeException('জুনিয়র টেমপ্লেট শুধু ৬ষ্ঠ–৮ম শ্রেণীর জন্য।');
+                }
+            } elseif (!isset(sscStudyGroups()[$templateGroup])) {
+                throw new RuntimeException('নবম–দশমে শাখার নাম থেকে বিজ্ঞান/মানবিক/বাণিজ্য গ্রুপ বোঝা যায়নি।');
+            } elseif (!$isSecondaryClass) {
                 throw new RuntimeException('গ্রুপ টেমপ্লেট শুধু নবম ও দশম শ্রেণীর জন্য।');
             }
-            $templateGroup = trim((string) ($_POST['study_group'] ?? $studyGroupKey));
-            if (!isset(sscStudyGroups()[$templateGroup])) {
-                throw new RuntimeException('শাখার নাম থেকে বিজ্ঞান/মানবিক/বাণিজ্য গ্রুপ বোঝা যায়নি।');
+            if ($sectionId < 1) {
+                throw new RuntimeException('টেমপ্লেট বসাতে একটি শাখা বেছে নিন।');
             }
             $db->beginTransaction();
             $result = sscApplySubjectTemplate($db, $classId, $sectionId, $templateGroup);
@@ -111,11 +132,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             if ($result['skipped'] > 0 && $result['added'] > 0) {
                 $message .= ' আগের ' . bnDigits((string) $result['skipped']) . 'টি অপরিবর্তিত।';
             }
+            if (($result['repaired'] ?? 0) > 0) {
+                $message .= ' জীববিজ্ঞান/উচ্চতর গণিতের পুরনো পছন্দ-দল সরিয়ে চতুর্থ-বিষয় নিয়মে মিলিয়ে নেওয়া হয়েছে ('
+                    . bnDigits((string) $result['repaired']) . 'টি)।';
+            }
             redirectWithMessage($choiceQuery(), 'success', $message);
         }
 
         if ($groups === []) {
-            throw new RuntimeException('এই শাখায় পছন্দের দল নেই। আগে গ্রুপ টেমপ্লেট বসান বা Subjects-এ কৃষি/গার্হস্থ্য ও জীববিজ্ঞান/উচ্চতর গণিত যোগ করুন।');
+            throw new RuntimeException('এই শাখায় পছন্দের দল নেই। আগে টেমপ্লেট বসান বা Subjects-এ কৃষি শিক্ষা ও গার্হস্থ্য বিজ্ঞান যোগ করুন।');
         }
         $posted = $_POST['choice'] ?? [];
         if (!is_array($posted)) {
@@ -131,7 +156,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $allowedSubjects[$group][(int) $subject['id']] = true;
             }
         }
-        $requireComplete = $isSecondaryClass && isset($_POST['require_complete']);
+        $requireComplete = ($isSecondaryClass || $isJuniorClass) && isset($_POST['require_complete']);
         $db->beginTransaction();
         $save = $db->prepare(
             'INSERT INTO student_subject_choices (student_id, session_year, choice_group, class_subject_id)
@@ -144,16 +169,24 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         );
         $groupNames = array_keys($groups);
         $incomplete = 0;
+        $fourthGroupName = fourthSubjectChoiceGroupName();
         foreach ($studentIds as $studentId => $unused) {
             $row = $posted[$studentId] ?? $posted[(string) $studentId] ?? [];
             if (!is_array($row)) {
-                $incomplete += count($groupNames);
+                foreach ($groupNames as $group) {
+                    if ($group !== $fourthGroupName) {
+                        $incomplete++;
+                    }
+                }
                 continue;
             }
             foreach ($groupNames as $index => $group) {
                 $subjectId = (int) ($row[$index] ?? $row[(string) $index] ?? 0);
+                $isFourth = $group === $fourthGroupName;
                 if ($subjectId < 1) {
-                    $incomplete++;
+                    if (!$isFourth) {
+                        $incomplete++;
+                    }
                     $clear->execute([
                         'student_id' => $studentId,
                         'session_year' => $sessionYear,
@@ -206,6 +239,23 @@ $pageStyles = <<<'CSS'
 }
 .choice-badge.is-warn { background: #fff7ed; color: #9a3412; border-color: #fdba74; }
 .choice-badge.is-muted { background: #f3f4f6; color: #4b5563; border-color: #e5e7eb; }
+.choice-badge.is-ok { background: #ecfdf5; color: #065f46; border-color: #a7f3d0; }
+.choice-rules {
+  margin-bottom: 1rem; border-left: 4px solid #1f8a4c;
+  background: linear-gradient(90deg, rgba(31,138,76,.08), transparent);
+}
+.choice-rules p { margin: 0; }
+.choice-complete-meter {
+  display: flex; flex-wrap: wrap; gap: .5rem 1rem; align-items: center;
+  margin-bottom: .85rem; font-size: .92rem;
+}
+.choice-complete-bar {
+  flex: 1 1 12rem; height: .55rem; border-radius: 999px;
+  background: #e5e7eb; overflow: hidden; min-width: 8rem;
+}
+.choice-complete-bar > span {
+  display: block; height: 100%; background: #1f8a4c; border-radius: inherit;
+}
 .choice-curriculum { margin-bottom: 1rem; }
 .choice-curriculum-grid {
   display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: .75rem;
@@ -356,18 +406,27 @@ include __DIR__ . '/../includes/layout-head.php';
           <div class="container-fluid choice-hero">
             <div>
               <h3>বিষয় নির্ধারণ</h3>
-              <p class="text-secondary">বাংলাদেশের নবম–দশম কাঠামো অনুযায়ী গ্রুপ টেমপ্লেট বসান, ধর্মভিত্তিক বিষয় অটো রাখুন, তারপর প্রতি শিক্ষার্থীর পছন্দ (কৃষি/গার্হস্থ্য, জীববিজ্ঞান/উচ্চতর গণিত) সেভ করুন।</p>
+              <p class="text-secondary">সারা দেশের মাধ্যমিক নিয়ম অনুসারে টেমপ্লেট বসান। ধর্ম অটো; কৃষি/গার্হস্থ্য পছন্দ; মানবিক/বিজ্ঞানে চতুর্থ বিষয় শিক্ষার্থীপ্রতি বেছে নিন (সব কাগজ তালিকায় থাকে, GPA-তে একটিই বোনাস)।</p>
             </div>
             <div class="choice-badges">
-              <?php if ($isSecondaryClass): ?>
+              <?php if ($isJuniorClass): ?>
+                <span class="choice-badge">৬ষ্ঠ–৮ম মোড</span>
+              <?php elseif ($isSecondaryClass): ?>
                 <span class="choice-badge">নবম–দশম মোড</span>
               <?php endif; ?>
               <?php if ($studyGroupLabel !== ''): ?>
-                <span class="choice-badge">গ্রুপ: <?= h($studyGroupLabel) ?></span>
-              <?php elseif ($classId > 0 && $sectionId > 0): ?>
+                <span class="choice-badge">টেমপ্লেট: <?= h($studyGroupLabel) ?></span>
+              <?php elseif ($isSecondaryClass && $classId > 0 && $sectionId > 0): ?>
                 <span class="choice-badge is-warn">শাখায় গ্রুপ নাম নেই</span>
+              <?php elseif ($classId > 0 && $sectionId > 0): ?>
+                <span class="choice-badge is-muted">ম্যানুয়াল বিষয় তালিকা</span>
               <?php else: ?>
                 <span class="choice-badge is-muted">শ্রেণী ও শাখা বেছে নিন</span>
+              <?php endif; ?>
+              <?php if ($classId > 0 && $filterNotice === '' && $groups !== []): ?>
+                <span class="choice-badge<?= $completeness['pending'] === 0 ? ' is-ok' : ' is-warn' ?>">
+                  নির্ধারণ <?= h(bnDigits((string) $completeness['percent'])) ?>%<?= $completeness['pending'] > 0 ? ' · বাকি ' . h(bnDigits((string) $completeness['pending'])) : '' ?>
+                </span>
               <?php endif; ?>
             </div>
           </div>
@@ -405,6 +464,9 @@ include __DIR__ . '/../includes/layout-head.php';
             <?php elseif ($classId < 1): ?>
               <div class="alert alert-info">শ্রেণী ও শাখা বেছে নিন। নবম/দশমে শাখার নাম বিজ্ঞান, মানবিক বা ব্যবসায় শিক্ষা রাখলে টেমপ্লেট চালু হবে।</div>
             <?php else: ?>
+              <div class="alert choice-rules">
+                <p class="small"><?= h($rulesGuide) ?></p>
+              </div>
               <?php if (is_array($curriculum)): ?>
                 <section class="card stat-card choice-curriculum">
                   <div class="card-body">
@@ -420,8 +482,8 @@ include __DIR__ . '/../includes/layout-head.php';
                           <input type="hidden" name="cls" value="<?= (int) $classId ?>">
                           <input type="hidden" name="sections" value="<?= (int) $sectionId ?>">
                           <input type="hidden" name="session_year" value="<?= h($sessionYear) ?>">
-                          <input type="hidden" name="study_group" value="<?= h($studyGroupKey) ?>">
-                          <button class="btn btn-success" type="submit">গ্রুপ টেমপ্লেট বসান</button>
+                          <input type="hidden" name="study_group" value="<?= h($templateKey) ?>">
+                          <button class="btn btn-success" type="submit"><?= $templateKey === 'junior' ? 'জুনিয়র টেমপ্লেট বসান' : 'গ্রুপ টেমপ্লেট বসান' ?></button>
                           <a class="btn btn-outline-secondary" href="subjects.php?class_id=<?= (int) $classId ?>&amp;section_id=<?= (int) $sectionId ?>">Subjects সম্পাদনা</a>
                         </form>
                       <?php endif; ?>
@@ -467,11 +529,11 @@ include __DIR__ . '/../includes/layout-head.php';
 
             <?php if ($groups === []): ?>
               <div class="alert alert-info">
-                এই শাখায় এখনো পছন্দের দল নেই।
-                <?php if ($isSecondaryClass && $studyGroupKey !== '' && $canManageSubjects): ?>
-                  উপরে <strong>গ্রুপ টেমপ্লেট বসান</strong> চাপলে কৃষি/গার্হস্থ্য<?= $studyGroupKey === 'science' ? ' ও জীববিজ্ঞান/উচ্চতর গণিত' : '' ?>সহ বিষয় তালিকা তৈরি হবে।
+                এই শাখায় এখনো পছন্দের দল নেই (কৃষি/গার্হস্থ্য বা চতুর্থ বিষয়ের প্রার্থী)।
+                <?php if ($templateKey !== '' && $canManageSubjects): ?>
+                  উপরে <strong><?= $templateKey === 'junior' ? 'জুনিয়র টেমপ্লেট বসান' : 'গ্রুপ টেমপ্লেট বসান' ?></strong> চাপলে বিষয় তালিকা তৈরি হবে—মানবিকে সামাজিক বিজ্ঞান ও বিজ্ঞানে জীববিজ্ঞান/উচ্চতর গণিত চতুর্থ পছন্দ হিসেবে আসবে।
                 <?php elseif (canManageModule('subjects', $teacher)): ?>
-                  <a href="subjects.php?class_id=<?= (int) $classId ?>&amp;section_id=<?= (int) $sectionId ?>">Subjects</a> থেকে কৃষি শিক্ষা ও গার্হস্থ্য বিজ্ঞান (এবং বিজ্ঞানে জীববিজ্ঞান ও উচ্চতর গণিত) যোগ করুন—নাম মিললে এখানে অটো আসবে।
+                  <a href="subjects.php?class_id=<?= (int) $classId ?>&amp;section_id=<?= (int) $sectionId ?>">Subjects</a> থেকে কৃষি/গার্হস্থ্য বা মানবিকের সামাজিক বিজ্ঞান যোগ করুন।
                 <?php endif; ?>
               </div>
             <?php else: ?>
@@ -482,9 +544,14 @@ include __DIR__ . '/../includes/layout-head.php';
                 <input type="hidden" name="sections" value="<?= (int) $sectionId ?>">
                 <input type="hidden" name="session_year" value="<?= h($sessionYear) ?>">
                 <div class="card-body">
+                  <div class="choice-complete-meter" data-completeness>
+                    <strong>সম্পূর্ণতা <?= h(bnDigits((string) $completeness['percent'])) ?>%</strong>
+                    <div class="choice-complete-bar" aria-hidden="true"><span style="width: <?= (int) $completeness['percent'] ?>%"></span></div>
+                    <span class="text-secondary">শিক্ষার্থী <?= h(bnDigits((string) $completeness['complete'])) ?>/<?= h(bnDigits((string) $completeness['students'])) ?> · বাকি পছন্দ <?= h(bnDigits((string) $completeness['pending'])) ?></span>
+                  </div>
                   <div class="choice-toolbar">
                     <input class="form-control choice-search" type="search" placeholder="রোল বা নাম" data-choice-search>
-                    <?php if ($canEdit && $isSecondaryClass): ?>
+                    <?php if ($canEdit && ($isSecondaryClass || $isJuniorClass)): ?>
                       <label class="form-check mb-0">
                         <input class="form-check-input" type="checkbox" name="require_complete" value="1" checked>
                         <span class="form-check-label">সব পছন্দ পূরণ বাধ্যতামূলক</span>
@@ -499,6 +566,7 @@ include __DIR__ . '/../includes/layout-head.php';
                     <?php
                       $labels = [];
                       $colors = [];
+                      $isFourthGroup = $group === fourthSubjectChoiceGroupName();
                       foreach ($groupSubjects as $pickIndex => $subject) {
                           $labels[(int) $subject['id']] = trim((string) ($subject['subject_name_ban'] ?: $subject['subject_name'])) ?: 'বিষয়';
                           if (subjectIsAgriculturePaper($subject)) {
@@ -526,7 +594,10 @@ include __DIR__ . '/../includes/layout-head.php';
                       }
                     ?>
                     <section class="choice-panel" data-choice-panel data-group="<?= (int) $groupIndex ?>">
-                      <h4><?= h(implode(' বা ', $labels)) ?></h4>
+                      <h4><?= $isFourthGroup ? 'চতুর্থ বিষয় (GPA বোনাস)' : h(implode(' বা ', $labels)) ?></h4>
+                      <?php if ($isFourthGroup): ?>
+                        <p class="text-secondary small mb-2">সব বিষয় মার্কশিটে থাকবে; যেটি বেছে নেবেন শুধু সেটি চতুর্থ হিসেবে গণনা হবে। খালি রাখলে টেমপ্লেটের ডিফল্ট চলবে।</p>
+                      <?php endif; ?>
                       <div class="choice-stats">
                         <?php foreach ($groupSubjects as $subject): ?>
                           <?php $subjectId = (int) $subject['id']; ?>

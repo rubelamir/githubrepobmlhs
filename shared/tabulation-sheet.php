@@ -56,6 +56,27 @@ function buildTabulationSheetRows(array $students, array $subjects, array $marks
         $failed = false;
         $hasAnyMarks = false;
         $unresolvedGroups = [];
+        $studentChoices = is_array($student['subject_choices'] ?? null) ? $student['subject_choices'] : [];
+        $choiceInts = [];
+        foreach ($studentChoices as $choiceGroup => $choiceValue) {
+            $choiceInts[(string) $choiceGroup] = (int) $choiceValue;
+        }
+        $resolvedSubjects = [];
+        foreach ($subjects as $column) {
+            $sourceIds = $column['source_ids'] ?? [];
+            $sid = (int) ($sourceIds[$sectionId] ?? $sourceIds[0] ?? 0);
+            $sourceSection = isset($sourceIds[$sectionId]) ? $sectionId : 0;
+            $resolvedSubjects[] = [
+                'id' => $sid,
+                'subject_name' => (string) ($column['subject_name'] ?? ''),
+                'subject_name_ban' => (string) ($column['subject_name_ban'] ?? ''),
+                'choice_group' => (string) ($column['choice_group_by_section'][$sourceSection] ?? $column['choice_group'] ?? ''),
+                'is_optional' => (int) ($column['optional_by_section'][$sourceSection] ?? $column['is_optional'] ?? 0),
+            ];
+        }
+        $fourthId = function_exists('resolveStudentFourthSubjectId')
+            ? resolveStudentFourthSubjectId($resolvedSubjects, $choiceInts)
+            : null;
 
         foreach ($subjects as $subject) {
             $sourceIds = $subject['source_ids'] ?? [];
@@ -80,7 +101,11 @@ function buildTabulationSheetRows(array $students, array $subjects, array $marks
                 $picked,
                 $subjectId
             );
-            $optional = (int) ($subject['optional_by_section'][$subjectSourceSectionId] ?? $subject['is_optional'] ?? 0) === 1;
+            $curriculumOptional = (int) ($subject['optional_by_section'][$subjectSourceSectionId] ?? $subject['is_optional'] ?? 0) === 1;
+            $resolved['is_optional'] = $curriculumOptional ? 1 : 0;
+            $optional = function_exists('subjectIsOptionalForStudent')
+                ? subjectIsOptionalForStudent($resolved, $fourthId)
+                : $curriculumOptional;
             $rules = function_exists('subjectComponentRules') ? subjectComponentRules($subject) : ['mcq' => null, 'cq' => null, 'practical' => null];
             $combinedPass = function_exists('subjectUsesCombinedMcqCqPass') && subjectUsesCombinedMcqCqPass($subject);
             $passMcq = !$combinedPass && is_array($rules['mcq'] ?? null) ? (float) $rules['mcq']['pass'] : null;

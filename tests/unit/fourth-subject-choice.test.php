@@ -1,0 +1,85 @@
+<?php
+declare(strict_types=1);
+
+require_once __DIR__ . '/../../shared/subject-roster.php';
+
+$failures = 0;
+$check = static function (bool $condition, string $label) use (&$failures): void {
+    if (!$condition) {
+        $failures++;
+        fwrite(STDERR, 'FAIL: ' . $label . PHP_EOL);
+    }
+};
+
+$humanities = [
+    ['id' => 1, 'subject_name_ban' => 'ইতিহাস', 'subject_name' => 'History', 'choice_group' => '', 'is_optional' => 0],
+    ['id' => 2, 'subject_name_ban' => 'ভূগোল', 'subject_name' => 'Geography', 'choice_group' => '', 'is_optional' => 0],
+    ['id' => 3, 'subject_name_ban' => 'পৌরনীতি', 'subject_name' => 'Civics', 'choice_group' => '', 'is_optional' => 0],
+    ['id' => 4, 'subject_name_ban' => 'অর্থনীতি', 'subject_name' => 'Economics', 'choice_group' => '', 'is_optional' => 1],
+    ['id' => 5, 'subject_name_ban' => 'কৃষি শিক্ষা', 'subject_name' => 'Agriculture', 'choice_group' => 'কৃষি-গার্হস্থ্য', 'is_optional' => 1],
+    ['id' => 6, 'subject_name_ban' => 'গার্হস্থ্য বিজ্ঞান', 'subject_name' => 'Home Science', 'choice_group' => 'কৃষি-গার্হস্থ্য', 'is_optional' => 1],
+];
+
+$candidates = fourthSubjectCandidates($humanities);
+$check(count($candidates) === 4, 'humanities fourth candidates are the four social-science papers');
+$check(fourthSubjectChoiceGroupName() === 'চতুর্থ বিষয়', 'fourth subject uses a reserved choice group name');
+
+$check(
+    resolveStudentFourthSubjectId($humanities, [fourthSubjectChoiceGroupName() => 1]) === 1,
+    'explicit fourth pick selects history'
+);
+$check(
+    subjectIsOptionalForStudent($humanities[0], 1)
+    && !subjectIsOptionalForStudent($humanities[3], 1),
+    'chosen fourth is optional and curriculum economics becomes compulsory'
+);
+$check(
+    !subjectIsOptionalForStudent($humanities[0], null)
+    && subjectIsOptionalForStudent($humanities[3], null),
+    'without a pick, curriculum is_optional still applies'
+);
+$check(
+    resolveStudentFourthSubjectId($humanities, [
+        'কৃষি-গার্হস্থ্য' => 5,
+        fourthSubjectChoiceGroupName() => 1,
+    ]) === 5,
+    'exclusive agriculture fourth wins over a social-science fourth pick'
+);
+
+$science = [
+    ['id' => 10, 'subject_name_ban' => 'জীববিজ্ঞান', 'subject_name' => 'Biology', 'choice_group' => '', 'is_optional' => 0],
+    ['id' => 11, 'subject_name_ban' => 'উচ্চতর গণিত', 'subject_name' => 'Higher Math', 'choice_group' => '', 'is_optional' => 1],
+];
+$check(count(fourthSubjectCandidates($science)) === 2, 'science biology and higher math are fourth candidates');
+$check(
+    subjectIsOptionalForStudent($science[0], 10)
+    && !subjectIsOptionalForStudent($science[1], 10),
+    'science student can mark biology as the fourth paper'
+);
+
+$check(subjectElectiveIdentity($humanities[3]) === 'economics', 'economics identity supports promotion remap');
+$check(subjectElectiveIdentity($humanities[1]) === 'geography', 'geography identity supports promotion remap');
+
+$page = (string) file_get_contents(__DIR__ . '/../../dist/pages/subject-choices.php');
+$check(
+    str_contains($page, 'fourthSubjectCandidates')
+    && str_contains($page, 'চতুর্থ বিষয় (GPA বোনাস)'),
+    'determination page exposes the per-student fourth panel'
+);
+
+$completeness = sscElectiveCompleteness(
+    [['id' => 1]],
+    [
+        'কৃষি-গার্হস্থ্য' => [['id' => 5], ['id' => 6]],
+        fourthSubjectChoiceGroupName() => $candidates,
+    ],
+    [1 => ['কৃষি-গার্হস্থ্য' => 5]]
+);
+$check($completeness['pending'] === 0 && $completeness['percent'] === 100, 'empty fourth picks do not lower completeness');
+
+if ($failures > 0) {
+    fwrite(STDERR, $failures . ' failure(s)' . PHP_EOL);
+    exit(1);
+}
+
+echo "PASS\n";

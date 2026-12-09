@@ -110,6 +110,7 @@ function usageSummary(array $counts): string
         'subjects' => 'subject lists',
         'routine' => 'routine entries',
         'marks' => 'marks',
+        'subject_choices' => 'subject choices',
     ];
     $parts = [];
     foreach ($counts as $key => $count) {
@@ -494,6 +495,9 @@ function subjectUsageCounts(PDO $db, int $subjectId): array
 {
     return [
         'marks' => tableCount($db, 'student_marks', 'class_subject_id = ?', [$subjectId]),
+        'subject_choices' => tableExists($db, 'student_subject_choices')
+            ? tableCount($db, 'student_subject_choices', 'class_subject_id = ?', [$subjectId])
+            : 0,
     ];
 }
 
@@ -1022,6 +1026,7 @@ function studentResultRows(PDO $db, string $roll, int $classId, int $sectionId, 
     $choices = is_array($student)
         ? (studentSubjectChoiceMap($db, [(int) ($student['id'] ?? 0)], $sessionYear)[(int) ($student['id'] ?? 0)] ?? [])
         : [];
+    $fourthId = is_array($student) ? resolveStudentFourthSubjectId($subjects, $choices) : null;
     $rows = [];
     $grand = 0.0;
     foreach ($subjects as $subject) {
@@ -1041,8 +1046,10 @@ function studentResultRows(PDO $db, string $roll, int $classId, int $sectionId, 
         }
         $total = (float) $mcq + (float) $cq + (float) $practical;
         $grand += $total;
+        $resolved = $subject;
+        $resolved['is_optional'] = subjectIsOptionalForStudent($subject, $fourthId) ? 1 : 0;
         $rows[] = [
-            'subject' => $subject,
+            'subject' => $resolved,
             'mcq' => $mcq,
             'cq' => $cq,
             'practical' => $practical,
@@ -1556,6 +1563,7 @@ function recordStudentClassPromotionEnrollments(
             trim((string) ($to['cls_roll'] ?? '')),
             'ssc_return'
         );
+        reconcileStudentSubjectChoicesAfterPlacementChange($db, $studentId, $from, $to);
 
         return;
     }
@@ -1581,6 +1589,7 @@ function recordStudentClassPromotionEnrollments(
         trim((string) ($to['cls_roll'] ?? '')),
         'promotion'
     );
+    reconcileStudentSubjectChoicesAfterPlacementChange($db, $studentId, $from, $to);
 }
 
 function markStudentLeftSchool(PDO $db, int $studentId, string $notes = ''): bool
