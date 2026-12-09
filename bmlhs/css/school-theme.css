@@ -7878,3 +7878,18 @@ html[data-bs-theme="dark"] .school-dl-modal-card { background: #1f242b; color: #
 html[data-bs-theme="dark"] .school-dl-modal-name { color: #adb5bd; }
 html[data-bs-theme="dark"] .school-dl-msg { background: #3a1d22; color: #f1aeb5; }
 html[data-bs-theme="dark"] .school-dl-locked-box { background: rgba(255,255,255,.05); border-color: #6c757d; }
+
+/* Slightly larger text on the A4 admission form / student information sheet (still one page) */
+.adm-a4-sheet { font-size: 12px; }
+.adm-a4-fields th { font-size: 11px; }
+.adm-a4-fields td { font-size: 12px; }
+.adm-a4-card h3 { font-size: 13px; }
+.adm-a4-note, .adm-a4-signs > div { font-size: 11px; }
+@media print {
+  .adm-a4-sheet { font-size: 11px; }
+  .adm-a4-fields th, .adm-a4-fields td { font-size: 11px; }
+  .adm-a4-card h3 { font-size: 12px; }
+}
+@media print {
+  .school-profile-list dt, .school-profile-list dd { font-size: 9.5pt; }
+}
