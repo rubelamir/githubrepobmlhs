@@ -746,15 +746,22 @@ include __DIR__ . '/../includes/layout-head.php';
                 $subjectFullMarks = (float) ($selectedSubject['full_marks'] ?? 100);
                 $subjectFullMarksLabel = formatFullMarksLabel($subjectFullMarks > 0 ? $subjectFullMarks : 100);
                 $componentRules = subjectComponentRules($selectedSubject);
+                $combinedMcqCqPass = subjectUsesCombinedMcqCqPass($selectedSubject);
                 $mcqFull = $componentRules['mcq']['full'] ?? null;
                 $cqFull = $componentRules['cq']['full'] ?? null;
                 $practicalFull = $componentRules['practical']['full'] ?? null;
-                $mcqPass = $componentRules['mcq']['pass'] ?? null;
-                $cqPass = $componentRules['cq']['pass'] ?? null;
+                $mcqPass = $combinedMcqCqPass ? null : ($componentRules['mcq']['pass'] ?? null);
+                $cqPass = $combinedMcqCqPass ? null : ($componentRules['cq']['pass'] ?? null);
                 $practicalPass = $componentRules['practical']['pass'] ?? null;
+                $combinedPassTotal = null;
+                if ($combinedMcqCqPass && is_array($componentRules['mcq'] ?? null) && is_array($componentRules['cq'] ?? null)) {
+                    $paperFull = $subjectFullMarks > 0 ? $subjectFullMarks : 100.0;
+                    $mcqCqFull = (float) $componentRules['mcq']['full'] + (float) $componentRules['cq']['full'];
+                    $combinedPassTotal = (float) ($selectedSubject['pass_marks'] ?? 33) * ($mcqCqFull / $paperFull);
+                }
               ?>
               <?php if ($canEditMarks): ?>
-              <form method="post" class="card stat-card results-mark-sheet" id="resultsMarkForm" data-full-marks="<?= h((string) $subjectFullMarks) ?>" data-full-label="<?= h($subjectFullMarksLabel) ?>" data-pass-mcq="<?= $mcqPass === null ? '' : h((string) $mcqPass) ?>" data-pass-cq="<?= $cqPass === null ? '' : h((string) $cqPass) ?>" data-pass-practical="<?= $practicalPass === null ? '' : h((string) $practicalPass) ?>" novalidate>
+              <form method="post" class="card stat-card results-mark-sheet" id="resultsMarkForm" data-full-marks="<?= h((string) $subjectFullMarks) ?>" data-full-label="<?= h($subjectFullMarksLabel) ?>" data-combined-pass="<?= $combinedMcqCqPass ? '1' : '0' ?>" data-pass-total="<?= $combinedPassTotal === null ? '' : h((string) $combinedPassTotal) ?>" data-pass-mcq="<?= $mcqPass === null ? '' : h((string) $mcqPass) ?>" data-pass-cq="<?= $cqPass === null ? '' : h((string) $cqPass) ?>" data-pass-practical="<?= $practicalPass === null ? '' : h((string) $practicalPass) ?>" novalidate>
                 <?= csrfField() ?>
                 <input type="hidden" name="exam" value="<?= (int) $examId ?>">
                 <input type="hidden" name="cls" value="<?= (int) $classId ?>">

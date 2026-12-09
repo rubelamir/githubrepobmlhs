@@ -295,16 +295,105 @@ function classSubjects(PDO $db, int $classId, int $sectionId, bool $activeOnly =
         ['class_id' => $classId, 'section_id' => $sectionId]
     );
     if ($own !== [] || $sectionId === 0) {
-        return pairAgricultureHomeScienceSubjects(assignReligionSubjects($own));
+        return pairAgricultureHomeScienceSubjects(assignReligionSubjects(
+            stampSubjectsWithClassPassMode($db, $classId, $own)
+        ));
     }
 
-    return pairAgricultureHomeScienceSubjects(assignReligionSubjects(fetchRows(
-        $db,
-        "SELECT * FROM class_subjects
-         WHERE class_id = :class_id AND section_id = 0{$where}
-         ORDER BY sort_order ASC, id ASC",
-        ['class_id' => $classId]
+    return pairAgricultureHomeScienceSubjects(assignReligionSubjects(
+        stampSubjectsWithClassPassMode($db, $classId, fetchRows(
+            $db,
+            "SELECT * FROM class_subjects
+             WHERE class_id = :class_id AND section_id = 0{$where}
+             ORDER BY sort_order ASC, id ASC",
+            ['class_id' => $classId]
+        ))
+    ));
+}
+
+/**
+ * Classes Six–Eight pass on MCQ+CQ total; Nine–Ten keep separate component passes.
+ *
+ * @param array<string, mixed> $class
+ */
+function academicClassUsesCombinedMcqCqPass(array $class): bool
+{
+    $english = strtolower(trim((string) preg_replace(
+        '/[\s.\-]+/',
+        '',
+        str_ireplace('class', '', (string) ($class['class_name'] ?? ''))
     )));
+    $bangla = trim((string) ($class['class_name_ban'] ?? ''));
+    $keys = [$english];
+    if ($bangla !== '') {
+        $keys[] = $bangla;
+        $keys[] = strtolower((string) preg_replace('/[\s.\-]+/u', '', $bangla));
+    }
+    foreach ($keys as $key) {
+        if ($key === '') {
+            continue;
+        }
+        if (
+            preg_match('/^(?:six|seven|eight|6|7|8)$/', $key) === 1
+            || str_contains($key, 'ষষ্ঠ')
+            || str_contains($key, 'সপ্তম')
+            || str_contains($key, 'অষ্টম')
+            || str_contains($key, '৬ষ্ঠ')
+            || str_contains($key, '৭ম')
+            || str_contains($key, '৮ম')
+            || $key === '৬'
+            || $key === '৭'
+            || $key === '৮'
+        ) {
+            // Avoid matching "sixteen" / "eighteen" style English names.
+            if (preg_match('/^(?:sixteen|seventeen|eighteen|sixty|seventy|eighty)/', $english) === 1) {
+                continue;
+            }
+
+            return true;
+        }
+    }
+
+    return false;
+}
+
+/**
+ * @param list<array<string, mixed>> $subjects
+ * @return list<array<string, mixed>>
+ */
+function stampSubjectsWithClassPassMode(PDO $db, int $classId, array $subjects): array
+{
+    if ($subjects === [] || $classId < 1 || !tableExists($db, 'cls')) {
+        return $subjects;
+    }
+    $rows = fetchRows(
+        $db,
+        'SELECT class_name, class_name_ban FROM cls WHERE id = :id LIMIT 1',
+        ['id' => $classId]
+    );
+    $class = $rows[0] ?? ['class_name' => '', 'class_name_ban' => ''];
+    $combined = academicClassUsesCombinedMcqCqPass($class);
+    foreach ($subjects as &$subject) {
+        $subject['class_name'] = (string) ($class['class_name'] ?? '');
+        $subject['class_name_ban'] = (string) ($class['class_name_ban'] ?? '');
+        $subject['combined_mcq_cq_pass'] = $combined;
+    }
+    unset($subject);
+
+    return $subjects;
+}
+
+/** @param array<string, mixed> $subject */
+function subjectUsesCombinedMcqCqPass(array $subject): bool
+{
+    if (array_key_exists('combined_mcq_cq_pass', $subject)) {
+        return (bool) $subject['combined_mcq_cq_pass'];
+    }
+
+    return academicClassUsesCombinedMcqCqPass([
+        'class_name' => (string) ($subject['class_name'] ?? ''),
+        'class_name_ban' => (string) ($subject['class_name_ban'] ?? ''),
+    ]);
 }
 
 function admissionClasses(PDO $db): array
@@ -1821,6 +1910,9 @@ function subjectPaperGrade(array $subject, mixed $mcq, mixed $cq, mixed $practic
     $failedPart = false;
     $total = 0.0;
     $full = 0.0;
+    $combined = subjectUsesCombinedMcqCqPass($subject);
+    $mcqCqTotal = 0.0;
+    $mcqCqFull = 0.0;
     foreach ($marks as $part => $mark) {
         $rule = $rules[$part];
         if (!is_array($rule)) {
@@ -1829,7 +1921,23 @@ function subjectPaperGrade(array $subject, mixed $mcq, mixed $cq, mixed $practic
         $value = $mark ?? 0.0;
         $total += $value;
         $full += (float) $rule['full'];
+        if ($combined && ($part === 'mcq' || $part === 'cq')) {
+            $mcqCqTotal += $value;
+            $mcqCqFull += (float) $rule['full'];
+            continue;
+        }
         if ($value < (float) $rule['pass']) {
+            $failedPart = true;
+        }
+    }
+    if ($combined && $mcqCqFull > 0) {
+        $paperFull = (float) ($subject['full_marks'] ?? 100);
+        if ($paperFull <= 0) {
+            $paperFull = 100.0;
+        }
+        $paperPass = (float) ($subject['pass_marks'] ?? 33);
+        $combinedPass = $paperPass * ($mcqCqFull / $paperFull);
+        if ($mcqCqTotal + 1e-9 < $combinedPass) {
             $failedPart = true;
         }
     }
@@ -1869,6 +1977,29 @@ function subjectComponentLimitError(array $subject, mixed $mcq, mixed $cq, mixed
 function subjectPassSummary(array $subject): string
 {
     $rules = subjectComponentRules($subject);
+    $hasMcq = is_array($rules['mcq'] ?? null);
+    $hasCq = is_array($rules['cq'] ?? null);
+    $hasPractical = is_array($rules['practical'] ?? null);
+    if (subjectUsesCombinedMcqCqPass($subject) && $hasMcq && $hasCq) {
+        $paperFull = (float) ($subject['full_marks'] ?? 100);
+        if ($paperFull <= 0) {
+            $paperFull = 100.0;
+        }
+        $paperPass = (float) ($subject['pass_marks'] ?? 33);
+        $mcqCqFull = (float) $rules['mcq']['full'] + (float) $rules['cq']['full'];
+        $combinedPass = $paperPass * ($mcqCqFull / $paperFull);
+        $parts = [
+            'সম্মিলিত পাস ' . formatMarkValue((string) $combinedPass) . '/' . formatMarkValue((string) $mcqCqFull),
+        ];
+        if ($hasPractical) {
+            $parts[] = 'Practical '
+                . formatMarkValue((string) $rules['practical']['pass'])
+                . '/'
+                . formatMarkValue((string) $rules['practical']['full']);
+        }
+
+        return implode(', ', $parts);
+    }
     $labels = ['cq' => 'CQ', 'mcq' => 'MCQ', 'practical' => 'Practical'];
     $parts = [];
     foreach ($labels as $part => $label) {
@@ -3314,7 +3445,8 @@ function teacherAssignedSubjects(PDO $db, string $teacherMobile, bool $activeOnl
     $assigned = [];
     foreach ($rows as $row) {
         if (subjectAssignedToTeacher($row, $teacherMobile)) {
-            $assigned[] = $row;
+            $stamped = stampSubjectsWithClassPassMode($db, (int) ($row['class_id'] ?? 0), [$row]);
+            $assigned[] = $stamped[0] ?? $row;
         }
     }
 
@@ -3335,8 +3467,13 @@ function classSubjectById(PDO $db, int $subjectId): ?array
         return null;
     }
     $rows = fetchRows($db, 'SELECT * FROM class_subjects WHERE id = :id LIMIT 1', ['id' => $subjectId]);
+    $row = $rows[0] ?? null;
+    if (!is_array($row)) {
+        return null;
+    }
+    $stamped = stampSubjectsWithClassPassMode($db, (int) ($row['class_id'] ?? 0), [$row]);
 
-    return $rows[0] ?? null;
+    return $stamped[0] ?? $row;
 }
 
 function marksByStudentForSubject(
