@@ -1026,6 +1026,7 @@ function studentResultRows(PDO $db, string $roll, int $classId, int $sectionId, 
     $choices = is_array($student)
         ? (studentSubjectChoiceMap($db, [(int) ($student['id'] ?? 0)], $sessionYear)[(int) ($student['id'] ?? 0)] ?? [])
         : [];
+    $fourthId = is_array($student) ? resolveStudentFourthSubjectId($subjects, $choices) : null;
     $rows = [];
     $grand = 0.0;
     foreach ($subjects as $subject) {
@@ -1045,8 +1046,10 @@ function studentResultRows(PDO $db, string $roll, int $classId, int $sectionId, 
         }
         $total = (float) $mcq + (float) $cq + (float) $practical;
         $grand += $total;
+        $resolved = $subject;
+        $resolved['is_optional'] = subjectIsOptionalForStudent($subject, $fourthId) ? 1 : 0;
         $rows[] = [
-            'subject' => $subject,
+            'subject' => $resolved,
             'mcq' => $mcq,
             'cq' => $cq,
             'practical' => $practical,

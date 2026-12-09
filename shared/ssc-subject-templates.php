@@ -341,15 +341,23 @@ function sscCurriculumStatus(array $subjects, string $groupKey): array
  */
 function sscElectiveCompleteness(array $students, array $groups, array $choiceMap): array
 {
+    $requiredGroups = [];
+    foreach ($groups as $group => $groupSubjects) {
+        // চতুর্থ pick is optional — empty falls back to curriculum is_optional.
+        if (subjectChoiceGroup($group) === fourthSubjectChoiceGroupName()) {
+            continue;
+        }
+        $requiredGroups[$group] = $groupSubjects;
+    }
     $studentCount = count($students);
-    $groupCount = count($groups);
+    $groupCount = count($requiredGroups);
     if ($studentCount === 0 || $groupCount === 0) {
         return [
             'students' => $studentCount,
             'groups' => $groupCount,
             'pending' => 0,
-            'complete' => 0,
-            'percent' => $groupCount === 0 ? 100 : 0,
+            'complete' => $studentCount,
+            'percent' => 100,
         ];
     }
     $pending = 0;
@@ -357,7 +365,7 @@ function sscElectiveCompleteness(array $students, array $groups, array $choiceMa
     foreach ($students as $student) {
         $studentId = (int) ($student['id'] ?? 0);
         $missing = 0;
-        foreach ($groups as $group => $groupSubjects) {
+        foreach ($requiredGroups as $group => $groupSubjects) {
             $chosen = (int) ($choiceMap[$studentId][$group] ?? 0);
             $allowed = [];
             foreach ($groupSubjects as $subject) {
@@ -391,10 +399,10 @@ function sscNationwideRulesGuide(string $templateKey): string
         return '৬ষ্ঠ–৮ম (সারা দেশ): আবশ্যিক বিষয় একই থাকে; ধর্ম শিক্ষার্থীর ধর্ম অনুযায়ী। কৃষি শিক্ষা ও গার্হস্থ্য বিজ্ঞানের মধ্যে সাধারণত একটিই নেওয়া হয়—সেটি এখানে পছন্দ হিসেবে বসাতে হয়।';
     }
     if ($templateKey === 'science') {
-        return 'নবম–দশম বিজ্ঞান (সারা দেশ): পদার্থ ও রসায়ন আবশ্যিক; জীববিজ্ঞান ও উচ্চতর গণিত দুটোই তালিকায় রাখা যায় (একটি চতুর্থ বিষয় হিসেবে টিক দিন)। কৃষি/গার্হস্থ্য চতুর্থ হিসেবে নিলে শিক্ষার্থীপ্রতি একটিই বেছে নিতে হয়।';
+        return 'নবম–দশম বিজ্ঞান (সারা দেশ): পদার্থ ও রসায়ন আবশ্যিক; জীববিজ্ঞান ও উচ্চতর গণিত দুটোই তালিকায় থাকে—শিক্ষার্থীপ্রতি কোনটি চতুর্থ তা এখানে বেছে নিন (ডিফল্ট: উচ্চতর গণিত)। কৃষি/গার্হস্থ্য চতুর্থ হলে সেটি আলাদা পছন্দ।';
     }
     if ($templateKey === 'humanities') {
-        return 'নবম–দশম মানবিক (সারা দেশ): সাধারণ বিজ্ঞান ও সামাজিক বিজ্ঞানের বিষয়গুলো থাকে; একটি সাধারণত চতুর্থ বিষয় (টেমপ্লেটে অর্থনীতি)। কৃষি/গার্হস্থ্য চতুর্থ হলে এখানে একটি বেছে নিন।';
+        return 'নবম–দশম মানবিক (সারা দেশ): ইতিহাস, ভূগোল, পৌরনীতি ও অর্থনীতি সব থাকে; শিক্ষার্থীপ্রতি একটি চতুর্থ হিসেবে এখানে বেছে নিন (ডিফল্ট টেমপ্লেট: অর্থনীতি)। কৃষি/গার্হস্থ্য আলাদা পছন্দ।';
     }
     if ($templateKey === 'business') {
         return 'নবম–দশম ব্যবসায় শিক্ষা (সারা দেশ): হিসাববিজ্ঞান, ফিন্যান্স ও ব্যাংকিং, ব্যবসায় উদ্যোগ আবশ্যিক; চতুর্থ হিসেবে সাধারণত কৃষি বা গার্হস্থ্য—শিক্ষার্থীপ্রতি একটি।';

@@ -77,6 +77,130 @@ function subjectIsHigherMathPaper(array $subject): bool
         || str_contains($name, 'higher-mathematics');
 }
 
+function subjectIsHistoryPaper(array $subject): bool
+{
+    $name = subjectNameHaystack($subject);
+
+    return str_contains($name, 'ইতিহাস') || str_contains($name, 'history');
+}
+
+function subjectIsGeographyPaper(array $subject): bool
+{
+    $name = subjectNameHaystack($subject);
+
+    return str_contains($name, 'ভূগোল') || str_contains($name, 'geography');
+}
+
+function subjectIsCivicsPaper(array $subject): bool
+{
+    $name = subjectNameHaystack($subject);
+
+    return str_contains($name, 'পৌরনীতি') || str_contains($name, 'civics');
+}
+
+function subjectIsEconomicsPaper(array $subject): bool
+{
+    $name = subjectNameHaystack($subject);
+
+    return str_contains($name, 'অর্থনীতি') || str_contains($name, 'economics');
+}
+
+/** Reserved student_subject_choices.choice_group for per-student চতুর্থ বিষয় (not a roster filter). */
+function fourthSubjectChoiceGroupName(): string
+{
+    return 'চতুর্থ বিষয়';
+}
+
+/**
+ * Papers that stay on every student's sheet while one may be marked চতুর্থ for GPA.
+ * Exclusive agri/home electives are excluded — they use pick-one roster groups instead.
+ */
+function subjectCanBeFourthPaper(array $subject): bool
+{
+    if (subjectIsAgriculturePaper($subject) || subjectIsHomeSciencePaper($subject)) {
+        return false;
+    }
+    $group = subjectChoiceGroup($subject['choice_group'] ?? '');
+    if ($group !== '' && $group !== fourthSubjectChoiceGroupName()) {
+        return false;
+    }
+    if (
+        subjectIsBiologyPaper($subject)
+        || subjectIsHigherMathPaper($subject)
+        || subjectIsHistoryPaper($subject)
+        || subjectIsGeographyPaper($subject)
+        || subjectIsCivicsPaper($subject)
+        || subjectIsEconomicsPaper($subject)
+    ) {
+        return true;
+    }
+
+    return (int) ($subject['is_optional'] ?? 0) === 1;
+}
+
+/**
+ * @param list<array<string, mixed>> $subjects
+ * @return list<array<string, mixed>>
+ */
+function fourthSubjectCandidates(array $subjects): array
+{
+    $candidates = [];
+    foreach ($subjects as $subject) {
+        if (is_array($subject) && subjectCanBeFourthPaper($subject)) {
+            $candidates[] = $subject;
+        }
+    }
+
+    return count($candidates) >= 2 ? $candidates : [];
+}
+
+/**
+ * Resolve which class_subject id is this student's চতুর্থ বিষয়.
+ * Prefers an explicit চতুর্থ pick; else an exclusive optional elective (কৃষি/গার্হস্থ্য).
+ *
+ * @param list<array<string, mixed>> $subjects
+ * @param array<string, int> $choiceMap
+ */
+function resolveStudentFourthSubjectId(array $subjects, array $choiceMap): ?int
+{
+    $fourthGroup = fourthSubjectChoiceGroupName();
+    // Exclusive optional electives (কৃষি/গার্হস্থ্য) win over a separate চতুর্থ pick.
+    foreach ($subjects as $subject) {
+        if (!is_array($subject)) {
+            continue;
+        }
+        $group = subjectChoiceGroup($subject['choice_group'] ?? '');
+        if ($group === '' || $group === $fourthGroup) {
+            continue;
+        }
+        $id = (int) ($subject['id'] ?? 0);
+        if ($id > 0 && (int) ($choiceMap[$group] ?? 0) === $id && (int) ($subject['is_optional'] ?? 0) === 1) {
+            return $id;
+        }
+    }
+    $picked = (int) ($choiceMap[$fourthGroup] ?? 0);
+    if ($picked > 0) {
+        foreach ($subjects as $subject) {
+            if ((int) ($subject['id'] ?? 0) === $picked) {
+                return $picked;
+            }
+        }
+    }
+
+    return null;
+}
+
+/** When a fourth pick is known, only that paper is optional; otherwise use curriculum is_optional. */
+function subjectIsOptionalForStudent(array $subject, ?int $resolvedFourthId): bool
+{
+    $id = (int) ($subject['id'] ?? 0);
+    if ($resolvedFourthId !== null && $resolvedFourthId > 0) {
+        return $id === $resolvedFourthId;
+    }
+
+    return (int) ($subject['is_optional'] ?? 0) === 1;
+}
+
 function subjectReligionFromName(array $subject): string
 {
     $name = subjectNameHaystack($subject);
@@ -291,7 +415,7 @@ function subjectRosterNotice(array $subject): string
     return 'এই তালিকায় ' . implode(' এবং ', $parts) . '।';
 }
 
-/** Stable identity for built-in electives used when remapping after class moves. */
+/** Stable identity for built-in electives / fourth papers used when remapping after class moves. */
 function subjectElectiveIdentity(array $subject): string
 {
     if (subjectIsAgriculturePaper($subject) && !subjectIsHomeSciencePaper($subject)) {
@@ -305,6 +429,18 @@ function subjectElectiveIdentity(array $subject): string
     }
     if (subjectIsHigherMathPaper($subject) && !subjectIsBiologyPaper($subject)) {
         return 'higher_math';
+    }
+    if (subjectIsHistoryPaper($subject)) {
+        return 'history';
+    }
+    if (subjectIsGeographyPaper($subject)) {
+        return 'geography';
+    }
+    if (subjectIsCivicsPaper($subject)) {
+        return 'civics';
+    }
+    if (subjectIsEconomicsPaper($subject)) {
+        return 'economics';
     }
 
     return '';
@@ -398,9 +534,13 @@ function reconcileStudentSubjectChoicesAfterPlacementChange(PDO $db, int $studen
         ['student_id' => $studentId, 'session_year' => $fromSession]
     );
     $newSubjects = classSubjects($db, $toClass, $toSection);
+    $fourthGroupName = fourthSubjectChoiceGroupName();
     $validElectiveIds = [];
     foreach ($newSubjects as $subject) {
         if (subjectChoiceGroup($subject['choice_group'] ?? '') !== '') {
+            $validElectiveIds[(int) ($subject['id'] ?? 0)] = true;
+        }
+        if (subjectCanBeFourthPaper($subject)) {
             $validElectiveIds[(int) ($subject['id'] ?? 0)] = true;
         }
     }
@@ -425,6 +565,7 @@ function reconcileStudentSubjectChoicesAfterPlacementChange(PDO $db, int $studen
         if ($oldGroup === '' || $oldSubjectId < 1) {
             continue;
         }
+        $isFourthPick = $oldGroup === $fourthGroupName;
         $oldRows = fetchRows(
             $db,
             'SELECT * FROM class_subjects WHERE id = :id LIMIT 1',
@@ -443,7 +584,7 @@ function reconcileStudentSubjectChoicesAfterPlacementChange(PDO $db, int $studen
         }
 
         $target = findRemappedSubjectChoice($oldSubject, $newSubjects);
-        if ($target === null) {
+        if ($target === null || ($isFourthPick && !subjectCanBeFourthPaper($target))) {
             $dropped++;
             if ($fromSession === $toSession) {
                 $clear->execute([
@@ -455,8 +596,10 @@ function reconcileStudentSubjectChoicesAfterPlacementChange(PDO $db, int $studen
             continue;
         }
 
-        $newGroup = subjectChoiceGroup($target['choice_group'] ?? '');
         $newSubjectId = (int) ($target['id'] ?? 0);
+        $newGroup = $isFourthPick
+            ? $fourthGroupName
+            : subjectChoiceGroup($target['choice_group'] ?? '');
         if ($newGroup === '' || $newSubjectId < 1) {
             $dropped++;
             if ($fromSession === $toSession) {
