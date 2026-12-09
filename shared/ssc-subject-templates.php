@@ -392,6 +392,67 @@ function sscElectiveCompleteness(array $students, array $groups, array $choiceMa
     ];
 }
 
+/**
+ * Completeness snapshot for every section of a class (required electives only).
+ *
+ * @param list<array<string, mixed>> $sections
+ * @return list<array{section_id: int, label: string, students: int, groups: int, pending: int, complete: int, percent: int}>
+ */
+function sscClassDeterminationCompletenessReport(
+    PDO $db,
+    int $classId,
+    string $sessionYear,
+    array $sections
+): array {
+    if ($classId < 1 || $sections === []) {
+        return [];
+    }
+    $rows = [];
+    foreach ($sections as $section) {
+        if (!is_array($section)) {
+            continue;
+        }
+        $sectionId = (int) ($section['id'] ?? 0);
+        if ($sectionId < 1) {
+            continue;
+        }
+        $subjects = classSubjects($db, $classId, $sectionId);
+        $groups = [];
+        foreach ($subjects as $subject) {
+            $group = subjectChoiceGroup($subject['choice_group'] ?? '');
+            if ($group === '' || $group === fourthSubjectChoiceGroupName()) {
+                continue;
+            }
+            $groups[$group][] = $subject;
+        }
+        $students = classSectionStudents($db, $classId, $sectionId, $sessionYear);
+        $choiceMap = studentSubjectChoiceMap(
+            $db,
+            array_map(static fn (array $student): int => (int) ($student['id'] ?? 0), $students),
+            $sessionYear
+        );
+        $completeness = sscElectiveCompleteness($students, $groups, $choiceMap);
+        $label = trim((string) ($section['section_name_ban'] ?? ''));
+        if ($label === '') {
+            $label = trim((string) ($section['section_name'] ?? ''));
+        }
+        if ($label === '') {
+            $label = 'শাখা ' . $sectionId;
+        }
+        $rows[] = [
+            'section_id' => $sectionId,
+            'label' => $label,
+            'students' => $completeness['students'],
+            'groups' => $completeness['groups'],
+            'pending' => $completeness['pending'],
+            'complete' => $completeness['complete'],
+            'percent' => $completeness['percent'],
+        ];
+    }
+
+    return $rows;
+}
+
 /** Short nationwide rules blurb for the staff determination page. */
 function sscNationwideRulesGuide(string $templateKey): string
 {

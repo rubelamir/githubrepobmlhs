@@ -229,6 +229,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         $pairHints[] = 'অন্যান্য চতুর্থ টিক সরিয়ে শুধু এই বিষয় রাখা হয়েছে—GPA-তে একটিই চতুর্থ থাকে।';
                     }
                 }
+                $synced = syncRuntimeSubjectRosterGroups($db, $classId, $sectionId);
+                if (($synced['paired'] ?? 0) > 0) {
+                    $pairHints[] = 'কৃষি/গার্হস্থ্য পছন্দ-দল এখন ডাটাবেসে সেভ আছে।';
+                }
                 if ($pairHints !== []) {
                     $message .= ' ' . $pairHints[0];
                 }
