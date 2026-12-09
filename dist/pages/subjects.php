@@ -134,6 +134,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
 
             if ($action === 'create') {
+                $ownBefore = tableCount(
+                    $db,
+                    'class_subjects',
+                    'class_id = ? AND section_id = ?',
+                    [$classId, $sectionId]
+                );
+                $sharedBefore = $sectionId > 0
+                    ? tableCount($db, 'class_subjects', 'class_id = ? AND section_id = 0', [$classId])
+                    : 0;
+                $listBefore = classSubjects($db, $classId, $sectionId, false);
                 if ($sortOrder === 0) {
                     $statement = $db->prepare(
                         'SELECT COALESCE(MAX(sort_order), 0) + 10 FROM class_subjects
@@ -165,7 +175,52 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     'is_active' => $isActive,
                     'teacher_mobile' => $teacherMobile !== '' ? $teacherMobile : null,
                 ]);
-                subjectsRedirect($classId, $sectionId, 'success', 'Subject added.');
+                $message = 'Subject added.';
+                if ($sectionId > 0 && $ownBefore === 0 && $sharedBefore > 0) {
+                    $message .= ' Warning: this section now has its own list and no longer uses the class-wide subjects. Copy or re-add the rest if needed.';
+                }
+                $newPaper = [
+                    'subject_name' => $nameEn,
+                    'subject_name_ban' => $nameBn,
+                    'choice_group' => '',
+                ];
+                $pairHints = [];
+                if (subjectIsAgriculturePaper($newPaper)) {
+                    foreach ($listBefore as $existing) {
+                        if (subjectIsHomeSciencePaper($existing)) {
+                            $pairHints[] = 'কৃষি ও গার্হস্থ্য এখন পছন্দের দল—বিষয় নির্ধারণ পাতায় শিক্ষার্থীদের পছন্দ বসান।';
+                            break;
+                        }
+                    }
+                }
+                if (subjectIsHomeSciencePaper($newPaper)) {
+                    foreach ($listBefore as $existing) {
+                        if (subjectIsAgriculturePaper($existing)) {
+                            $pairHints[] = 'কৃষি ও গার্হস্থ্য এখন পছন্দের দল—বিষয় নির্ধারণ পাতায় শিক্ষার্থীদের পছন্দ বসান।';
+                            break;
+                        }
+                    }
+                }
+                if (subjectIsBiologyPaper($newPaper)) {
+                    foreach ($listBefore as $existing) {
+                        if (subjectIsHigherMathPaper($existing)) {
+                            $pairHints[] = 'জীববিজ্ঞান ও উচ্চতর গণিত এখন পছন্দের দল—বিষয় নির্ধারণ পাতায় পছন্দ বসান।';
+                            break;
+                        }
+                    }
+                }
+                if (subjectIsHigherMathPaper($newPaper)) {
+                    foreach ($listBefore as $existing) {
+                        if (subjectIsBiologyPaper($existing)) {
+                            $pairHints[] = 'জীববিজ্ঞান ও উচ্চতর গণিত এখন পছন্দের দল—বিষয় নির্ধারণ পাতায় পছন্দ বসান।';
+                            break;
+                        }
+                    }
+                }
+                if ($pairHints !== []) {
+                    $message .= ' ' . $pairHints[0];
+                }
+                subjectsRedirect($classId, $sectionId, 'success', $message);
             }
 
             $id = postedRecordId('subject');
@@ -372,9 +427,10 @@ include __DIR__ . '/../includes/layout-head.php';
               </div>
 
               <?php if ($inherited): ?>
-                <div class="alert alert-info">
-                  This section has no subjects of its own, so it is currently using the class-wide list.
-                  Add a subject below to give this section its own curriculum (Science / Arts / Hifz, etc.).
+                <div class="alert alert-warning">
+                  This section has no subjects of its own, so it is currently using the <strong>class-wide</strong> list.
+                  Adding the first subject here stops inheritance—only the new section-owned list will apply.
+                  Prefer <a href="subject-choices.php?<?= h(http_build_query(['cls' => $selectedClassId, 'sections' => $selectedSectionId])) ?>">বিষয় নির্ধারণ</a> templates, or copy a full list, before adding one paper by hand.
                 </div>
               <?php endif; ?>
 

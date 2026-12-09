@@ -81,6 +81,46 @@ function sscIsSecondaryClass(array $class): bool
     return false;
 }
 
+function sscIsJuniorClass(array $class): bool
+{
+    $english = strtolower(trim((string) preg_replace(
+        '/[\s.\-]+/',
+        '',
+        str_ireplace('class', '', (string) ($class['class_name'] ?? ''))
+    )));
+    $bangla = trim((string) ($class['class_name_ban'] ?? ''));
+    $keys = [$english];
+    if ($bangla !== '') {
+        $keys[] = $bangla;
+        $keys[] = strtolower((string) preg_replace('/[\s.\-]+/u', '', $bangla));
+    }
+    foreach ($keys as $key) {
+        if ($key === '') {
+            continue;
+        }
+        if (
+            preg_match('/^(?:six|seven|eight|6|7|8)$/', $key) === 1
+            || str_contains($key, 'ষষ্ঠ')
+            || str_contains($key, 'সপ্তম')
+            || str_contains($key, 'অষ্টম')
+            || str_contains($key, '৬ষ্ঠ')
+            || str_contains($key, '৭ম')
+            || str_contains($key, '৮ম')
+            || $key === '৬'
+            || $key === '৭'
+            || $key === '৮'
+        ) {
+            if (preg_match('/^(?:sixteen|seventeen|eighteen|sixty|seventy|eighty)/', $english) === 1) {
+                continue;
+            }
+
+            return true;
+        }
+    }
+
+    return false;
+}
+
 /**
  * @return list<array{
  *   key: string,
@@ -148,6 +188,13 @@ function sscTemplatePaper(
 function sscSubjectTemplate(string $groupKey): array
 {
     $common = sscCommonTemplatePapers();
+    if ($groupKey === 'junior') {
+        return array_merge($common, [
+            sscTemplatePaper('general_science', 'General Science', 'সাধারণ বিজ্ঞান', 'compulsory', '', 0, 1, 1, 0, ['সাধারণ বিজ্ঞান', 'general science']),
+            sscTemplatePaper('physical_education', 'Physical Education and Health', 'শারীরিক শিক্ষা ও স্বাস্থ্য', 'compulsory', '', 0, 0, 1, 0, ['শারীরিক শিক্ষা', 'physical education', 'physical edu']),
+            sscTemplatePaper('arts_crafts', 'Arts and Crafts', 'চারু ও কারুকলা', 'compulsory', '', 0, 0, 1, 0, ['চারু ও কারু', 'arts and crafts', 'fine arts']),
+        ]);
+    }
     if ($groupKey === 'science') {
         return array_merge($common, [
             sscTemplatePaper('physics', 'Physics', 'পদার্থবিজ্ঞান', 'compulsory', '', 0, 1, 1, 1, ['পদার্থ', 'physics']),
@@ -175,6 +222,19 @@ function sscSubjectTemplate(string $groupKey): array
     }
 
     return [];
+}
+
+/** Template key for a class/section: junior | science | humanities | business | ''. */
+function sscTemplateKeyForClass(array $class, string $sectionNameBan = '', string $sectionNameEn = ''): string
+{
+    if (sscIsJuniorClass($class)) {
+        return 'junior';
+    }
+    if (!sscIsSecondaryClass($class)) {
+        return '';
+    }
+
+    return sscDetectStudyGroup($sectionNameBan, $sectionNameEn);
 }
 
 function sscSubjectMatchesTemplate(array $subject, array $paper): bool
@@ -251,9 +311,14 @@ function sscCurriculumStatus(array $subjects, string $groupKey): array
         }
     }
 
+    $label = (string) ($group['label_bn'] ?? $groupKey);
+    if ($groupKey === 'junior') {
+        $label = '৬ষ্ঠ–৮ম';
+    }
+
     return [
         'group' => $groupKey,
-        'label_bn' => (string) ($group['label_bn'] ?? $groupKey),
+        'label_bn' => $label,
         'present' => $present,
         'missing' => $missing,
         'elective_ready' => $ready,
