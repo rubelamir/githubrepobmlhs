@@ -99,10 +99,21 @@ $choiceMap = studentSubjectChoiceMap(
 $completeness = sscElectiveCompleteness($students, $groups, $choiceMap);
 $rulesGuide = $templateKey !== '' ? sscNationwideRulesGuide($templateKey) : sscNationwideRulesGuide('');
 $conflictCount = 0;
+$missingReligion = 0;
+$hasReligionPapers = false;
+foreach ($subjects as $subject) {
+    if (subjectAudienceReligion($subject['audience_religion'] ?? '') !== '') {
+        $hasReligionPapers = true;
+        break;
+    }
+}
 foreach ($students as $student) {
     $studentId = (int) ($student['id'] ?? 0);
     if (studentFourthPickConflictsWithElective($subjects, $choiceMap[$studentId] ?? [])) {
         $conflictCount++;
+    }
+    if ($hasReligionPapers && subjectAudienceReligion($student['religion'] ?? '') === '') {
+        $missingReligion++;
     }
 }
 $choiceQuery = static fn (): string => 'subject-choices.php?' . http_build_query([
@@ -364,17 +375,25 @@ function paintChoiceGroup(group) {
   const inputs = document.querySelectorAll('input[data-choice-group="' + group + '"]');
   const counts = {};
   let pending = 0;
+  let defaults = 0;
   inputs.forEach((input) => {
     const value = input.value;
+    const optional = input.dataset.choiceOptional === '1';
     const row = input.closest('[data-choice-row]');
     row?.querySelectorAll('[data-pick][data-choice-group="' + group + '"]').forEach((button) => {
       const on = value !== '' && button.dataset.pick === value;
       button.classList.toggle('is-on', on);
       button.setAttribute('aria-pressed', on ? 'true' : 'false');
     });
-    if (value === '') pending += 1;
-    else counts[value] = (counts[value] || 0) + 1;
-    const open = Array.from(row?.querySelectorAll('input[data-choice-group]') || []).some((field) => field.value === '');
+    if (value === '') {
+      if (optional) defaults += 1;
+      else pending += 1;
+    } else {
+      counts[value] = (counts[value] || 0) + 1;
+    }
+    const open = Array.from(row?.querySelectorAll('input[data-choice-group]') || []).some((field) => (
+      field.value === '' && field.dataset.choiceOptional !== '1'
+    ));
     row?.classList.toggle('is-open', open);
   });
   document.querySelectorAll('[data-choice-panel][data-group="' + group + '"] [data-count-for]').forEach((node) => {
@@ -382,6 +401,8 @@ function paintChoiceGroup(group) {
   });
   const pendingNode = document.querySelector('[data-pending-for="' + group + '"]');
   if (pendingNode) pendingNode.textContent = String(pending);
+  const defaultNode = document.querySelector('[data-default-for="' + group + '"]');
+  if (defaultNode) defaultNode.textContent = String(defaults);
 }
 
 document.addEventListener('click', (event) => {
@@ -455,6 +476,11 @@ include __DIR__ . '/../includes/layout-head.php';
             <?php if ($conflictCount > 0): ?>
               <div class="alert alert-warning">
                 <?= h(bnDigits((string) $conflictCount)) ?> জন শিক্ষার্থীর কৃষি/গার্হস্থ্য পছন্দ থাকায় আলাদা চতুর্থ পছন্দ GPA-তে গণনা হবে না—কৃষি/গার্হস্থ্যই চতুর্থ।
+              </div>
+            <?php endif; ?>
+            <?php if ($missingReligion > 0): ?>
+              <div class="alert alert-warning">
+                <?= h(bnDigits((string) $missingReligion)) ?> জন শিক্ষার্থীর ধর্ম খালি/অজানা—ধর্ম বিষয় মার্ক এন্ট্রিতে আসবে না। Student form থেকে ধর্ম বসান।
               </div>
             <?php endif; ?>
             <form method="get" class="card stat-card mb-3">
@@ -607,19 +633,24 @@ include __DIR__ . '/../includes/layout-head.php';
                       }
                       $counts = [];
                       $pending = 0;
+                      $defaults = 0;
                       foreach ($students as $student) {
                           $chosen = (int) ($choiceMap[(int) $student['id']][$group] ?? 0);
                           if (!isset($labels[$chosen])) {
-                              $pending++;
+                              if ($isFourthGroup) {
+                                  $defaults++;
+                              } else {
+                                  $pending++;
+                              }
                               continue;
                           }
                           $counts[$chosen] = ($counts[$chosen] ?? 0) + 1;
                       }
                     ?>
-                    <section class="choice-panel" data-choice-panel data-group="<?= (int) $groupIndex ?>">
+                    <section class="choice-panel" data-choice-panel data-group="<?= (int) $groupIndex ?>"<?= $isFourthGroup ? ' data-choice-optional-panel="1"' : '' ?>>
                       <h4><?= $isFourthGroup ? 'চতুর্থ বিষয় (GPA বোনাস)' : h(implode(' বা ', $labels)) ?></h4>
                       <?php if ($isFourthGroup): ?>
-                        <p class="text-secondary small mb-2">সব বিষয় মার্কশিটে থাকবে; যেটি বেছে নেবেন শুধু সেটি চতুর্থ হিসেবে গণনা হবে। খালি রাখলে টেমপ্লেটের ডিফল্ট চলবে। কৃষি/গার্হস্থ্য বেছে থাকলে সেটিই চতুর্থ—এই পছন্দ তখন কাজ করবে না।</p>
+                        <p class="text-secondary small mb-2">সব বিষয় মার্কশিটে থাকবে; যেটি বেছে নেবেন শুধু সেটি চতুর্থ হিসেবে গণনা হবে। খালি রাখলে টেমপ্লেটের ডিফল্ট চলবে (হলুদ সারি নয়)। কৃষি/গার্হস্থ্য বেছে থাকলে সেটিই চতুর্থ—এই পছন্দ তখন কাজ করবে না।</p>
                       <?php endif; ?>
                       <div class="choice-stats">
                         <?php foreach ($groupSubjects as $subject): ?>
@@ -636,7 +667,11 @@ include __DIR__ . '/../includes/layout-head.php';
                             </span>
                           <?php endif; ?>
                         <?php endforeach; ?>
-                        <span class="choice-stat choice-pending">বাকি <strong data-pending-for="<?= (int) $groupIndex ?>"><?= (int) $pending ?></strong></span>
+                        <?php if ($isFourthGroup): ?>
+                          <span class="choice-stat choice-pending">ডিফল্ট <strong data-default-for="<?= (int) $groupIndex ?>"><?= (int) $defaults ?></strong></span>
+                        <?php else: ?>
+                          <span class="choice-stat choice-pending">বাকি <strong data-pending-for="<?= (int) $groupIndex ?>"><?= (int) $pending ?></strong></span>
+                        <?php endif; ?>
                       </div>
                       <?php foreach ($students as $student): ?>
                         <?php
@@ -646,19 +681,20 @@ include __DIR__ . '/../includes/layout-head.php';
                               $selected = 0;
                           }
                           $search = trim((string) $student['cls_roll'] . ' ' . ($student['name_ban'] ?? '') . ' ' . ($student['name_eng'] ?? ''));
+                          $rowOpen = !$isFourthGroup && $selected === 0;
                         ?>
-                        <div class="choice-row<?= $selected === 0 ? ' is-open' : '' ?>" data-choice-row data-search="<?= h($search) ?>">
+                        <div class="choice-row<?= $rowOpen ? ' is-open' : '' ?>" data-choice-row data-search="<?= h($search) ?>">
                           <span class="choice-roll"><?= h((string) $student['cls_roll']) ?></span>
                           <span class="choice-name"><?= h((string) ($student['name_ban'] ?: $student['name_eng'])) ?></span>
                           <span class="choice-picks">
                             <?php if ($canEdit): ?>
-                              <input type="hidden" name="choice[<?= $studentId ?>][<?= (int) $groupIndex ?>]" value="<?= $selected > 0 ? $selected : '' ?>" data-choice-group="<?= (int) $groupIndex ?>">
+                              <input type="hidden" name="choice[<?= $studentId ?>][<?= (int) $groupIndex ?>]" value="<?= $selected > 0 ? $selected : '' ?>" data-choice-group="<?= (int) $groupIndex ?>"<?= $isFourthGroup ? ' data-choice-optional="1"' : '' ?>>
                               <?php foreach ($groupSubjects as $subject): ?>
                                 <?php $subjectId = (int) $subject['id']; ?>
                                 <button type="button" class="choice-pick<?= $selected === $subjectId ? ' is-on' : '' ?>" style="--pick: <?= h($colors[$subjectId]) ?>" data-pick="<?= $subjectId ?>" data-choice-group="<?= (int) $groupIndex ?>" aria-pressed="<?= $selected === $subjectId ? 'true' : 'false' ?>"><?= h($labels[$subjectId]) ?></button>
                               <?php endforeach; ?>
                             <?php else: ?>
-                              <span class="choice-pick<?= $selected > 0 ? ' is-on' : '' ?>"<?= $selected > 0 ? ' style="--pick: ' . h($colors[$selected]) . '"' : '' ?>><?= h($selected > 0 ? $labels[$selected] : 'এখনো বাছেনি') ?></span>
+                              <span class="choice-pick<?= $selected > 0 ? ' is-on' : '' ?>"<?= $selected > 0 ? ' style="--pick: ' . h($colors[$selected]) . '"' : '' ?>><?= h($selected > 0 ? $labels[$selected] : ($isFourthGroup ? 'টেমপ্লেট ডিফল্ট' : 'এখনো বাছেনি')) ?></span>
                             <?php endif; ?>
                           </span>
                         </div>
@@ -668,7 +704,7 @@ include __DIR__ . '/../includes/layout-head.php';
                   <?php endforeach; ?>
                   <?php if ($canEdit && $students !== []): ?>
                     <div class="choice-savebar">
-                      <span class="text-secondary">হলুদ সারি এখনো বাছেনি। সেভের পর Results ও মার্কশিটে শুধু নির্ধারিত বিষয় আসবে।</span>
+                      <span class="text-secondary">হলুদ সারি শুধু বাধ্যতামূলক পছন্দে বাকি (কৃষি/গার্হস্থ্য)। চতুর্থ খালি রাখলে টেমপ্লেট ডিফল্ট চলবে।</span>
                       <button class="btn btn-primary">বিষয় নির্ধারণ সেভ</button>
                     </div>
                   <?php endif; ?>
