@@ -390,7 +390,7 @@
     padding: 0 !important;
     border: 1px solid #1a4d3e;
     box-shadow: none;
-    font-size: 11px;
+    font-size: 10px;
     line-height: 1.25;
   }
   .adm-a4-head {
@@ -424,7 +424,7 @@
   }
   .adm-a4-span { grid-column: 1 / -1 !important; }
   .adm-a4-card { padding: 3px 5px 2px; }
-  .adm-a4-card h3 { font-size: 12px; margin-bottom: 2px; }
+  .adm-a4-card h3 { font-size: 11px; margin-bottom: 2px; }
   .adm-a4-fields {
     display: table !important;
     width: 100% !important;
@@ -437,7 +437,7 @@
   .adm-a4-fields td {
     display: table-cell !important;
     padding: 1px 3px 1px 0;
-    font-size: 11px;
+    font-size: 10px;
     line-height: 1.25;
   }
   .adm-a4-fields th { width: 34%; white-space: nowrap; }
@@ -499,23 +499,14 @@
 
 .adm-a4-line.adm-a4-line-head { margin-bottom: 0; }
 
-/* Slightly larger text on print + PDF for admission / student sheets (still one page) */
+/* Slightly larger text on the A4 admission form / student information sheet (still one page) */
 .adm-a4-sheet { font-size: 12px; }
 .adm-a4-fields th { font-size: 11px; }
 .adm-a4-fields td { font-size: 12px; }
 .adm-a4-card h3 { font-size: 13px; }
 .adm-a4-note, .adm-a4-signs > div { font-size: 11px; }
-.adm-a4-pdf-sheet { font-size: 12px !important; }
-.adm-a4-pdf-sheet .adm-a4-fields th { font-size: 11px !important; }
-.adm-a4-pdf-sheet .adm-a4-fields td { font-size: 12px !important; }
-.adm-a4-pdf-sheet .adm-a4-card h3 { font-size: 13px !important; }
-.adm-a4-pdf-sheet .adm-a4-note,
-.adm-a4-pdf-sheet .adm-a4-signs > div { font-size: 11px !important; }
 @media print {
-  .adm-a4-sheet { font-size: 11px !important; }
-  .adm-a4-fields th,
-  .adm-a4-fields td { font-size: 11px !important; }
-  .adm-a4-card h3 { font-size: 12px !important; }
-  .adm-a4-note,
-  .adm-a4-signs > div { font-size: 11px !important; }
+  .adm-a4-sheet { font-size: 11px; }
+  .adm-a4-fields th, .adm-a4-fields td { font-size: 11px; }
+  .adm-a4-card h3 { font-size: 12px; }
 }
