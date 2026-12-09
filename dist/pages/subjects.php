@@ -175,6 +175,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     'is_active' => $isActive,
                     'teacher_mobile' => $teacherMobile !== '' ? $teacherMobile : null,
                 ]);
+                $newId = (int) $db->lastInsertId();
                 $message = 'Subject added.';
                 if ($sectionId > 0 && $ownBefore === 0 && $sharedBefore > 0) {
                     $message .= ' Warning: this section now has its own list and no longer uses the class-wide subjects. Copy or re-add the rest if needed.';
@@ -217,6 +218,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         }
                     }
                 }
+                if (
+                    $isOptional === 1
+                    && $newId > 0
+                    && !subjectIsAgriculturePaper($newPaper)
+                    && !subjectIsHomeSciencePaper($newPaper)
+                ) {
+                    $cleared = clearOtherCurriculumFourthFlags($db, $classId, $sectionId, $newId);
+                    if ($cleared > 0) {
+                        $pairHints[] = 'অন্যান্য চতুর্থ টিক সরিয়ে শুধু এই বিষয় রাখা হয়েছে—GPA-তে একটিই চতুর্থ থাকে।';
+                    }
+                }
                 if ($pairHints !== []) {
                     $message .= ' ' . $pairHints[0];
                 }
@@ -252,7 +264,23 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 'teacher_mobile' => $teacherMobile !== '' ? $teacherMobile : null,
                 'id' => $id,
             ]);
-            subjectsRedirect($classId, $sectionId, 'success', 'Subject updated.');
+            $message = 'Subject updated.';
+            $updatedPaper = [
+                'subject_name' => $nameEn,
+                'subject_name_ban' => $nameBn,
+                'choice_group' => '',
+            ];
+            if (
+                $isOptional === 1
+                && !subjectIsAgriculturePaper($updatedPaper)
+                && !subjectIsHomeSciencePaper($updatedPaper)
+            ) {
+                $cleared = clearOtherCurriculumFourthFlags($db, $classId, $sectionId, $id);
+                if ($cleared > 0) {
+                    $message .= ' অন্যান্য চতুর্থ টিক সরিয়ে শুধু এই বিষয় রাখা হয়েছে।';
+                }
+            }
+            subjectsRedirect($classId, $sectionId, 'success', $message);
         }
 
         if ($action === 'toggle') {

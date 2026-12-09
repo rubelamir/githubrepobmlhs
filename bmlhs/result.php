@@ -239,11 +239,12 @@ function resultGradeClass(string $grade): string
                                             <div class="small text-secondary"><?= h((string) $student['name_eng']) ?></div>
                                         <?php endif; ?>
                                     </td>
+                                    <?php $rowIncomplete = !empty($sheet['incomplete']); ?>
                                     <td><?= h(bnDigits((string) (int) round((float) $sheet['total']))) ?></td>
-                                    <td><?= h(bnDigits(number_format((float) $sheet['gpa'], 2))) ?></td>
-                                    <td><span class="school-grade-pill <?= resultGradeClass((string) $sheet['letter']) ?>"><?= h((string) $sheet['letter']) ?></span></td>
+                                    <td><?= $rowIncomplete ? '—' : h(bnDigits(number_format((float) $sheet['gpa'], 2))) ?></td>
+                                    <td><?php if ($rowIncomplete): ?>—<?php else: ?><span class="school-grade-pill <?= resultGradeClass((string) $sheet['letter']) ?>"><?= h((string) $sheet['letter']) ?></span><?php endif; ?></td>
                                     <td class="no-print"><a class="btn btn-sm btn-outline-success" href="<?= h($detail) ?>">মার্কশিট</a></td>
-                                    <td><?= h(bnDigits((string) (int) $row['rank'])) ?></td>
+                                    <td><?= $row['rank'] === null ? '—' : h(bnDigits((string) (int) $row['rank'])) ?></td>
                                 </tr>
                             <?php endforeach; ?>
                         </tbody>

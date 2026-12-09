@@ -64,23 +64,32 @@
         </dl>
     </div>
     <?php endif; ?>
+    <?php
+      $sheetIncomplete = !empty($sheet['incomplete']);
+      $sheetResultLabel = $sheetIncomplete ? 'অসম্পূর্ণ' : ($sheet['failed'] ? 'অকৃতকার্য' : 'উত্তীর্ণ');
+      $sheetResultClass = $sheetIncomplete ? '' : ($sheet['failed'] ? 'is-fail' : 'is-pass');
+      $sheetGpaLabel = $sheetIncomplete ? '—' : bnDigits(number_format((float) $sheet['gpa'], 2));
+      $sheetLetter = $sheetIncomplete ? '—' : (string) $sheet['letter'];
+      $sheetRank = $selected['rank'] ?? null;
+      $sheetRankLabel = $sheetRank === null || $sheetRank === '' ? '—' : bnDigits((string) (int) $sheetRank);
+    ?>
     <?php if (!empty($marksheetPdf)): ?>
     <table class="marksheet-pdf-summary">
         <tr>
-            <td><span>ফলাফল</span><br><strong class="<?= $sheet['failed'] ? 'is-fail' : 'is-pass' ?>"><?= $sheet['failed'] ? 'অকৃতকার্য' : 'উত্তীর্ণ' ?></strong></td>
+            <td><span>ফলাফল</span><br><strong class="<?= h($sheetResultClass) ?>"><?= h($sheetResultLabel) ?></strong></td>
             <td><span>মোট নম্বর</span><br><strong><?= h(bnDigits((string) (int) round((float) $sheet['total']))) ?> / <?= h(bnDigits((string) (int) round((float) $sheet['full_total']))) ?></strong></td>
-            <td><span>জিপিএ</span><br><strong><?= h(bnDigits(number_format((float) $sheet['gpa'], 2))) ?></strong></td>
-            <td><span>গ্রেড</span><br><table class="marksheet-pdf-grade-pill"><tr><td class="<?= resultGradeClass((string) $sheet['letter']) ?>"><?= h((string) $sheet['letter']) ?></td></tr></table></td>
-            <td><span>মেধাক্রম</span><br><strong><?= h(bnDigits((string) (int) $selected['rank'])) ?></strong></td>
+            <td><span>জিপিএ</span><br><strong><?= h($sheetGpaLabel) ?></strong></td>
+            <td><span>গ্রেড</span><br><table class="marksheet-pdf-grade-pill"><tr><td class="<?= $sheetIncomplete ? '' : resultGradeClass($sheetLetter) ?>"><?= h($sheetLetter) ?></td></tr></table></td>
+            <td><span>মেধাক্রম</span><br><strong><?= h($sheetRankLabel) ?></strong></td>
         </tr>
     </table>
     <?php else: ?>
     <div class="school-marksheet-summary">
-        <div><span>ফলাফল</span><strong class="<?= $sheet['failed'] ? 'is-fail' : 'is-pass' ?>"><?= $sheet['failed'] ? 'অকৃতকার্য' : 'উত্তীর্ণ' ?></strong></div>
+        <div><span>ফলাফল</span><strong class="<?= h($sheetResultClass) ?>"><?= h($sheetResultLabel) ?></strong></div>
         <div><span>মোট নম্বর</span><strong><?= h(bnDigits((string) (int) round((float) $sheet['total']))) ?> / <?= h(bnDigits((string) (int) round((float) $sheet['full_total']))) ?></strong></div>
-        <div><span>জিপিএ</span><strong><?= h(bnDigits(number_format((float) $sheet['gpa'], 2))) ?></strong></div>
-        <div><span>গ্রেড</span><strong><span class="school-grade-pill <?= resultGradeClass((string) $sheet['letter']) ?>"><?= h((string) $sheet['letter']) ?></span></strong></div>
-        <div><span>মেধাক্রম</span><strong><?= h(bnDigits((string) (int) $selected['rank'])) ?></strong></div>
+        <div><span>জিপিএ</span><strong><?= h($sheetGpaLabel) ?></strong></div>
+        <div><span>গ্রেড</span><strong><span class="school-grade-pill <?= $sheetIncomplete ? '' : resultGradeClass($sheetLetter) ?>"><?= h($sheetLetter) ?></span></strong></div>
+        <div><span>মেধাক্রম</span><strong><?= h($sheetRankLabel) ?></strong></div>
     </div>
     <?php endif; ?>
     <div class="table-responsive">

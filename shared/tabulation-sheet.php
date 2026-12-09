@@ -74,9 +74,11 @@ function buildTabulationSheetRows(array $students, array $subjects, array $marks
                 'is_optional' => (int) ($column['optional_by_section'][$sourceSection] ?? $column['is_optional'] ?? 0),
             ];
         }
-        $fourthId = function_exists('resolveStudentFourthSubjectId')
-            ? resolveStudentFourthSubjectId($resolvedSubjects, $choiceInts)
-            : null;
+        $fourthId = function_exists('resolveEffectiveFourthSubjectId')
+            ? resolveEffectiveFourthSubjectId($resolvedSubjects, $choiceInts)
+            : (function_exists('resolveStudentFourthSubjectId')
+                ? resolveStudentFourthSubjectId($resolvedSubjects, $choiceInts)
+                : null);
 
         foreach ($subjects as $subject) {
             $sourceIds = $subject['source_ids'] ?? [];

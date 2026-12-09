@@ -1026,28 +1026,44 @@ function studentResultRows(PDO $db, string $roll, int $classId, int $sectionId, 
     $choices = is_array($student)
         ? (studentSubjectChoiceMap($db, [(int) ($student['id'] ?? 0)], $sessionYear)[(int) ($student['id'] ?? 0)] ?? [])
         : [];
-    $fourthId = is_array($student) ? resolveStudentFourthSubjectId($subjects, $choices) : null;
+    $fourthId = is_array($student) ? resolveEffectiveFourthSubjectId($subjects, $choices) : null;
     $rows = [];
     $grand = 0.0;
+    $missingCompulsory = 0;
+    $unresolvedElectives = 0;
+    $seenUnresolvedGroups = [];
     foreach ($subjects as $subject) {
         if (is_array($student)) {
             $group = subjectChoiceGroup($subject['choice_group'] ?? '');
             $chosen = $group === '' ? null : ($choices[$group] ?? null);
+            if ($group !== '' && ($chosen === null || (int) $chosen < 1) && !isset($seenUnresolvedGroups[$group])) {
+                $audience = subjectAudienceReligion($subject['audience_religion'] ?? '');
+                $religionOk = $audience === ''
+                    || strcasecmp($audience, trim((string) ($student['religion'] ?? ''))) === 0;
+                if ($religionOk) {
+                    $seenUnresolvedGroups[$group] = true;
+                    $unresolvedElectives++;
+                }
+            }
             if (!subjectAppliesToStudent($subject, (string) ($student['religion'] ?? ''), $chosen === null ? null : (int) $chosen)) {
                 continue;
             }
         }
+        $optional = subjectIsOptionalForStudent($subject, $fourthId);
         $mark = $marks[(int) $subject['id']] ?? null;
         $mcq = $mark['mcq'] ?? null;
         $cq = $mark['cq'] ?? null;
         $practical = $mark['practical'] ?? null;
         if ($mcq === null && $cq === null && $practical === null) {
+            if (!$optional) {
+                $missingCompulsory++;
+            }
             continue;
         }
         $total = (float) $mcq + (float) $cq + (float) $practical;
         $grand += $total;
         $resolved = $subject;
-        $resolved['is_optional'] = subjectIsOptionalForStudent($subject, $fourthId) ? 1 : 0;
+        $resolved['is_optional'] = $optional ? 1 : 0;
         $rows[] = [
             'subject' => $resolved,
             'mcq' => $mcq,
@@ -1058,7 +1074,13 @@ function studentResultRows(PDO $db, string $roll, int $classId, int $sectionId, 
         ];
     }
 
-    return ['rows' => $rows, 'total' => $grand];
+    return [
+        'rows' => $rows,
+        'total' => $grand,
+        'incomplete' => $missingCompulsory > 0 || $unresolvedElectives > 0,
+        'missing_compulsory' => $missingCompulsory,
+        'unresolved_electives' => $unresolvedElectives,
+    ];
 }
 
 function schoolTeachers(PDO $db): array
@@ -2086,7 +2108,7 @@ function studentResultSheet(
     int $examId
 ): array {
     $sheet = studentResultRows($db, $roll, $classId, $sectionId, $sessionYear, $examId);
-    if ($sheet['rows'] === [] && $sectionId !== 0) {
+    if ($sheet['rows'] === [] && empty($sheet['incomplete']) && $sectionId !== 0) {
         $sheet = studentResultRows($db, $roll, $classId, 0, $sessionYear, $examId);
     }
 
@@ -2099,11 +2121,17 @@ function studentResultSheet(
             'optional' => (int) ($paper['subject']['is_optional'] ?? 0) === 1,
         ];
     }
-    $result = examResultGpa($papers);
+    $incomplete = !empty($sheet['incomplete']);
+    if ($incomplete) {
+        $result = ['gpa' => 0.0, 'failed' => false, 'letter' => ''];
+    } else {
+        $result = examResultGpa($papers);
+    }
 
     $sheet['gpa'] = $result['gpa'];
     $sheet['failed'] = $result['failed'];
     $sheet['letter'] = $result['letter'];
+    $sheet['incomplete'] = $incomplete;
     $sheet['full_total'] = $fullTotal;
     $sheet['remarks'] = studentExamRemark($db, $roll, $classId, $sectionId, $sessionYear, $examId);
     if ($sheet['remarks'] === '' && $sectionId !== 0) {
@@ -2168,6 +2196,11 @@ function classExamResultSummaries(
     usort(
         $results,
         static function (array $left, array $right): int {
+            $leftIncomplete = !empty($left['sheet']['incomplete']);
+            $rightIncomplete = !empty($right['sheet']['incomplete']);
+            if ($leftIncomplete !== $rightIncomplete) {
+                return $leftIncomplete ? 1 : -1;
+            }
             $gpa = $right['sheet']['gpa'] <=> $left['sheet']['gpa'];
             if ($gpa !== 0) {
                 return $gpa;
@@ -2178,16 +2211,28 @@ function classExamResultSummaries(
     );
 
     $rank = 1;
+    $rankableCount = 0;
     foreach ($results as $index => $row) {
+        if (!empty($row['sheet']['incomplete'])) {
+            $results[$index]['rank'] = null;
+            continue;
+        }
+        $rankableCount++;
         $results[$index]['rank'] = $rank;
-        $next = $results[$index + 1] ?? null;
+        $next = null;
+        for ($look = $index + 1, $n = count($results); $look < $n; $look++) {
+            if (empty($results[$look]['sheet']['incomplete'])) {
+                $next = $results[$look];
+                break;
+            }
+        }
         if ($next === null) {
-            break;
+            continue;
         }
         $tie = abs((float) $next['sheet']['gpa'] - (float) $row['sheet']['gpa']) < 0.001
             && (int) round((float) $next['sheet']['total']) === (int) round((float) $row['sheet']['total']);
         if (!$tie) {
-            $rank = $index + 2;
+            $rank = $rankableCount + 1;
         }
     }
 
