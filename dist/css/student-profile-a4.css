@@ -498,3 +498,15 @@
 
 
 .adm-a4-line.adm-a4-line-head { margin-bottom: 0; }
+
+/* Slightly larger text on the A4 admission form / student information sheet (still one page) */
+.adm-a4-sheet { font-size: 12px; }
+.adm-a4-fields th { font-size: 11px; }
+.adm-a4-fields td { font-size: 12px; }
+.adm-a4-card h3 { font-size: 13px; }
+.adm-a4-note, .adm-a4-signs > div { font-size: 11px; }
+@media print {
+  .adm-a4-sheet { font-size: 11px; }
+  .adm-a4-fields th, .adm-a4-fields td { font-size: 11px; }
+  .adm-a4-card h3 { font-size: 12px; }
+}
