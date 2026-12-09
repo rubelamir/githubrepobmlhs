@@ -240,22 +240,6 @@ endif;
     </div>
 
     <aside class="col-lg-4 p-3 school-home-aside">
-        <?php if ($classSectionChart !== []): ?>
-        <section class="school-class-chart mb-4" aria-labelledby="homeClassChartHeading">
-            <h5 id="homeClassChartHeading" class="w-100 school-aside-heading">ছাত্র-ছাত্রীর তথ্য চার্ট</h5>
-            <div class="school-class-chart-card">
-                <p class="school-class-chart-total">মোট <?= h(english_to_bengali((string) $classSectionChartTotal)) ?> জন</p>
-                <div class="school-class-chart-layout">
-                    <div class="school-class-chart-canvas-wrap">
-                        <canvas id="homeClassSectionChart" width="280" height="280" role="img" aria-label="ছাত্র-ছাত্রীর তথ্য চার্ট"></canvas>
-                    </div>
-                    <ul class="school-class-chart-legend" id="homeClassSectionLegend"></ul>
-                </div>
-                <script type="application/json" id="homeClassSectionChartData"><?= htmlspecialchars(json_encode($classSectionChart, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES), ENT_NOQUOTES, 'UTF-8') ?></script>
-            </div>
-        </section>
-        <?php endif; ?>
-
         <section class="school-home-search-card mb-4<?= $homeSearchEmpty ? ' has-message' : '' ?>" id="student-search" aria-label="Search">
             <div class="school-home-search-head">
                 <span class="school-home-search-badge" aria-hidden="true">
@@ -277,6 +261,22 @@ endif;
             <p class="school-home-search-message" id="homeStudentSearchMessage" role="status" aria-live="polite"<?= $homeSearchEmpty ? '' : ' hidden' ?>><?= $homeSearchEmpty ? 'কোন তথ্য খুঁজে পাওয়া যায় নাই' : '' ?></p>
             <p class="school-home-search-hint" id="homeStudentSearchHint">নাম, পিতা/মাতার নাম অথবা মোবাইল নাম্বার দিয়ে খুঁজুন</p>
         </section>
+
+        <?php if ($classSectionChart !== []): ?>
+        <section class="school-class-chart mb-4" aria-labelledby="homeClassChartHeading">
+            <h5 id="homeClassChartHeading" class="w-100 school-aside-heading">ছাত্র-ছাত্রীর তথ্য চার্ট</h5>
+            <div class="school-class-chart-card">
+                <p class="school-class-chart-total">মোট <?= h(english_to_bengali((string) $classSectionChartTotal)) ?> জন</p>
+                <div class="school-class-chart-layout">
+                    <div class="school-class-chart-canvas-wrap">
+                        <canvas id="homeClassSectionChart" width="280" height="280" role="img" aria-label="ছাত্র-ছাত্রীর তথ্য চার্ট"></canvas>
+                    </div>
+                    <ul class="school-class-chart-legend" id="homeClassSectionLegend"></ul>
+                </div>
+                <script type="application/json" id="homeClassSectionChartData"><?= htmlspecialchars(json_encode($classSectionChart, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES), ENT_NOQUOTES, 'UTF-8') ?></script>
+            </div>
+        </section>
+        <?php endif; ?>
 
         <section class="school-prayer mb-4" id="schoolPrayerTimes" aria-labelledby="homePrayerHeading" data-city="Lakshmipur" data-country="Bangladesh" data-latitude="22.9447" data-longitude="90.8300" data-method="1" data-school="1">
             <h5 id="homePrayerHeading" class="w-100 school-aside-heading">নামাজের সময়সূচি</h5>
