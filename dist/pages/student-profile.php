@@ -19,6 +19,9 @@ if ($sheetVars === null) {
 }
 extract($sheetVars, EXTR_SKIP);
 
+$academicHistory = studentAcademicHistory($db, $id);
+$marksHistory = studentMarksHistoryBySession($db, $id);
+
 $pageCssFiles = [
     'https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;600;700&family=Hind+Siliguri:wght@400;600;700&display=swap',
     $basePath . 'css/student-profile-a4.css?v=' . (int) @filemtime(__DIR__ . '/../css/student-profile-a4.css'),
@@ -151,6 +154,65 @@ include __DIR__ . '/../includes/layout-head.php';
               </div>
 
               <?= studentProfileSheetHtml($sheetVars, 'printDiv') ?>
+
+              <?php if ($academicHistory !== [] || $marksHistory !== []): ?>
+                <div class="card stat-card mt-3 no-print">
+                  <div class="card-header"><h5 class="mb-0">পূর্ববর্তী শিক্ষাবর্ষের তথ্য</h5></div>
+                  <div class="card-body">
+                    <p class="text-secondary small mb-3">শ্রেণী উন্নয়নের পর রোল বদলালেও পুরনো সেশন–শ্রেণী–রোল এখানে ও ফলাফল তালিকায় (পুরনো শিক্ষাবর্ষ বেছে) পাওয়া যায়।</p>
+                    <?php if ($academicHistory !== []): ?>
+                      <div class="table-responsive mb-3">
+                        <table class="table table-sm align-middle mb-0">
+                          <thead>
+                            <tr>
+                              <th>শিক্ষাবর্ষ</th>
+                              <th>শ্রেণী</th>
+                              <th>শাখা</th>
+                              <th>রোল</th>
+                              <th>অবস্থা</th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            <?php foreach ($academicHistory as $period): ?>
+                              <tr>
+                                <td><?= h(bnDigits((string) ($period['session_year'] ?? ''))) ?></td>
+                                <td><?= h((string) ($period['class_name_ban'] ?: $period['class_name'] ?: $period['class_id'])) ?></td>
+                                <td><?= h((string) ($period['section_name_ban'] ?: $period['section_name'] ?: '—')) ?></td>
+                                <td><?= h(bnDigits((string) ($period['cls_roll'] ?? ''))) ?></td>
+                                <td><?= h((string) ($period['enrollment_status'] ?? '')) ?></td>
+                              </tr>
+                            <?php endforeach; ?>
+                          </tbody>
+                        </table>
+                      </div>
+                    <?php endif; ?>
+                    <?php if ($marksHistory !== []): ?>
+                      <div class="table-responsive">
+                        <table class="table table-sm align-middle mb-0">
+                          <thead>
+                            <tr>
+                              <th>শিক্ষাবর্ষ</th>
+                              <th>শ্রেণী id</th>
+                              <th>বিষয় এন্ট্রি</th>
+                              <th>মোট নম্বর</th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            <?php foreach ($marksHistory as $marksRow): ?>
+                              <tr>
+                                <td><?= h(bnDigits((string) ($marksRow['session_year'] ?? ''))) ?></td>
+                                <td><?= h(bnDigits((string) ($marksRow['class_id'] ?? ''))) ?></td>
+                                <td><?= h(bnDigits((string) ($marksRow['paper_count'] ?? '0'))) ?></td>
+                                <td><?= h(bnDigits((string) ($marksRow['total_marks'] ?? '0'))) ?></td>
+                              </tr>
+                            <?php endforeach; ?>
+                          </tbody>
+                        </table>
+                      </div>
+                    <?php endif; ?>
+                  </div>
+                </div>
+              <?php endif; ?>
             </div>
           </div>
         </div>
