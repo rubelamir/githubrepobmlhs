@@ -141,14 +141,14 @@ function sscCommonTemplatePapers(): array
         sscTemplatePaper('bangla', 'Bangla', 'বাংলা', 'compulsory', '', 0, 1, 1, 0, ['বাংলা', 'bangla', 'bengali']),
         sscTemplatePaper('english', 'English', 'ইংরেজি', 'compulsory', '', 0, 1, 1, 0, ['ইংরেজি', 'english']),
         sscTemplatePaper('math', 'Mathematics', 'গণিত', 'compulsory', '', 0, 1, 1, 0, ['গণিত', 'mathematics', 'general math']),
-        sscTemplatePaper('ict', 'ICT', 'তথ্য ও যোগাযোগ প্রযুক্তি', 'compulsory', '', 0, 1, 1, 0, ['আইসিটি', 'ict', 'তথ্য ও যোগাযোগ']),
+        sscTemplatePaper('ict', 'ICT', 'তথ্য ও যোগাযোগ প্রযুক্তি', 'compulsory', '', 0, 1, 1, 1, ['আইসিটি', 'ict', 'তথ্য ও যোগাযোগ']),
         sscTemplatePaper('bgs', 'Bangladesh and Global Studies', 'বাংলাদেশ ও বিশ্বপরিচয়', 'compulsory', '', 0, 1, 1, 0, ['বাংলাদেশ ও বিশ্ব', 'bangladesh and global', 'bgs']),
         sscTemplatePaper('islam', 'Islam and Moral Education', 'ইসলাম শিক্ষা', 'religion', '', 0, 1, 1, 0, ['ইসলাম শিক্ষা', 'islam and moral', 'islamic studies']),
         sscTemplatePaper('hindu', 'Hindu Religion and Moral Education', 'হিন্দু ধর্ম শিক্ষা', 'religion', '', 0, 1, 1, 0, ['হিন্দু ধর্ম', 'hindu religion']),
         sscTemplatePaper('buddhist', 'Buddhist Religion and Moral Education', 'বৌদ্ধ ধর্ম শিক্ষা', 'religion', '', 0, 1, 1, 0, ['বৌদ্ধ ধর্ম', 'buddhist religion']),
         sscTemplatePaper('christian', 'Christian Religion and Moral Education', 'খ্রিস্টান ধর্ম শিক্ষা', 'religion', '', 0, 1, 1, 0, ['খ্রিস্টান ধর্ম', 'খ্রিষ্টধর্ম', 'christian religion']),
-        sscTemplatePaper('agriculture', 'Agriculture Studies', 'কৃষি শিক্ষা', 'optional_fourth', 'কৃষি-গার্হস্থ্য', 1, 1, 1, 0, ['কৃষি শিক্ষা', 'কৃষি', 'agriculture']),
-        sscTemplatePaper('home_science', 'Home Science', 'গার্হস্থ্য বিজ্ঞান', 'optional_fourth', 'কৃষি-গার্হস্থ্য', 1, 1, 1, 0, ['গার্হস্থ্য', 'home science', 'homescience']),
+        sscTemplatePaper('agriculture', 'Agriculture Studies', 'কৃষি শিক্ষা', 'optional_fourth', 'কৃষি-গার্হস্থ্য', 1, 1, 1, 1, ['কৃষি শিক্ষা', 'কৃষি', 'agriculture']),
+        sscTemplatePaper('home_science', 'Home Science', 'গার্হস্থ্য বিজ্ঞান', 'optional_fourth', 'কৃষি-গার্হস্থ্য', 1, 1, 1, 1, ['গার্হস্থ্য', 'home science', 'homescience']),
     ];
 }
 

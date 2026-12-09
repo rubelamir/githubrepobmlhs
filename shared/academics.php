@@ -2099,26 +2099,25 @@ function letterFromGpa(float $gpa): string
     };
 }
 
-function studentResultSheet(
-    PDO $db,
-    string $roll,
-    int $classId,
-    int $sectionId,
-    string $sessionYear,
-    int $examId
-): array {
-    $sheet = studentResultRows($db, $roll, $classId, $sectionId, $sessionYear, $examId);
-    if ($sheet['rows'] === [] && empty($sheet['incomplete']) && $sectionId !== 0) {
-        $sheet = studentResultRows($db, $roll, $classId, 0, $sessionYear, $examId);
-    }
-
+/**
+ * Attach GPA / incomplete flags to a result-row payload (pure; used by studentResultSheet + tests).
+ *
+ * @param array{rows?: list<array<string, mixed>>, total?: float|int, incomplete?: bool} $sheet
+ * @return array<string, mixed>
+ */
+function finalizeStudentResultSheet(array $sheet): array
+{
     $papers = [];
     $fullTotal = 0.0;
-    foreach ($sheet['rows'] as $paper) {
-        $fullTotal += (float) ($paper['subject']['full_marks'] ?? 100);
+    foreach ($sheet['rows'] ?? [] as $paper) {
+        if (!is_array($paper)) {
+            continue;
+        }
+        $subject = is_array($paper['subject'] ?? null) ? $paper['subject'] : [];
+        $fullTotal += (float) ($subject['full_marks'] ?? 100);
         $papers[] = [
-            'grade' => (string) $paper['grade'],
-            'optional' => (int) ($paper['subject']['is_optional'] ?? 0) === 1,
+            'grade' => (string) ($paper['grade'] ?? 'F'),
+            'optional' => (int) ($subject['is_optional'] ?? 0) === 1,
         ];
     }
     $incomplete = !empty($sheet['incomplete']);
@@ -2133,6 +2132,24 @@ function studentResultSheet(
     $sheet['letter'] = $result['letter'];
     $sheet['incomplete'] = $incomplete;
     $sheet['full_total'] = $fullTotal;
+
+    return $sheet;
+}
+
+function studentResultSheet(
+    PDO $db,
+    string $roll,
+    int $classId,
+    int $sectionId,
+    string $sessionYear,
+    int $examId
+): array {
+    $sheet = studentResultRows($db, $roll, $classId, $sectionId, $sessionYear, $examId);
+    if ($sheet['rows'] === [] && empty($sheet['incomplete']) && $sectionId !== 0) {
+        $sheet = studentResultRows($db, $roll, $classId, 0, $sessionYear, $examId);
+    }
+
+    $sheet = finalizeStudentResultSheet($sheet);
     $sheet['remarks'] = studentExamRemark($db, $roll, $classId, $sectionId, $sessionYear, $examId);
     if ($sheet['remarks'] === '' && $sectionId !== 0) {
         $sheet['remarks'] = studentExamRemark($db, $roll, $classId, 0, $sessionYear, $examId);
