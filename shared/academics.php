@@ -978,17 +978,21 @@ function ensureSubjectRosterSchema(PDO $db): void
 function studentsTakingSubject(PDO $db, array $students, array $subject, string $sessionYear): array
 {
     $group = subjectChoiceGroup($subject['choice_group'] ?? '');
-    $choices = $group === ''
-        ? []
-        : studentSubjectChoiceMap(
-            $db,
-            array_map(static fn (array $student): int => (int) ($student['id'] ?? 0), $students),
-            $sessionYear
-        );
+    $studentIds = array_map(static fn (array $student): int => (int) ($student['id'] ?? 0), $students);
+    // Always load choices: Higher Math / Economics leave the sheet when কৃষি/গার্হস্থ্য is chosen.
+    $choices = $studentIds === [] ? [] : studentSubjectChoiceMap($db, $studentIds, $sessionYear);
     $matched = [];
     foreach ($students as $student) {
-        $chosen = $group === '' ? null : ($choices[(int) ($student['id'] ?? 0)][$group] ?? null);
-        if (subjectAppliesToStudent($subject, (string) ($student['religion'] ?? ''), $chosen === null ? null : (int) $chosen)) {
+        $studentId = (int) ($student['id'] ?? 0);
+        $choiceMap = $choices[$studentId] ?? [];
+        $chosen = $group === '' ? null : ($choiceMap[$group] ?? null);
+        if (subjectAppliesToStudent(
+            $subject,
+            (string) ($student['religion'] ?? ''),
+            $chosen === null ? null : (int) $chosen,
+            null,
+            $choiceMap
+        )) {
             $matched[] = $student;
         }
     }
@@ -1045,7 +1049,13 @@ function studentResultRows(PDO $db, string $roll, int $classId, int $sectionId, 
                     $unresolvedElectives++;
                 }
             }
-            if (!subjectAppliesToStudent($subject, (string) ($student['religion'] ?? ''), $chosen === null ? null : (int) $chosen)) {
+            if (!subjectAppliesToStudent(
+                $subject,
+                (string) ($student['religion'] ?? ''),
+                $chosen === null ? null : (int) $chosen,
+                null,
+                $choices
+            )) {
                 continue;
             }
         }

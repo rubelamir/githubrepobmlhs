@@ -196,9 +196,9 @@ function sscSubjectTemplate(string $groupKey): array
         ]);
     }
     if ($groupKey === 'science') {
-        // Nationwide SSC Science: Physics + Chemistry for all; Biology and Higher Math
-        // both stay on the sheet — mark one as চতুর্থ বিষয় (default: Higher Math).
-        // Agriculture / Home Science remain the exclusive pick-one fourth option.
+        // Nationwide SSC Science: Physics + Chemistry + Biology for all.
+        // Fourth is ONE of: Higher Math (default), Agriculture, or Home Science.
+        // Picking agri/home drops Higher Math from that student's sheet.
         return array_merge($common, [
             sscTemplatePaper('physics', 'Physics', 'পদার্থবিজ্ঞান', 'compulsory', '', 0, 1, 1, 1, ['পদার্থ', 'physics']),
             sscTemplatePaper('chemistry', 'Chemistry', 'রসায়ন', 'compulsory', '', 0, 1, 1, 1, ['রসায়ন', 'chemistry']),

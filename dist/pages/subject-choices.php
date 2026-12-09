@@ -201,6 +201,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $groupNames = array_keys($groups);
         $incomplete = 0;
         $fourthGroupName = fourthSubjectChoiceGroupName();
+        $fourthConflicts = 0;
         foreach ($studentIds as $studentId => $unused) {
             $row = $posted[$studentId] ?? $posted[(string) $studentId] ?? [];
             if (!is_array($row)) {
@@ -211,8 +212,25 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 }
                 continue;
             }
+            $pendingByGroup = [];
             foreach ($groupNames as $index => $group) {
-                $subjectId = (int) ($row[$index] ?? $row[(string) $index] ?? 0);
+                $pendingByGroup[$group] = (int) ($row[$index] ?? $row[(string) $index] ?? 0);
+            }
+            $electivePick = 0;
+            foreach ($pendingByGroup as $group => $subjectId) {
+                if ($group !== $fourthGroupName && $subjectId > 0) {
+                    $electivePick = $subjectId;
+                    break;
+                }
+            }
+            $fourthPick = (int) ($pendingByGroup[$fourthGroupName] ?? 0);
+            // প্রচলিত নিয়ম: চতুর্থ একটিই — কৃষি/গার্হস্থ্য থাকলে আলাদা চতুর্থ পছন্দ রাখা যাবে না।
+            if ($electivePick > 0 && $fourthPick > 0) {
+                $fourthConflicts++;
+                $pendingByGroup[$fourthGroupName] = 0;
+            }
+            foreach ($groupNames as $group) {
+                $subjectId = (int) ($pendingByGroup[$group] ?? 0);
                 $isFourth = $group === $fourthGroupName;
                 if ($subjectId < 1) {
                     if (!$isFourth) {
@@ -240,13 +258,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             throw new RuntimeException('সব শিক্ষার্থীর সব পছন্দ পূরণ না হলে সেভ হবে না। বাকি: ' . bnDigits((string) $incomplete) . 'টি।');
         }
         $db->commit();
-        redirectWithMessage(
-            $choiceQuery(),
-            'success',
-            $incomplete > 0
-                ? 'বিষয় নির্ধারণ সেভ হয়েছে। এখনো বাকি ' . bnDigits((string) $incomplete) . 'টি পছন্দ।'
-                : 'বিষয় নির্ধারণ সম্পূর্ণ সেভ হয়েছে।'
-        );
+        $message = $incomplete > 0
+            ? 'বিষয় নির্ধারণ সেভ হয়েছে। এখনো বাকি ' . bnDigits((string) $incomplete) . 'টি পছন্দ।'
+            : 'বিষয় নির্ধারণ সম্পূর্ণ সেভ হয়েছে।';
+        if ($fourthConflicts > 0) {
+            $message .= ' চতুর্থ বিষয় একটির বেশি রাখা যায় না—কৃষি/গার্হস্থ্য থাকা '
+                . bnDigits((string) $fourthConflicts) . ' জনের আলাদা চতুর্থ পছন্দ সরানো হয়েছে।';
+        }
+        redirectWithMessage($choiceQuery(), 'success', $message);
     } catch (Throwable $exception) {
         if ($db->inTransaction()) {
             $db->rollBack();
@@ -410,6 +429,22 @@ function paintChoiceGroup(group) {
   if (defaultNode) defaultNode.textContent = String(defaults);
 }
 
+function clearSiblingFourthConflict(row, activeGroup) {
+  if (!(row instanceof HTMLElement)) return;
+  const activeInput = row.querySelector('input[data-choice-group="' + activeGroup + '"]');
+  if (!(activeInput instanceof HTMLInputElement) || activeInput.value === '') return;
+  const activeIsFourth = activeInput.dataset.choiceOptional === '1';
+  row.querySelectorAll('input[data-choice-group]').forEach((input) => {
+    if (!(input instanceof HTMLInputElement) || input === activeInput) return;
+    const otherIsFourth = input.dataset.choiceOptional === '1';
+    // কৃষি/গার্হস্থ্য ↔ চতুর্থ: একসাথে রাখা যায় না
+    if (activeIsFourth !== otherIsFourth && input.value !== '') {
+      input.value = '';
+      paintChoiceGroup(input.dataset.choiceGroup || '');
+    }
+  });
+}
+
 document.addEventListener('click', (event) => {
   const target = event.target;
   if (!(target instanceof Element)) return;
@@ -420,12 +455,16 @@ document.addEventListener('click', (event) => {
     if (!(input instanceof HTMLInputElement) || !pick.dataset.choiceGroup) return;
     input.value = input.value === pick.dataset.pick ? '' : (pick.dataset.pick || '');
     paintChoiceGroup(pick.dataset.choiceGroup);
+    clearSiblingFourthConflict(row, pick.dataset.choiceGroup);
     return;
   }
   const fill = target.closest('[data-fill-value]');
   if (!(fill instanceof HTMLButtonElement) || !fill.dataset.fillGroup) return;
   document.querySelectorAll('input[data-choice-group="' + fill.dataset.fillGroup + '"]').forEach((input) => {
-    if (input instanceof HTMLInputElement) input.value = fill.dataset.fillValue || '';
+    if (!(input instanceof HTMLInputElement)) return;
+    input.value = fill.dataset.fillValue || '';
+    const row = input.closest('[data-choice-row]');
+    clearSiblingFourthConflict(row, fill.dataset.fillGroup || '');
   });
   paintChoiceGroup(fill.dataset.fillGroup);
 });
@@ -447,7 +486,7 @@ include __DIR__ . '/../includes/layout-head.php';
           <div class="container-fluid choice-hero">
             <div>
               <h3>বিষয় নির্ধারণ</h3>
-              <p class="text-secondary">সারা দেশের মাধ্যমিক নিয়ম অনুসারে টেমপ্লেট বসান। ধর্ম অটো; কৃষি/গার্হস্থ্য পছন্দ; মানবিক/বিজ্ঞানে চতুর্থ বিষয় শিক্ষার্থীপ্রতি বেছে নিন (সব কাগজ তালিকায় থাকে, GPA-তে একটিই বোনাস)।</p>
+              <p class="text-secondary">সারা দেশের মাধ্যমিক নিয়ম: চতুর্থ বিষয় একটিই। ধর্ম অটো; কৃষি/গার্হস্থ্য অথবা জীববিজ্ঞান–উচ্চতর গণিত/মানবিকের চতুর্থ—একসাথে নয়। কৃষি/গার্হস্থ্য নিলে উচ্চতর গণিত বা অর্থনীতি মার্কশিটে আসে না।</p>
             </div>
             <div class="choice-badges">
               <?php if ($isJuniorClass): ?>
@@ -490,7 +529,7 @@ include __DIR__ . '/../includes/layout-head.php';
             <?php endif; ?>
             <?php if ($conflictCount > 0): ?>
               <div class="alert alert-warning">
-                <?= h(bnDigits((string) $conflictCount)) ?> জন শিক্ষার্থীর কৃষি/গার্হস্থ্য পছন্দ থাকায় আলাদা চতুর্থ পছন্দ GPA-তে গণনা হবে না—কৃষি/গার্হস্থ্যই চতুর্থ।
+                <?= h(bnDigits((string) $conflictCount)) ?> জন শিক্ষার্থীর কৃষি/গার্হস্থ্য ও আলাদা চতুর্থ পছন্দ দুটোই আছে—প্রচলিত নিয়মে চতুর্থ একটিই। সেভ করলে আলাদা চতুর্থ পছন্দ সরবে; কৃষি/গার্হস্থ্যই থাকবে।
               </div>
             <?php endif; ?>
             <?php if ($missingReligion > 0): ?>
@@ -711,7 +750,7 @@ include __DIR__ . '/../includes/layout-head.php';
                     <section class="choice-panel" data-choice-panel data-group="<?= (int) $groupIndex ?>"<?= $isFourthGroup ? ' data-choice-optional-panel="1"' : '' ?>>
                       <h4><?= $isFourthGroup ? 'চতুর্থ বিষয় (GPA বোনাস)' : h(implode(' বা ', $labels)) ?></h4>
                       <?php if ($isFourthGroup): ?>
-                        <p class="text-secondary small mb-2">সব বিষয় মার্কশিটে থাকবে; যেটি বেছে নেবেন শুধু সেটি চতুর্থ হিসেবে গণনা হবে। খালি রাখলে টেমপ্লেটের ডিফল্ট চলবে (হলুদ সারি নয়)। কৃষি/গার্হস্থ্য বেছে থাকলে সেটিই চতুর্থ—এই পছন্দ তখন কাজ করবে না।</p>
+                        <p class="text-secondary small mb-2">প্রচলিত নিয়ম: চতুর্থ বিষয় একটিই। যেটি বেছে নেবেন শুধু সেটি GPA বোনাস পাবে; খালি রাখলে টেমপ্লেট ডিফল্ট। কৃষি/গার্হস্থ্য নিলে উচ্চতর গণিত বা অর্থনীতি মার্কশিটে থাকবে না—এখানে আলাদা চতুর্থ পছন্দও রাখা যাবে না।</p>
                       <?php endif; ?>
                       <div class="choice-stats">
                         <?php foreach ($groupSubjects as $subject): ?>
@@ -765,7 +804,7 @@ include __DIR__ . '/../includes/layout-head.php';
                   <?php endforeach; ?>
                   <?php if ($canEdit && $students !== []): ?>
                     <div class="choice-savebar">
-                      <span class="text-secondary">হলুদ সারি শুধু বাধ্যতামূলক পছন্দে বাকি (কৃষি/গার্হস্থ্য)। চতুর্থ খালি রাখলে টেমপ্লেট ডিফল্ট চলবে।</span>
+                      <span class="text-secondary">হলুদ সারি শুধু বাধ্যতামূলক পছন্দে বাকি (কৃষি/গার্হস্থ্য)। চতুর্থ একটিই—কৃষি/গার্হস্থ্য ও আলাদা চতুর্থ একসাথে নয়।</span>
                       <button class="btn btn-primary">বিষয় নির্ধারণ সেভ</button>
                     </div>
                   <?php endif; ?>

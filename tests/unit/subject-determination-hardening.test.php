@@ -35,20 +35,35 @@ $check(
         'কৃষি-গার্হস্থ্য' => 20,
         fourthSubjectChoiceGroupName() => 10,
     ]) === 20,
-    'agriculture still wins as the effective fourth'
+    'agriculture still wins as the effective fourth for legacy dual picks'
 );
 $check(
     studentFourthPickConflictsWithElective($withAgri, [
         'কৃষি-গার্হস্থ্য' => 20,
         fourthSubjectChoiceGroupName() => 10,
     ]),
-    'conflict helper detects ignored চতুর্থ pick'
+    'conflict helper detects dual fourth picks'
 );
 $check(
     !studentFourthPickConflictsWithElective($withAgri, [
         fourthSubjectChoiceGroupName() => 10,
     ]),
     'no conflict when exclusive elective is unset'
+);
+$check(
+    choiceMapHasExclusiveOptionalElective(['কৃষি-গার্হস্থ্য' => 20])
+    && !choiceMapHasExclusiveOptionalElective([fourthSubjectChoiceGroupName() => 10]),
+    'exclusive elective map helper recognizes agri/home picks only'
+);
+$check(
+    subjectIsCurriculumFourthAlternate($science[1])
+    && !subjectIsCurriculumFourthAlternate($science[0])
+    && !subjectAppliesToStudent($science[1], 'Islam', null, null, ['কৃষি-গার্হস্থ্য' => 20]),
+    'higher math leaves the sheet when agriculture is the fourth'
+);
+$check(
+    subjectAppliesToStudent($science[0], 'Islam', null, null, ['কৃষি-গার্হস্থ্য' => 20]),
+    'biology stays on the sheet when agriculture is the fourth'
 );
 
 $humanities = [
@@ -64,6 +79,7 @@ $check(
 $page = (string) file_get_contents(__DIR__ . '/../../dist/pages/subject-choices.php');
 $check(str_contains($page, 'migrateLegacyBiologyHigherMathChoices'), 'determination migrates legacy bio/higher-math choices');
 $check(str_contains($page, 'studentFourthPickConflictsWithElective'), 'determination warns on agri vs fourth conflicts');
+$check(str_contains($page, 'fourthConflicts'), 'determination clears dual fourth picks on save');
 $subjectsPage = (string) file_get_contents(__DIR__ . '/../../dist/pages/subjects.php');
 $check(str_contains($subjectsPage, 'clearOtherCurriculumFourthFlags'), 'Subjects clears extra curriculum fourth ticks');
 $academics = (string) file_get_contents(__DIR__ . '/../../shared/academics.php');

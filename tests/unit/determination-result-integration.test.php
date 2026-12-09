@@ -66,15 +66,21 @@ $check(
     'incomplete sheets do not publish a GPA or fail letter'
 );
 
-$agriFourth = resolveEffectiveFourthSubjectId($subjects, [
-    'কৃষি-গার্হস্থ্য' => 5,
-    fourthSubjectChoiceGroupName() => 3,
-]);
-$check($agriFourth === 5, 'agriculture elective still wins over biology fourth pick');
+$agriChoices = ['কৃষি-গার্হস্থ্য' => 5];
+$agriFourth = resolveEffectiveFourthSubjectId($subjects, $agriChoices);
+$check($agriFourth === 5, 'agriculture elective is the effective fourth');
+$check(
+    subjectAppliesToStudent($subjects[2], 'Islam', null, null, $agriChoices)
+    && !subjectAppliesToStudent($subjects[3], 'Islam', null, null, $agriChoices)
+    && subjectAppliesToStudent($subjects[4], 'Islam', 5, null, $agriChoices),
+    'with agri as fourth, biology stays and higher math leaves the sheet'
+);
 
 $papers = [];
 foreach ($subjects as $subject) {
-    if (!subjectAppliesToStudent($subject, 'Islam', 5)) {
+    $group = subjectChoiceGroup($subject['choice_group'] ?? '');
+    $chosen = $group === '' ? null : ($agriChoices[$group] ?? null);
+    if (!subjectAppliesToStudent($subject, 'Islam', $chosen === null ? null : (int) $chosen, null, $agriChoices)) {
         continue;
     }
     $optional = subjectIsOptionalForStudent($subject, $agriFourth);
@@ -84,6 +90,13 @@ $gpa = examResultGpa($papers);
 $optionalCount = count(array_filter($papers, static fn (array $p): bool => !empty($p['optional'])));
 $check($optionalCount === 1, 'only one optional paper reaches GPA when agri is fourth');
 $check($gpa['failed'] === false && $gpa['gpa'] >= 5.0, 'agri-as-fourth GPA still applies a single bonus');
+$check(
+    !subjectAppliesToStudent($subjects[3], 'Islam', null, null, [
+        'কৃষি-গার্হস্থ্য' => 5,
+        fourthSubjectChoiceGroupName() => 3,
+    ]),
+    'higher math still leaves the sheet even if a legacy চতুর্থ pick remains'
+);
 
 $common = sscSubjectTemplate('science');
 $byKey = [];
