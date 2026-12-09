@@ -110,6 +110,7 @@ function usageSummary(array $counts): string
         'subjects' => 'subject lists',
         'routine' => 'routine entries',
         'marks' => 'marks',
+        'subject_choices' => 'subject choices',
     ];
     $parts = [];
     foreach ($counts as $key => $count) {
@@ -494,6 +495,9 @@ function subjectUsageCounts(PDO $db, int $subjectId): array
 {
     return [
         'marks' => tableCount($db, 'student_marks', 'class_subject_id = ?', [$subjectId]),
+        'subject_choices' => tableExists($db, 'student_subject_choices')
+            ? tableCount($db, 'student_subject_choices', 'class_subject_id = ?', [$subjectId])
+            : 0,
     ];
 }
 
@@ -1556,6 +1560,7 @@ function recordStudentClassPromotionEnrollments(
             trim((string) ($to['cls_roll'] ?? '')),
             'ssc_return'
         );
+        reconcileStudentSubjectChoicesAfterPlacementChange($db, $studentId, $from, $to);
 
         return;
     }
@@ -1581,6 +1586,7 @@ function recordStudentClassPromotionEnrollments(
         trim((string) ($to['cls_roll'] ?? '')),
         'promotion'
     );
+    reconcileStudentSubjectChoicesAfterPlacementChange($db, $studentId, $from, $to);
 }
 
 function markStudentLeftSchool(PDO $db, int $studentId, string $notes = ''): bool

@@ -257,3 +257,252 @@ function subjectRosterNotice(array $subject): string
 
     return 'এই তালিকায় ' . implode(' এবং ', $parts) . '।';
 }
+
+/** Stable identity for built-in electives used when remapping after class moves. */
+function subjectElectiveIdentity(array $subject): string
+{
+    if (subjectIsAgriculturePaper($subject) && !subjectIsHomeSciencePaper($subject)) {
+        return 'agriculture';
+    }
+    if (subjectIsHomeSciencePaper($subject) && !subjectIsAgriculturePaper($subject)) {
+        return 'home_science';
+    }
+    if (subjectIsBiologyPaper($subject) && !subjectIsHigherMathPaper($subject)) {
+        return 'biology';
+    }
+    if (subjectIsHigherMathPaper($subject) && !subjectIsBiologyPaper($subject)) {
+        return 'higher_math';
+    }
+
+    return '';
+}
+
+/**
+ * Find the matching elective paper in a new class/section curriculum.
+ *
+ * @param list<array<string, mixed>> $newSubjects
+ */
+function findRemappedSubjectChoice(array $oldSubject, array $newSubjects): ?array
+{
+    $identity = subjectElectiveIdentity($oldSubject);
+    if ($identity !== '') {
+        foreach ($newSubjects as $candidate) {
+            if (!is_array($candidate)) {
+                continue;
+            }
+            if (subjectElectiveIdentity($candidate) === $identity) {
+                return $candidate;
+            }
+        }
+    }
+
+    $oldGroup = subjectChoiceGroup($oldSubject['choice_group'] ?? '');
+    $oldHay = subjectNameHaystack($oldSubject);
+    if ($oldHay === '') {
+        return null;
+    }
+    foreach ($newSubjects as $candidate) {
+        if (!is_array($candidate)) {
+            continue;
+        }
+        $newGroup = subjectChoiceGroup($candidate['choice_group'] ?? '');
+        if ($newGroup === '') {
+            continue;
+        }
+        $newHay = subjectNameHaystack($candidate);
+        if ($newHay === '') {
+            continue;
+        }
+        $nameHit = $oldHay === $newHay || str_contains($newHay, $oldHay) || str_contains($oldHay, $newHay);
+        if (!$nameHit) {
+            continue;
+        }
+        if ($oldGroup === '' || $oldGroup === $newGroup) {
+            return $candidate;
+        }
+    }
+
+    return null;
+}
+
+/**
+ * When a student changes class, section, or session, remap elective choices onto
+ * the new curriculum (by paper identity/name). Drop choices that no longer fit.
+ *
+ * @param array<string, mixed> $from
+ * @param array<string, mixed> $to
+ * @return array{changed: bool, remapped: int, dropped: int}
+ */
+function reconcileStudentSubjectChoicesAfterPlacementChange(PDO $db, int $studentId, array $from, array $to): array
+{
+    $empty = ['changed' => false, 'remapped' => 0, 'dropped' => 0];
+    if ($studentId < 1 || !tableExists($db, 'student_subject_choices') || !tableExists($db, 'class_subjects')) {
+        return $empty;
+    }
+
+    $fromClass = (int) ($from['cls'] ?? 0);
+    $fromSection = (int) ($from['sections'] ?? 0);
+    $fromSession = trim((string) ($from['session_year'] ?? ''));
+    $toClass = (int) ($to['cls'] ?? 0);
+    $toSection = (int) ($to['sections'] ?? 0);
+    $toSession = trim((string) ($to['session_year'] ?? ''));
+
+    if ($toClass < 1 || $toSession === '') {
+        return $empty;
+    }
+    if ($fromClass === $toClass && $fromSection === $toSection && $fromSession === $toSession) {
+        return $empty;
+    }
+    if ($fromSession === '') {
+        $fromSession = $toSession;
+    }
+
+    $oldChoices = fetchRows(
+        $db,
+        'SELECT choice_group, class_subject_id
+         FROM student_subject_choices
+         WHERE student_id = :student_id AND session_year = :session_year',
+        ['student_id' => $studentId, 'session_year' => $fromSession]
+    );
+    $newSubjects = classSubjects($db, $toClass, $toSection);
+    $validElectiveIds = [];
+    foreach ($newSubjects as $subject) {
+        if (subjectChoiceGroup($subject['choice_group'] ?? '') !== '') {
+            $validElectiveIds[(int) ($subject['id'] ?? 0)] = true;
+        }
+    }
+
+    $save = $db->prepare(
+        'INSERT INTO student_subject_choices (student_id, session_year, choice_group, class_subject_id)
+         VALUES (:student_id, :session_year, :choice_group, :class_subject_id)
+         ON DUPLICATE KEY UPDATE class_subject_id = VALUES(class_subject_id)'
+    );
+    $clear = $db->prepare(
+        'DELETE FROM student_subject_choices
+         WHERE student_id = :student_id AND session_year = :session_year AND choice_group = :choice_group'
+    );
+
+    $remapped = 0;
+    $dropped = 0;
+    $keptGroups = [];
+
+    foreach ($oldChoices as $choice) {
+        $oldGroup = subjectChoiceGroup($choice['choice_group'] ?? '');
+        $oldSubjectId = (int) ($choice['class_subject_id'] ?? 0);
+        if ($oldGroup === '' || $oldSubjectId < 1) {
+            continue;
+        }
+        $oldRows = fetchRows(
+            $db,
+            'SELECT * FROM class_subjects WHERE id = :id LIMIT 1',
+            ['id' => $oldSubjectId]
+        );
+        $oldSubject = $oldRows[0] ?? null;
+        if (!is_array($oldSubject)) {
+            $oldSubject = [
+                'id' => $oldSubjectId,
+                'subject_name' => '',
+                'subject_name_ban' => '',
+                'choice_group' => $oldGroup,
+            ];
+        } else {
+            $oldSubject = pairElectiveSubjectChoices(assignReligionSubjects([$oldSubject]))[0] ?? $oldSubject;
+        }
+
+        $target = findRemappedSubjectChoice($oldSubject, $newSubjects);
+        if ($target === null) {
+            $dropped++;
+            if ($fromSession === $toSession) {
+                $clear->execute([
+                    'student_id' => $studentId,
+                    'session_year' => $fromSession,
+                    'choice_group' => $oldGroup,
+                ]);
+            }
+            continue;
+        }
+
+        $newGroup = subjectChoiceGroup($target['choice_group'] ?? '');
+        $newSubjectId = (int) ($target['id'] ?? 0);
+        if ($newGroup === '' || $newSubjectId < 1) {
+            $dropped++;
+            if ($fromSession === $toSession) {
+                $clear->execute([
+                    'student_id' => $studentId,
+                    'session_year' => $fromSession,
+                    'choice_group' => $oldGroup,
+                ]);
+            }
+            continue;
+        }
+
+        if ($fromSession === $toSession && $oldGroup !== $newGroup) {
+            $clear->execute([
+                'student_id' => $studentId,
+                'session_year' => $fromSession,
+                'choice_group' => $oldGroup,
+            ]);
+        }
+
+        $save->execute([
+            'student_id' => $studentId,
+            'session_year' => $toSession,
+            'choice_group' => $newGroup,
+            'class_subject_id' => $newSubjectId,
+        ]);
+        $keptGroups[$newGroup] = true;
+        $remapped++;
+    }
+
+    if ($fromSession === $toSession) {
+        $current = fetchRows(
+            $db,
+            'SELECT choice_group, class_subject_id
+             FROM student_subject_choices
+             WHERE student_id = :student_id AND session_year = :session_year',
+            ['student_id' => $studentId, 'session_year' => $toSession]
+        );
+        foreach ($current as $row) {
+            $group = subjectChoiceGroup($row['choice_group'] ?? '');
+            $subjectId = (int) ($row['class_subject_id'] ?? 0);
+            if ($group === '' || isset($validElectiveIds[$subjectId])) {
+                continue;
+            }
+            $clear->execute([
+                'student_id' => $studentId,
+                'session_year' => $toSession,
+                'choice_group' => $group,
+            ]);
+            if (!isset($keptGroups[$group])) {
+                $dropped++;
+            }
+        }
+    }
+
+    return [
+        'changed' => $remapped > 0 || $dropped > 0 || $fromSession !== $toSession,
+        'remapped' => $remapped,
+        'dropped' => $dropped,
+    ];
+}
+
+function subjectChoiceLifecycleNotice(int $remapped, int $dropped): string
+{
+    $count = static function (int $value): string {
+        $text = (string) $value;
+
+        return function_exists('bnDigits') ? bnDigits($text) : $text;
+    };
+    $parts = [];
+    if ($remapped > 0) {
+        $parts[] = $count($remapped) . 'টি বিষয় পছন্দ নতুন শ্রেণী/শাখায় মিলিয়ে নেওয়া হয়েছে';
+    }
+    if ($dropped > 0) {
+        $parts[] = $count($dropped) . 'টি পছন্দ নতুন তালিকায় না থাকায় মুছেছে—প্রয়োজনে বিষয় নির্ধারণ আবার করুন';
+    }
+    if ($parts === []) {
+        return 'নতুন শ্রেণী/শাখায় বিষয় নির্ধারণ প্রয়োজন হলে Academic structure → বিষয় নির্ধারণ দেখুন।';
+    }
+
+    return implode('। ', $parts) . '।';
+}

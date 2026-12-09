@@ -345,7 +345,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             throw $inner;
         }
         writeAuditLog($db, 'promote', 'student', null, $count . ' students promoted to class ' . $toClass . ', session ' . $toSession);
-        redirectWithMessage('promotions.php?source_mode=active&from_class=' . $toClass . '&from_session=' . urlencode($toSession), 'success', $count . ' student(s) promoted.');
+        $promoteMessage = $count . ' student(s) promoted.';
+        if ($count > 0) {
+            $promoteMessage .= ' বিষয় পছন্দ নতুন শ্রেণী/শাখায় মিলানো হয়েছে; বাকি থাকলে Academic structure → বিষয় নির্ধারণ দেখুন।';
+        }
+        redirectWithMessage(
+            'promotions.php?source_mode=active&from_class=' . $toClass . '&from_session=' . urlencode($toSession),
+            'success',
+            $promoteMessage
+        );
     } catch (Throwable $exception) {
         redirectWithMessage('promotions.php?source_mode=' . rawurlencode($sourceMode), 'danger', userFacingError($exception));
     }
