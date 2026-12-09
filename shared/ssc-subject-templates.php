@@ -218,6 +218,7 @@ function sscSubjectTemplate(string $groupKey): array
         ]);
     }
     if ($groupKey === 'business') {
+        // Business cores stay compulsory; sole fourth alternate is agri/home (one only).
         return array_merge($common, [
             sscTemplatePaper('general_science', 'General Science', 'সাধারণ বিজ্ঞান', 'compulsory', '', 0, 1, 1, 0, ['সাধারণ বিজ্ঞান', 'general science']),
             sscTemplatePaper('accounting', 'Accounting', 'হিসাববিজ্ঞান', 'compulsory', '', 0, 1, 1, 0, ['হিসাববিজ্ঞান', 'accounting']),

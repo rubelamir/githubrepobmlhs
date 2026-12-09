@@ -605,6 +605,7 @@ include __DIR__ . '/../includes/layout-head.php';
                         <input class="form-check-input" type="checkbox" name="is_optional" id="is_optional"
                                <?= $editRow && (int) ($editRow['is_optional'] ?? 0) === 1 ? 'checked' : '' ?>>
                         <label class="form-check-label" for="is_optional">চতুর্থ বিষয়</label>
+                        <div class="form-text"><?= h(oneFourthSubjectRuleBn()) ?></div>
                       </div>
                       <div class="form-check">
                         <input class="form-check-input" type="checkbox" name="is_active" id="is_active"
