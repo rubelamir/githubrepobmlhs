@@ -206,12 +206,9 @@ $pageStyles = <<<'CSS'
   .results-mark-sheet th, .results-mark-sheet td { color: #000 !important; background: #fff !important; }
   .results-mark-sheet tr { break-inside: avoid; }
   .results-print-heading { display: block !important; margin-bottom: 1rem; }
-  .results-print-brand { display: flex; align-items: center; gap: 1rem; padding-bottom: .75rem; border-bottom: 1px solid #444; }
-  .results-print-logo { width: 72px; height: 72px; object-fit: contain; }
-  .results-print-school { flex: 1; text-align: center; }
-  .results-print-school h2 { margin: 0 0 .2rem; font-size: 1.4rem; }
-  .results-print-school p { margin: 0; }
-  .results-print-title { margin-top: .75rem; text-align: center; }
+  /* School pad (logo / name / address / EIIN) stays off printed mark sheets. */
+  .results-print-brand { display: none !important; }
+  .results-print-title { margin-top: 0; text-align: center; }
   .results-print-title h3, .results-print-title p { margin: 0; }
   .results-print-title h3 { font-size: 1.15rem; }
   .results-mark-sheet .mark-input { display: none !important; }
