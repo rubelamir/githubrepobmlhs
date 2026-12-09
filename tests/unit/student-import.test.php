@@ -229,11 +229,20 @@ $check(is_string($schema) && $early !== false && $versionGate !== false && $earl
 $page = file_get_contents(__DIR__ . '/../../dist/pages/student-import.php');
 $auth = file_get_contents(__DIR__ . '/../../dist/includes/auth.php');
 $sidebar = file_get_contents(__DIR__ . '/../../dist/includes/sidebar.php');
+$studentsPage = file_get_contents(__DIR__ . '/../../dist/pages/students.php');
+$studentForm = file_get_contents(__DIR__ . '/../../dist/pages/student-form.php');
 $check(is_string($page) && str_contains($page, 'studentImportCommit'), 'the import page saves only after the preview');
 $check(is_string($page) && str_contains($page, 'যেকোনো শ্রেণির তালিকা') && !str_contains($page, 'নবম শ্রেণির তালিকা'), 'the import page is offered for every class, not only Nine');
 $check(is_string($page) && str_contains($page, 'importSectionHint') && str_contains($page, 'classSectionHints'), 'choosing a class shows that class’s section names');
 $check(is_string($auth) && str_contains($auth, "'student-import' => 'admissions'"), 'only admission staff can open the import page');
-$check(is_string($sidebar) && str_contains($sidebar, 'pages/student-import.php'), 'the student menu links to the import page');
+$check(
+    is_string($sidebar) && str_contains($sidebar, "'student-import'")
+    && (
+        (is_string($studentsPage) && str_contains($studentsPage, 'student-import.php'))
+        || (is_string($studentForm) && str_contains($studentForm, 'student-import.php'))
+    ),
+    'the student pages link to the import page'
+);
 
 if ($failures > 0) {
     fwrite(STDERR, $failures . " failed\n");
