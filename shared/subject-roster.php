@@ -204,8 +204,44 @@ function fourthSubjectCandidates(array $subjects): array
 }
 
 /**
+ * True when the student picked a roster exclusive optional (কৃষি/গার্হস্থ্য).
+ * Those papers are themselves the only allowed চতুর্থ — no second fourth.
+ *
+ * @param array<string, int> $choiceMap
+ */
+function choiceMapHasExclusiveOptionalElective(array $choiceMap): bool
+{
+    $fourthGroup = fourthSubjectChoiceGroupName();
+    foreach ($choiceMap as $group => $subjectId) {
+        $group = subjectChoiceGroup($group);
+        if ($group === '' || $group === $fourthGroup) {
+            continue;
+        }
+        if ((int) $subjectId > 0) {
+            return true;
+        }
+    }
+
+    return false;
+}
+
+/**
+ * Curriculum papers that compete with কৃষি/গার্হস্থ্য as the single fourth.
+ * When agri/home is chosen these leave the student's sheet (প্রচলিত: চতুর্থ একটিই).
+ */
+function subjectIsCurriculumFourthAlternate(array $subject): bool
+{
+    if (subjectIsAgriculturePaper($subject) || subjectIsHomeSciencePaper($subject)) {
+        return false;
+    }
+
+    return subjectIsHigherMathPaper($subject) || subjectIsEconomicsPaper($subject);
+}
+
+/**
  * Resolve which class_subject id is this student's চতুর্থ বিষয়.
- * Exclusive optional electives (কৃষি/গার্হস্থ্য) win over a separate চতুর্থ pick.
+ * Exclusive optional electives (কৃষি/গার্হস্থ্য) win over a separate চতুর্থ pick
+ * (legacy rows); new saves reject having both.
  *
  * @param list<array<string, mixed>> $subjects
  * @param array<string, int> $choiceMap
@@ -571,11 +607,27 @@ function syncRuntimeSubjectRosterGroups(PDO $db, int $classId, int $sectionId): 
  * A paper with a religion is only for students of that religion.
  * A paper in a choice group is only for the student who picked that paper.
  */
-function subjectAppliesToStudent(array $subject, string $studentReligion, ?int $chosenSubjectId, ?int $subjectId = null): bool
-{
+/**
+ * @param array<string, int>|null $choiceMap full student choice map (optional; enables one-fourth sheet rules)
+ */
+function subjectAppliesToStudent(
+    array $subject,
+    string $studentReligion,
+    ?int $chosenSubjectId,
+    ?int $subjectId = null,
+    ?array $choiceMap = null
+): bool {
     $id = $subjectId ?? (int) ($subject['id'] ?? 0);
     $audience = subjectAudienceReligion($subject['audience_religion'] ?? '');
     if ($audience !== '' && strcasecmp($audience, trim($studentReligion)) !== 0) {
+        return false;
+    }
+    if (
+        $choiceMap !== null
+        && choiceMapHasExclusiveOptionalElective($choiceMap)
+        && subjectIsCurriculumFourthAlternate($subject)
+    ) {
+        // কৃষি/গার্হস্থ্য already fills the single fourth slot — drop Higher Math / Economics.
         return false;
     }
     $group = subjectChoiceGroup($subject['choice_group'] ?? '');

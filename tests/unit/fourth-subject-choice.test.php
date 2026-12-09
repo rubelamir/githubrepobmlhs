@@ -45,6 +45,14 @@ $check(
     ]) === 5,
     'exclusive agriculture fourth wins over a social-science fourth pick'
 );
+$check(
+    !subjectAppliesToStudent($humanities[3], 'Islam', null, null, ['কৃষি-গার্হস্থ্য' => 5]),
+    'economics leaves the humanities sheet when agriculture is the fourth'
+);
+$check(
+    subjectAppliesToStudent($humanities[0], 'Islam', null, null, ['কৃষি-গার্হস্থ্য' => 5]),
+    'history stays on the humanities sheet when agriculture is the fourth'
+);
 
 $science = [
     ['id' => 10, 'subject_name_ban' => 'জীববিজ্ঞান', 'subject_name' => 'Biology', 'choice_group' => '', 'is_optional' => 0],
@@ -63,8 +71,10 @@ $check(subjectElectiveIdentity($humanities[1]) === 'geography', 'geography ident
 $page = (string) file_get_contents(__DIR__ . '/../../dist/pages/subject-choices.php');
 $check(
     str_contains($page, 'fourthSubjectCandidates')
-    && str_contains($page, 'চতুর্থ বিষয় (GPA বোনাস)'),
-    'determination page exposes the per-student fourth panel'
+    && str_contains($page, 'চতুর্থ বিষয় (GPA বোনাস)')
+    && str_contains($page, 'clearSiblingFourthConflict')
+    && str_contains($page, 'চতুর্থ বিষয় একটির বেশি'),
+    'determination page exposes the per-student fourth panel and one-fourth rule'
 );
 
 $completeness = sscElectiveCompleteness(
