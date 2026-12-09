@@ -747,7 +747,7 @@ include __DIR__ . '/../includes/layout-head.php';
               <div class="alert alert-info results-filters">
                 <?= h($rosterNotice) ?>
                 <?php if (subjectChoiceGroup($selectedSubject['choice_group'] ?? '') !== '' && canAccessModule('subject-choices')): ?>
-                  <a href="<?= h($choicePage) ?>">পছন্দ বসান</a>
+                  <a href="<?= h($choicePage) ?>">বিষয় নির্ধারণ</a>
                 <?php endif; ?>
               </div>
             <?php endif; ?>

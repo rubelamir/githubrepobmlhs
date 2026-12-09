@@ -72,9 +72,28 @@ $check(subjectAudienceReligion($religionPapers[5]['audience_religion']) === '', 
 $subjectsPage = file_get_contents(__DIR__ . '/../../dist/pages/subjects.php');
 $check(!str_contains($subjectsPage, 'name="audience_religion"'), 'the subject form has no religion dropdown');
 $check(!str_contains($subjectsPage, 'name="choice_group"'), 'the subject form has no choice-group field');
-$check(str_contains($subjectsPage, 'subject-choices.php') && str_contains($subjectsPage, 'কৃষি ও গার্হস্থ্য'), 'subjects page links to agriculture and home science');
+$check(str_contains($subjectsPage, 'subject-choices.php') && str_contains($subjectsPage, 'বিষয় নির্ধারণ'), 'subjects page links to subject determination');
 $sidebar = file_get_contents(__DIR__ . '/../../dist/includes/sidebar.php');
-$check(!str_contains($sidebar, 'কৃষি ও গার্হস্থ্য'), 'the sidebar does not list agriculture and home science');
+$check(str_contains($sidebar, 'বিষয় নির্ধারণ') && str_contains($sidebar, 'subject-choices.php'), 'the sidebar lists subject determination');
+$bioPair = pairBiologyHigherMathSubjects([
+    ['id' => 1, 'subject_name_ban' => 'জীববিজ্ঞান', 'subject_name' => 'Biology', 'choice_group' => ''],
+    ['id' => 2, 'subject_name_ban' => 'উচ্চতর গণিত', 'subject_name' => 'Higher Mathematics', 'choice_group' => ''],
+    ['id' => 3, 'subject_name_ban' => 'পদার্থবিজ্ঞান', 'subject_name' => 'Physics', 'choice_group' => ''],
+]);
+$check(subjectChoiceGroup($bioPair[0]['choice_group']) === 'জীববিজ্ঞান-উচ্চতর গণিত', 'biology joins the science elective pair');
+$check(subjectChoiceGroup($bioPair[1]['choice_group']) === 'জীববিজ্ঞান-উচ্চতর গণিত', 'higher math joins the same science elective pair');
+$check(subjectChoiceGroup($bioPair[2]['choice_group']) === '', 'physics stays outside the elective pair');
+$allPairs = pairElectiveSubjectChoices([
+    ['subject_name_ban' => 'কৃষি শিক্ষা', 'subject_name' => '', 'choice_group' => ''],
+    ['subject_name_ban' => 'গার্হস্থ্য বিজ্ঞান', 'subject_name' => '', 'choice_group' => ''],
+    ['subject_name_ban' => 'জীববিজ্ঞান', 'subject_name' => '', 'choice_group' => ''],
+    ['subject_name_ban' => 'উচ্চতর গণিত', 'subject_name' => '', 'choice_group' => ''],
+]);
+$check(
+    subjectChoiceGroup($allPairs[0]['choice_group']) === 'কৃষি-গার্হস্থ্য'
+    && subjectChoiceGroup($allPairs[2]['choice_group']) === 'জীববিজ্ঞান-উচ্চতর গণিত',
+    'both SSC elective pairs are applied together'
+);
 $check(subjectAudienceReligion($religionPapers[6]['audience_religion']) === 'Christian', 'the moral-education spelling still matches Christian students');
 $check(subjectAppliesToStudent($religionPapers[0], 'Islam', null) && !subjectAppliesToStudent($religionPapers[0], 'Hindu', null), 'only a Muslim student sits the Islam paper');
 $check(subjectAppliesToStudent($religionPapers[1], 'Hindu', null) && !subjectAppliesToStudent($religionPapers[1], 'Islam', null), 'only a Hindu student sits the Hindu paper');

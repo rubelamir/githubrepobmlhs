@@ -1,0 +1,331 @@
+<?php
+declare(strict_types=1);
+
+/**
+ * Bangladesh SSC (classes 9–10) study-group templates for staff subject setup.
+ * Templates guide curriculum; schools may still edit subjects after applying.
+ */
+
+/** @return array<string, array{key: string, label_bn: string, label_en: string, aliases: list<string>}> */
+function sscStudyGroups(): array
+{
+    return [
+        'science' => [
+            'key' => 'science',
+            'label_bn' => 'বিজ্ঞান',
+            'label_en' => 'Science',
+            'aliases' => ['science', 'sci', 'বিজ্ঞান'],
+        ],
+        'humanities' => [
+            'key' => 'humanities',
+            'label_bn' => 'মানবিক',
+            'label_en' => 'Humanities',
+            'aliases' => ['humanities', 'humanity', 'arts', 'art', 'মানবিক'],
+        ],
+        'business' => [
+            'key' => 'business',
+            'label_bn' => 'ব্যবসায় শিক্ষা',
+            'label_en' => 'Business Studies',
+            'aliases' => [
+                'businessstudies', 'business', 'commerce', 'com', 'বাণিজ্য',
+                'ব্যবসাশিক্ষা', 'ব্যবসাযশিক্ষা', 'ব্যবসায়শিক্ষা', 'ব্যবসায় শিক্ষা', 'ব্যবসা', 'ব্যবসায',
+            ],
+        ],
+    ];
+}
+
+function sscNormalizeGroupNeedle(string $value): string
+{
+    $value = mb_strtolower(trim($value), 'UTF-8');
+    $value = preg_replace('/\s+/u', '', $value) ?? $value;
+
+    return str_replace(['-', '_', '.', '’', "'"], '', $value);
+}
+
+function sscDetectStudyGroup(string $sectionNameBan, string $sectionNameEn = ''): string
+{
+    $haystack = sscNormalizeGroupNeedle($sectionNameBan . ' ' . $sectionNameEn);
+    if ($haystack === '') {
+        return '';
+    }
+    foreach (sscStudyGroups() as $key => $group) {
+        foreach ($group['aliases'] as $alias) {
+            $needle = sscNormalizeGroupNeedle($alias);
+            if ($needle !== '' && str_contains($haystack, $needle)) {
+                return $key;
+            }
+        }
+    }
+
+    return '';
+}
+
+function sscIsSecondaryClass(array $class): bool
+{
+    $english = strtolower(trim((string) preg_replace(
+        '/[\s.\-]+/',
+        '',
+        str_ireplace('class', '', (string) ($class['class_name'] ?? ''))
+    )));
+    $bangla = trim((string) ($class['class_name_ban'] ?? ''));
+    if (preg_match('/^(?:nine|ix|9|ten|x|10)$/', $english) === 1) {
+        return true;
+    }
+    if (str_contains($bangla, 'নবম') || str_contains($bangla, 'দশম')) {
+        return true;
+    }
+    if (str_contains($bangla, '৯ম') || str_contains($bangla, '১০ম') || $bangla === '৯' || $bangla === '১০') {
+        return true;
+    }
+
+    return false;
+}
+
+/**
+ * @return list<array{
+ *   key: string,
+ *   name_en: string,
+ *   name_bn: string,
+ *   role: string,
+ *   elective_group: string,
+ *   is_optional: int,
+ *   has_mcq: int,
+ *   has_cq: int,
+ *   has_practical: int,
+ *   match: list<string>
+ * }>
+ */
+function sscCommonTemplatePapers(): array
+{
+    return [
+        sscTemplatePaper('bangla', 'Bangla', 'বাংলা', 'compulsory', '', 0, 1, 1, 0, ['বাংলা', 'bangla', 'bengali']),
+        sscTemplatePaper('english', 'English', 'ইংরেজি', 'compulsory', '', 0, 1, 1, 0, ['ইংরেজি', 'english']),
+        sscTemplatePaper('math', 'Mathematics', 'গণিত', 'compulsory', '', 0, 1, 1, 0, ['গণিত', 'mathematics', 'general math']),
+        sscTemplatePaper('ict', 'ICT', 'তথ্য ও যোগাযোগ প্রযুক্তি', 'compulsory', '', 0, 1, 1, 0, ['আইসিটি', 'ict', 'তথ্য ও যোগাযোগ']),
+        sscTemplatePaper('bgs', 'Bangladesh and Global Studies', 'বাংলাদেশ ও বিশ্বপরিচয়', 'compulsory', '', 0, 1, 1, 0, ['বাংলাদেশ ও বিশ্ব', 'bangladesh and global', 'bgs']),
+        sscTemplatePaper('islam', 'Islam and Moral Education', 'ইসলাম শিক্ষা', 'religion', '', 0, 1, 1, 0, ['ইসলাম শিক্ষা', 'islam and moral', 'islamic studies']),
+        sscTemplatePaper('hindu', 'Hindu Religion and Moral Education', 'হিন্দু ধর্ম শিক্ষা', 'religion', '', 0, 1, 1, 0, ['হিন্দু ধর্ম', 'hindu religion']),
+        sscTemplatePaper('buddhist', 'Buddhist Religion and Moral Education', 'বৌদ্ধ ধর্ম শিক্ষা', 'religion', '', 0, 1, 1, 0, ['বৌদ্ধ ধর্ম', 'buddhist religion']),
+        sscTemplatePaper('christian', 'Christian Religion and Moral Education', 'খ্রিস্টান ধর্ম শিক্ষা', 'religion', '', 0, 1, 1, 0, ['খ্রিস্টান ধর্ম', 'খ্রিষ্টধর্ম', 'christian religion']),
+        sscTemplatePaper('agriculture', 'Agriculture Studies', 'কৃষি শিক্ষা', 'optional_fourth', 'কৃষি-গার্হস্থ্য', 1, 1, 1, 0, ['কৃষি শিক্ষা', 'কৃষি', 'agriculture']),
+        sscTemplatePaper('home_science', 'Home Science', 'গার্হস্থ্য বিজ্ঞান', 'optional_fourth', 'কৃষি-গার্হস্থ্য', 1, 1, 1, 0, ['গার্হস্থ্য', 'home science', 'homescience']),
+    ];
+}
+
+/**
+ * @param list<string> $match
+ * @return array{key: string, name_en: string, name_bn: string, role: string, elective_group: string, is_optional: int, has_mcq: int, has_cq: int, has_practical: int, match: list<string>}
+ */
+function sscTemplatePaper(
+    string $key,
+    string $nameEn,
+    string $nameBn,
+    string $role,
+    string $electiveGroup,
+    int $isOptional,
+    int $hasMcq,
+    int $hasCq,
+    int $hasPractical,
+    array $match
+): array {
+    return [
+        'key' => $key,
+        'name_en' => $nameEn,
+        'name_bn' => $nameBn,
+        'role' => $role,
+        'elective_group' => $electiveGroup,
+        'is_optional' => $isOptional,
+        'has_mcq' => $hasMcq,
+        'has_cq' => $hasCq,
+        'has_practical' => $hasPractical,
+        'match' => $match,
+    ];
+}
+
+/**
+ * @return list<array{key: string, name_en: string, name_bn: string, role: string, elective_group: string, is_optional: int, has_mcq: int, has_cq: int, has_practical: int, match: list<string>}>
+ */
+function sscSubjectTemplate(string $groupKey): array
+{
+    $common = sscCommonTemplatePapers();
+    if ($groupKey === 'science') {
+        return array_merge($common, [
+            sscTemplatePaper('physics', 'Physics', 'পদার্থবিজ্ঞান', 'compulsory', '', 0, 1, 1, 1, ['পদার্থ', 'physics']),
+            sscTemplatePaper('chemistry', 'Chemistry', 'রসায়ন', 'compulsory', '', 0, 1, 1, 1, ['রসায়ন', 'chemistry']),
+            sscTemplatePaper('biology', 'Biology', 'জীববিজ্ঞান', 'elective', 'জীববিজ্ঞান-উচ্চতর গণিত', 0, 1, 1, 1, ['জীববিজ্ঞান', 'biology']),
+            sscTemplatePaper('higher_math', 'Higher Mathematics', 'উচ্চতর গণিত', 'elective', 'জীববিজ্ঞান-উচ্চতর গণিত', 0, 1, 1, 0, ['উচ্চতর গণিত', 'higher mathematics', 'higher math']),
+        ]);
+    }
+    if ($groupKey === 'humanities') {
+        return array_merge($common, [
+            sscTemplatePaper('general_science', 'General Science', 'সাধারণ বিজ্ঞান', 'compulsory', '', 0, 1, 1, 0, ['সাধারণ বিজ্ঞান', 'general science']),
+            sscTemplatePaper('history', 'History of Bangladesh and World Civilization', 'বাংলাদেশের ইতিহাস ও বিশ্বসভ্যতা', 'compulsory', '', 0, 1, 1, 0, ['ইতিহাস', 'history']),
+            sscTemplatePaper('geography', 'Geography and Environment', 'ভূগোল ও পরিবেশ', 'compulsory', '', 0, 1, 1, 0, ['ভূগোল', 'geography']),
+            sscTemplatePaper('civics', 'Civics and Citizenship', 'পৌরনীতি ও নাগরিকতা', 'compulsory', '', 0, 1, 1, 0, ['পৌরনীতি', 'civics']),
+            sscTemplatePaper('economics', 'Economics', 'অর্থনীতি', 'optional_fourth', '', 1, 1, 1, 0, ['অর্থনীতি', 'economics']),
+        ]);
+    }
+    if ($groupKey === 'business') {
+        return array_merge($common, [
+            sscTemplatePaper('general_science', 'General Science', 'সাধারণ বিজ্ঞান', 'compulsory', '', 0, 1, 1, 0, ['সাধারণ বিজ্ঞান', 'general science']),
+            sscTemplatePaper('accounting', 'Accounting', 'হিসাববিজ্ঞান', 'compulsory', '', 0, 1, 1, 0, ['হিসাববিজ্ঞান', 'accounting']),
+            sscTemplatePaper('finance', 'Finance and Banking', 'ফিন্যান্স ও ব্যাংকিং', 'compulsory', '', 0, 1, 1, 0, ['ফিন্যান্স', 'finance', 'ব্যাংকিং', 'banking']),
+            sscTemplatePaper('entrepreneurship', 'Business Entrepreneurship', 'ব্যবসায় উদ্যোগ', 'compulsory', '', 0, 1, 1, 0, ['ব্যবসায় উদ্যোগ', 'entrepreneurship', 'business enterprise']),
+        ]);
+    }
+
+    return [];
+}
+
+function sscSubjectMatchesTemplate(array $subject, array $paper): bool
+{
+    $haystack = subjectNameHaystack($subject);
+    if ($haystack === '') {
+        return false;
+    }
+    // General Mathematics must not swallow Higher Mathematics.
+    if (($paper['key'] ?? '') === 'math' && subjectIsHigherMathPaper($subject)) {
+        return false;
+    }
+    foreach ($paper['match'] as $needle) {
+        $needle = mb_strtolower(trim((string) $needle), 'UTF-8');
+        if ($needle !== '' && str_contains($haystack, $needle)) {
+            return true;
+        }
+    }
+
+    return false;
+}
+
+/**
+ * @param list<array<string, mixed>> $subjects
+ * @return array{
+ *   group: string,
+ *   label_bn: string,
+ *   present: list<array{key: string, name_bn: string, role: string}>,
+ *   missing: list<array{key: string, name_bn: string, role: string}>,
+ *   elective_ready: list<string>,
+ *   elective_incomplete: list<string>
+ * }
+ */
+function sscCurriculumStatus(array $subjects, string $groupKey): array
+{
+    $group = sscStudyGroups()[$groupKey] ?? null;
+    $present = [];
+    $missing = [];
+    $electiveBuckets = [];
+    foreach (sscSubjectTemplate($groupKey) as $paper) {
+        $found = null;
+        foreach ($subjects as $subject) {
+            if (!is_array($subject)) {
+                continue;
+            }
+            if (sscSubjectMatchesTemplate($subject, $paper)) {
+                $found = $subject;
+                break;
+            }
+        }
+        $row = [
+            'key' => $paper['key'],
+            'name_bn' => $paper['name_bn'],
+            'role' => $paper['role'],
+        ];
+        if ($found !== null) {
+            $present[] = $row;
+        } else {
+            $missing[] = $row;
+        }
+        $elective = subjectChoiceGroup($paper['elective_group'] ?? '');
+        if ($elective !== '') {
+            $electiveBuckets[$elective][$paper['key']] = $found !== null;
+        }
+    }
+    $ready = [];
+    $incomplete = [];
+    foreach ($electiveBuckets as $elective => $parts) {
+        $ok = !in_array(false, $parts, true);
+        if ($ok) {
+            $ready[] = $elective;
+        } else {
+            $incomplete[] = $elective;
+        }
+    }
+
+    return [
+        'group' => $groupKey,
+        'label_bn' => (string) ($group['label_bn'] ?? $groupKey),
+        'present' => $present,
+        'missing' => $missing,
+        'elective_ready' => $ready,
+        'elective_incomplete' => $incomplete,
+    ];
+}
+
+/**
+ * Insert template papers that are not already present for the class/section.
+ *
+ * @return array{added: int, skipped: int}
+ */
+function sscApplySubjectTemplate(PDO $db, int $classId, int $sectionId, string $groupKey): array
+{
+    if ($classId < 1 || $sectionId < 1 || !tableExists($db, 'class_subjects')) {
+        throw new RuntimeException('শ্রেণী ও শাখা বেছে নিন।');
+    }
+    $template = sscSubjectTemplate($groupKey);
+    if ($template === []) {
+        throw new RuntimeException('এই গ্রুপের টেমপ্লেট নেই।');
+    }
+    $existing = fetchRows(
+        $db,
+        'SELECT * FROM class_subjects
+         WHERE class_id = :class_id AND section_id = :section_id
+         ORDER BY sort_order ASC, id ASC',
+        ['class_id' => $classId, 'section_id' => $sectionId]
+    );
+    $maxSort = 0;
+    foreach ($existing as $row) {
+        $maxSort = max($maxSort, (int) ($row['sort_order'] ?? 0));
+    }
+    $insert = $db->prepare(
+        'INSERT INTO class_subjects
+            (class_id, section_id, subject_name, subject_name_ban, subject_code, has_mcq, has_cq,
+             has_practical, full_marks, pass_marks, is_optional, sort_order, is_active, teacher_mobile,
+             audience_religion, choice_group)
+         VALUES
+            (:class_id, :section_id, :subject_name, :subject_name_ban, NULL, :has_mcq, :has_cq,
+             :has_practical, 100, 33, :is_optional, :sort_order, 1, NULL,
+             NULL, :choice_group)'
+    );
+    $added = 0;
+    $skipped = 0;
+    foreach ($template as $index => $paper) {
+        $already = false;
+        foreach ($existing as $subject) {
+            if (sscSubjectMatchesTemplate($subject, $paper)) {
+                $already = true;
+                break;
+            }
+        }
+        if ($already) {
+            $skipped++;
+            continue;
+        }
+        $maxSort += 10;
+        $choiceGroup = subjectChoiceGroup($paper['elective_group'] ?? '') ?: null;
+        $insert->execute([
+            'class_id' => $classId,
+            'section_id' => $sectionId,
+            'subject_name' => $paper['name_en'],
+            'subject_name_ban' => $paper['name_bn'],
+            'has_mcq' => (int) $paper['has_mcq'],
+            'has_cq' => (int) $paper['has_cq'],
+            'has_practical' => (int) $paper['has_practical'],
+            'is_optional' => (int) $paper['is_optional'],
+            'sort_order' => $maxSort > 0 ? $maxSort : (($index + 1) * 10),
+            'choice_group' => $choiceGroup,
+        ]);
+        $added++;
+    }
+
+    return ['added' => $added, 'skipped' => $skipped];
+}

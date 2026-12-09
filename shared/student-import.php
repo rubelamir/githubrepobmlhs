@@ -424,7 +424,7 @@ function studentImportSectionTokens(string $label): array
     $groups = [
         ['science', 'sci', 'বিজ্ঞান'],
         ['humanities', 'humanity', 'arts', 'art', 'মানবিক'],
-        ['businessstudies', 'business', 'commerce', 'com', 'ব্যবসাশিক্ষা', 'ব্যবসাযশিক্ষা', 'ব্যবসা', 'ব্যবসায'],
+        ['businessstudies', 'business', 'commerce', 'com', 'বাণিজ্য', 'ব্যবসাশিক্ষা', 'ব্যবসাযশিক্ষা', 'ব্যবসায়শিক্ষা', 'ব্যবসা', 'ব্যবসায'],
     ];
     foreach (array_keys($tokens) as $token) {
         foreach ($groups as $group) {

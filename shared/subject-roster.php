@@ -1,6 +1,8 @@
 <?php
 declare(strict_types=1);
 
+require_once __DIR__ . '/ssc-subject-templates.php';
+
 /** Religions stored on students_info.religion. */
 function subjectAudienceReligions(): array
 {
@@ -56,6 +58,23 @@ function subjectIsHomeSciencePaper(array $subject): bool
         || str_contains($name, 'home science')
         || str_contains($name, 'home-science')
         || str_contains($name, 'homescience');
+}
+
+function subjectIsBiologyPaper(array $subject): bool
+{
+    $name = subjectNameHaystack($subject);
+
+    return str_contains($name, 'জীববিজ্ঞান') || str_contains($name, 'biology');
+}
+
+function subjectIsHigherMathPaper(array $subject): bool
+{
+    $name = subjectNameHaystack($subject);
+
+    return str_contains($name, 'উচ্চতর গণিত')
+        || str_contains($name, 'higher mathematics')
+        || str_contains($name, 'higher math')
+        || str_contains($name, 'higher-mathematics');
 }
 
 function subjectReligionFromName(array $subject): string
@@ -120,6 +139,45 @@ function assignReligionSubjects(array $subjects): array
 }
 
 /**
+ * Pair exactly one left elective with exactly one right elective under a shared choice group.
+ *
+ * @param list<array<string, mixed>> $subjects
+ * @param callable(array): bool $isLeft
+ * @param callable(array): bool $isRight
+ * @return list<array<string, mixed>>
+ */
+function pairNamedElectiveSubjects(array $subjects, callable $isLeft, callable $isRight, string $defaultGroup): array
+{
+    $left = [];
+    $right = [];
+    foreach ($subjects as $index => $subject) {
+        if (!is_array($subject)) {
+            continue;
+        }
+        $leftHit = (bool) $isLeft($subject);
+        $rightHit = (bool) $isRight($subject);
+        if ($leftHit && !$rightHit) {
+            $left[] = $index;
+        } elseif ($rightHit && !$leftHit) {
+            $right[] = $index;
+        }
+    }
+    if (count($left) !== 1 || count($right) !== 1) {
+        return $subjects;
+    }
+    $groupLeft = subjectChoiceGroup($subjects[$left[0]]['choice_group'] ?? '');
+    $groupRight = subjectChoiceGroup($subjects[$right[0]]['choice_group'] ?? '');
+    if ($groupLeft !== '' && $groupRight !== '' && $groupLeft !== $groupRight) {
+        return $subjects;
+    }
+    $group = $groupLeft !== '' ? $groupLeft : ($groupRight !== '' ? $groupRight : $defaultGroup);
+    $subjects[$left[0]]['choice_group'] = $group;
+    $subjects[$right[0]]['choice_group'] = $group;
+
+    return $subjects;
+}
+
+/**
  * Agriculture and home science in the same class are one choice, even when
  * nobody typed a shared group name.
  *
@@ -128,33 +186,39 @@ function assignReligionSubjects(array $subjects): array
  */
 function pairAgricultureHomeScienceSubjects(array $subjects): array
 {
-    $agriculture = [];
-    $home = [];
-    foreach ($subjects as $index => $subject) {
-        if (!is_array($subject)) {
-            continue;
-        }
-        $isAgriculture = subjectIsAgriculturePaper($subject);
-        $isHome = subjectIsHomeSciencePaper($subject);
-        if ($isAgriculture && !$isHome) {
-            $agriculture[] = $index;
-        } elseif ($isHome && !$isAgriculture) {
-            $home[] = $index;
-        }
-    }
-    if (count($agriculture) !== 1 || count($home) !== 1) {
-        return $subjects;
-    }
-    $groupA = subjectChoiceGroup($subjects[$agriculture[0]]['choice_group'] ?? '');
-    $groupH = subjectChoiceGroup($subjects[$home[0]]['choice_group'] ?? '');
-    if ($groupA !== '' && $groupH !== '' && $groupA !== $groupH) {
-        return $subjects;
-    }
-    $group = $groupA !== '' ? $groupA : ($groupH !== '' ? $groupH : 'কৃষি-গার্হস্থ্য');
-    $subjects[$agriculture[0]]['choice_group'] = $group;
-    $subjects[$home[0]]['choice_group'] = $group;
+    return pairNamedElectiveSubjects(
+        $subjects,
+        'subjectIsAgriculturePaper',
+        'subjectIsHomeSciencePaper',
+        'কৃষি-গার্হস্থ্য'
+    );
+}
 
-    return $subjects;
+/**
+ * Biology and higher mathematics form one Science elective choice.
+ *
+ * @param list<array<string, mixed>> $subjects
+ * @return list<array<string, mixed>>
+ */
+function pairBiologyHigherMathSubjects(array $subjects): array
+{
+    return pairNamedElectiveSubjects(
+        $subjects,
+        'subjectIsBiologyPaper',
+        'subjectIsHigherMathPaper',
+        'জীববিজ্ঞান-উচ্চতর গণিত'
+    );
+}
+
+/**
+ * Apply every built-in SSC elective pairing used by mark entry and determination.
+ *
+ * @param list<array<string, mixed>> $subjects
+ * @return list<array<string, mixed>>
+ */
+function pairElectiveSubjectChoices(array $subjects): array
+{
+    return pairBiologyHigherMathSubjects(pairAgricultureHomeScienceSubjects($subjects));
 }
 
 /**
