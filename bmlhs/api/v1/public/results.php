@@ -57,15 +57,17 @@ try {
         if ($studentName === '') {
             $studentName = trim((string) ($student['name_eng'] ?? ''));
         }
+        $incomplete = !empty($sheet['incomplete']);
         $results[] = [
             'student_id' => (int) $student['id'],
             'name' => $studentName,
             'roll' => (string) ($student['cls_roll'] ?? ''),
             'section_id' => (int) ($student['sections'] ?? 0),
             'total' => (float) ($sheet['total'] ?? 0),
-            'gpa' => (float) ($sheet['gpa'] ?? 0),
-            'grade' => (string) ($sheet['letter'] ?? ''),
-            'rank' => (int) ($row['rank'] ?? 0),
+            'gpa' => $incomplete ? null : (float) ($sheet['gpa'] ?? 0),
+            'grade' => $incomplete ? '' : (string) ($sheet['letter'] ?? ''),
+            'rank' => $incomplete || $row['rank'] === null ? null : (int) $row['rank'],
+            'incomplete' => $incomplete,
         ];
     }
 } catch (PDOException $exception) {

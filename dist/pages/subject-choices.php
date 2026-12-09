@@ -70,6 +70,10 @@ if ($templateKey === 'junior') {
     $studyGroupLabel = '৬ষ্ঠ–৮ম';
 }
 
+$legacyMigratedChoices = 0;
+if ($classId > 0 && $sectionId > 0 && $filterNotice === '' && $_SERVER['REQUEST_METHOD'] !== 'POST') {
+    $legacyMigratedChoices = migrateLegacyBiologyHigherMathChoices($db, $classId, $sectionId);
+}
 $subjects = ($classId > 0 && $filterNotice === '') ? classSubjects($db, $classId, $sectionId) : [];
 $groups = [];
 foreach ($subjects as $subject) {
@@ -94,6 +98,13 @@ $choiceMap = studentSubjectChoiceMap(
 );
 $completeness = sscElectiveCompleteness($students, $groups, $choiceMap);
 $rulesGuide = $templateKey !== '' ? sscNationwideRulesGuide($templateKey) : sscNationwideRulesGuide('');
+$conflictCount = 0;
+foreach ($students as $student) {
+    $studentId = (int) ($student['id'] ?? 0);
+    if (studentFourthPickConflictsWithElective($subjects, $choiceMap[$studentId] ?? [])) {
+        $conflictCount++;
+    }
+}
 $choiceQuery = static fn (): string => 'subject-choices.php?' . http_build_query([
     'cls' => $classId,
     'sections' => $sectionId,
@@ -135,6 +146,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             if (($result['repaired'] ?? 0) > 0) {
                 $message .= ' জীববিজ্ঞান/উচ্চতর গণিতের পুরনো পছন্দ-দল সরিয়ে চতুর্থ-বিষয় নিয়মে মিলিয়ে নেওয়া হয়েছে ('
                     . bnDigits((string) $result['repaired']) . 'টি)।';
+            }
+            if (($result['migrated_choices'] ?? 0) > 0) {
+                $message .= ' পুরনো শিক্ষার্থী পছন্দ চতুর্থ বিষয়ে সরিয়ে নেওয়া হয়েছে ('
+                    . bnDigits((string) $result['migrated_choices']) . 'টি)।';
             }
             redirectWithMessage($choiceQuery(), 'success', $message);
         }
@@ -434,6 +449,14 @@ include __DIR__ . '/../includes/layout-head.php';
         <div class="app-content">
           <div class="container-fluid">
             <?php include __DIR__ . '/../includes/flash.php'; ?>
+            <?php if ($legacyMigratedChoices > 0): ?>
+              <div class="alert alert-success">পুরনো জীববিজ্ঞান/উচ্চতর গণিত পছন্দ চতুর্থ বিষয়ে সরিয়ে নেওয়া হয়েছে (<?= h(bnDigits((string) $legacyMigratedChoices)) ?>টি)।</div>
+            <?php endif; ?>
+            <?php if ($conflictCount > 0): ?>
+              <div class="alert alert-warning">
+                <?= h(bnDigits((string) $conflictCount)) ?> জন শিক্ষার্থীর কৃষি/গার্হস্থ্য পছন্দ থাকায় আলাদা চতুর্থ পছন্দ GPA-তে গণনা হবে না—কৃষি/গার্হস্থ্যই চতুর্থ।
+              </div>
+            <?php endif; ?>
             <form method="get" class="card stat-card mb-3">
               <div class="card-body row g-2 align-items-end">
                 <div class="col-md-3">
@@ -596,7 +619,7 @@ include __DIR__ . '/../includes/layout-head.php';
                     <section class="choice-panel" data-choice-panel data-group="<?= (int) $groupIndex ?>">
                       <h4><?= $isFourthGroup ? 'চতুর্থ বিষয় (GPA বোনাস)' : h(implode(' বা ', $labels)) ?></h4>
                       <?php if ($isFourthGroup): ?>
-                        <p class="text-secondary small mb-2">সব বিষয় মার্কশিটে থাকবে; যেটি বেছে নেবেন শুধু সেটি চতুর্থ হিসেবে গণনা হবে। খালি রাখলে টেমপ্লেটের ডিফল্ট চলবে।</p>
+                        <p class="text-secondary small mb-2">সব বিষয় মার্কশিটে থাকবে; যেটি বেছে নেবেন শুধু সেটি চতুর্থ হিসেবে গণনা হবে। খালি রাখলে টেমপ্লেটের ডিফল্ট চলবে। কৃষি/গার্হস্থ্য বেছে থাকলে সেটিই চতুর্থ—এই পছন্দ তখন কাজ করবে না।</p>
                       <?php endif; ?>
                       <div class="choice-stats">
                         <?php foreach ($groupSubjects as $subject): ?>

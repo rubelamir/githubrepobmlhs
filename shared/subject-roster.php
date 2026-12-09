@@ -156,7 +156,7 @@ function fourthSubjectCandidates(array $subjects): array
 
 /**
  * Resolve which class_subject id is this student's চতুর্থ বিষয়.
- * Prefers an explicit চতুর্থ pick; else an exclusive optional elective (কৃষি/গার্হস্থ্য).
+ * Exclusive optional electives (কৃষি/গার্হস্থ্য) win over a separate চতুর্থ pick.
  *
  * @param list<array<string, mixed>> $subjects
  * @param array<string, int> $choiceMap
@@ -164,7 +164,6 @@ function fourthSubjectCandidates(array $subjects): array
 function resolveStudentFourthSubjectId(array $subjects, array $choiceMap): ?int
 {
     $fourthGroup = fourthSubjectChoiceGroupName();
-    // Exclusive optional electives (কৃষি/গার্হস্থ্য) win over a separate চতুর্থ pick.
     foreach ($subjects as $subject) {
         if (!is_array($subject)) {
             continue;
@@ -190,6 +189,49 @@ function resolveStudentFourthSubjectId(array $subjects, array $choiceMap): ?int
     return null;
 }
 
+/**
+ * Effective চতুর্থ id for GPA: student pick / agri, else at most one curriculum optional
+ * (prefers Higher Math, then Economics) so multiple is_optional ticks cannot stack bonuses.
+ *
+ * @param list<array<string, mixed>> $subjects
+ * @param array<string, int> $choiceMap
+ */
+function resolveEffectiveFourthSubjectId(array $subjects, array $choiceMap): ?int
+{
+    $resolved = resolveStudentFourthSubjectId($subjects, $choiceMap);
+    if ($resolved !== null) {
+        return $resolved;
+    }
+    $optionals = [];
+    foreach ($subjects as $subject) {
+        if (!is_array($subject) || (int) ($subject['is_optional'] ?? 0) !== 1) {
+            continue;
+        }
+        $id = (int) ($subject['id'] ?? 0);
+        if ($id > 0) {
+            $optionals[] = $subject;
+        }
+    }
+    if ($optionals === []) {
+        return null;
+    }
+    if (count($optionals) === 1) {
+        return (int) $optionals[0]['id'];
+    }
+    foreach ($optionals as $subject) {
+        if (subjectIsHigherMathPaper($subject)) {
+            return (int) $subject['id'];
+        }
+    }
+    foreach ($optionals as $subject) {
+        if (subjectIsEconomicsPaper($subject)) {
+            return (int) $subject['id'];
+        }
+    }
+
+    return (int) $optionals[0]['id'];
+}
+
 /** When a fourth pick is known, only that paper is optional; otherwise use curriculum is_optional. */
 function subjectIsOptionalForStudent(array $subject, ?int $resolvedFourthId): bool
 {
@@ -199,6 +241,37 @@ function subjectIsOptionalForStudent(array $subject, ?int $resolvedFourthId): bo
     }
 
     return (int) ($subject['is_optional'] ?? 0) === 1;
+}
+
+/**
+ * True when the student has both an exclusive optional elective (কৃষি/গার্হস্থ্য)
+ * and a separate চতুর্থ pick that will be ignored for GPA.
+ *
+ * @param list<array<string, mixed>> $subjects
+ * @param array<string, int> $choiceMap
+ */
+function studentFourthPickConflictsWithElective(array $subjects, array $choiceMap): bool
+{
+    $fourthGroup = fourthSubjectChoiceGroupName();
+    $fourthPick = (int) ($choiceMap[$fourthGroup] ?? 0);
+    if ($fourthPick < 1) {
+        return false;
+    }
+    foreach ($subjects as $subject) {
+        if (!is_array($subject)) {
+            continue;
+        }
+        $group = subjectChoiceGroup($subject['choice_group'] ?? '');
+        if ($group === '' || $group === $fourthGroup) {
+            continue;
+        }
+        $id = (int) ($subject['id'] ?? 0);
+        if ($id > 0 && (int) ($choiceMap[$group] ?? 0) === $id && (int) ($subject['is_optional'] ?? 0) === 1) {
+            return $fourthPick !== $id;
+        }
+    }
+
+    return false;
 }
 
 function subjectReligionFromName(array $subject): string
@@ -660,6 +733,122 @@ function reconcileStudentSubjectChoicesAfterPlacementChange(PDO $db, int $studen
         'remapped' => $remapped,
         'dropped' => $dropped,
     ];
+}
+
+/**
+ * Rewrite orphaned Biology/Higher Math exclusive choices into the চতুর্থ বিষয় group.
+ *
+ * @return int number of student choice rows migrated
+ */
+function migrateLegacyBiologyHigherMathChoices(PDO $db, int $classId, int $sectionId): int
+{
+    if ($classId < 1 || !tableExists($db, 'student_subject_choices') || !tableExists($db, 'class_subjects')) {
+        return 0;
+    }
+    $legacy = biologyHigherMathExclusiveGroupName();
+    $fourth = fourthSubjectChoiceGroupName();
+    $subjects = fetchRows(
+        $db,
+        'SELECT id, subject_name, subject_name_ban, choice_group
+         FROM class_subjects
+         WHERE class_id = :class_id AND section_id = :section_id',
+        ['class_id' => $classId, 'section_id' => $sectionId]
+    );
+    $candidateIds = [];
+    foreach ($subjects as $subject) {
+        if (!is_array($subject)) {
+            continue;
+        }
+        $id = (int) ($subject['id'] ?? 0);
+        if ($id < 1) {
+            continue;
+        }
+        if (
+            subjectChoiceGroup($subject['choice_group'] ?? '') === $legacy
+            || subjectIsBiologyPaper($subject)
+            || subjectIsHigherMathPaper($subject)
+        ) {
+            $candidateIds[$id] = true;
+        }
+    }
+    if ($candidateIds === []) {
+        return 0;
+    }
+    $placeholders = implode(',', array_fill(0, count($candidateIds), '?'));
+    $ids = array_keys($candidateIds);
+    $rows = fetchRows(
+        $db,
+        "SELECT id, student_id, session_year, class_subject_id
+         FROM student_subject_choices
+         WHERE choice_group = ? AND class_subject_id IN ($placeholders)",
+        array_merge([$legacy], $ids)
+    );
+    if ($rows === []) {
+        return 0;
+    }
+    $save = $db->prepare(
+        'INSERT INTO student_subject_choices (student_id, session_year, choice_group, class_subject_id)
+         VALUES (:student_id, :session_year, :choice_group, :class_subject_id)
+         ON DUPLICATE KEY UPDATE class_subject_id = VALUES(class_subject_id)'
+    );
+    $clear = $db->prepare('DELETE FROM student_subject_choices WHERE id = :id');
+    $migrated = 0;
+    foreach ($rows as $row) {
+        $studentId = (int) ($row['student_id'] ?? 0);
+        $subjectId = (int) ($row['class_subject_id'] ?? 0);
+        $session = trim((string) ($row['session_year'] ?? ''));
+        $rowId = (int) ($row['id'] ?? 0);
+        if ($studentId < 1 || $subjectId < 1 || $session === '' || $rowId < 1) {
+            continue;
+        }
+        $save->execute([
+            'student_id' => $studentId,
+            'session_year' => $session,
+            'choice_group' => $fourth,
+            'class_subject_id' => $subjectId,
+        ]);
+        $clear->execute(['id' => $rowId]);
+        $migrated++;
+    }
+
+    return $migrated;
+}
+
+/**
+ * Keep at most one curriculum-level চতুর্থ (is_optional) outside exclusive electives.
+ *
+ * @return int number of papers cleared
+ */
+function clearOtherCurriculumFourthFlags(PDO $db, int $classId, int $sectionId, int $keepSubjectId): int
+{
+    if ($classId < 1 || $keepSubjectId < 1 || !tableExists($db, 'class_subjects')) {
+        return 0;
+    }
+    $rows = fetchRows(
+        $db,
+        'SELECT id, subject_name, subject_name_ban, choice_group, is_optional
+         FROM class_subjects
+         WHERE class_id = :class_id AND section_id = :section_id AND id <> :keep_id AND is_optional = 1',
+        ['class_id' => $classId, 'section_id' => $sectionId, 'keep_id' => $keepSubjectId]
+    );
+    if ($rows === []) {
+        return 0;
+    }
+    $clear = $db->prepare('UPDATE class_subjects SET is_optional = 0 WHERE id = :id');
+    $cleared = 0;
+    foreach ($rows as $row) {
+        if (!is_array($row)) {
+            continue;
+        }
+        // Exclusive agri/home papers may both be optional in the curriculum; leave them alone.
+        if (subjectIsAgriculturePaper($row) || subjectIsHomeSciencePaper($row)) {
+            continue;
+        }
+        $clear->execute(['id' => (int) $row['id']]);
+        $cleared++;
+    }
+
+    return $cleared;
 }
 
 function subjectChoiceLifecycleNotice(int $remapped, int $dropped): string

@@ -61,13 +61,15 @@ try {
             if (($sheet['rows'] ?? []) === []) {
                 continue;
             }
+            $incomplete = !empty($sheet['incomplete']);
             $publishedResults[] = [
                 'exam_id' => (int) $exam['id'],
                 'exam_name' => trim((string) ($exam['exam_name_bangla'] ?? ''))
                     ?: (string) ($exam['exam_name_english'] ?? ''),
                 'total' => (float) ($sheet['total'] ?? 0),
-                'gpa' => (float) ($sheet['gpa'] ?? 0),
-                'grade' => (string) ($sheet['letter'] ?? ''),
+                'gpa' => $incomplete ? null : (float) ($sheet['gpa'] ?? 0),
+                'grade' => $incomplete ? '' : (string) ($sheet['letter'] ?? ''),
+                'incomplete' => $incomplete,
             ];
         }
         $profile = [

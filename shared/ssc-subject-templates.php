@@ -414,7 +414,7 @@ function sscNationwideRulesGuide(string $templateKey): string
 /**
  * Insert template papers that are not already present for the class/section.
  *
- * @return array{added: int, skipped: int, repaired: int}
+ * @return array{added: int, skipped: int, repaired: int, migrated_choices: int}
  */
 function sscApplySubjectTemplate(PDO $db, int $classId, int $sectionId, string $groupKey): array
 {
@@ -497,5 +497,12 @@ function sscApplySubjectTemplate(PDO $db, int $classId, int $sectionId, string $
         $added++;
     }
 
-    return ['added' => $added, 'skipped' => $skipped, 'repaired' => $repaired];
+    $migrated = migrateLegacyBiologyHigherMathChoices($db, $classId, $sectionId);
+
+    return [
+        'added' => $added,
+        'skipped' => $skipped,
+        'repaired' => $repaired,
+        'migrated_choices' => $migrated,
+    ];
 }
