@@ -38,6 +38,55 @@ function subjectChoiceGroup(mixed $value): string
     return mb_substr($value, 0, 40);
 }
 
+/**
+ * Preset class_subjects.choice_group values staff can assign on Subjects.
+ *
+ * @return array<string, string> value => Bangla label
+ */
+function subjectRosterChoiceGroupPresets(): array
+{
+    return [
+        'কৃষি-গার্হস্থ্য' => 'কৃষি-গার্হস্থ্য (শিক্ষার্থী একটি বেছে নেবে)',
+    ];
+}
+
+/**
+ * Normalize a posted roster choice_group for class_subjects.
+ * Rejects reserved student-only keys and the legacy bio/higher-math exclusive group.
+ */
+function subjectRosterChoiceGroupFromInput(mixed $value): string
+{
+    $group = subjectChoiceGroup($value);
+    if (
+        $group === ''
+        || $group === fourthSubjectChoiceGroupName()
+        || $group === biologyHigherMathExclusiveGroupName()
+    ) {
+        return '';
+    }
+
+    return $group;
+}
+
+/**
+ * Select options for Subjects (empty + presets + current custom if still set).
+ *
+ * @return array<string, string> value => label
+ */
+function subjectRosterChoiceGroupOptions(?string $current = null): array
+{
+    $options = ['' => '— নেই —'];
+    foreach (subjectRosterChoiceGroupPresets() as $key => $label) {
+        $options[$key] = $label;
+    }
+    $current = subjectRosterChoiceGroupFromInput($current ?? '');
+    if ($current !== '' && !isset($options[$current])) {
+        $options[$current] = $current;
+    }
+
+    return $options;
+}
+
 function subjectNameHaystack(array $subject): string
 {
     return mb_strtolower(trim((string) ($subject['subject_name_ban'] ?? '') . ' ' . (string) ($subject['subject_name'] ?? '')));

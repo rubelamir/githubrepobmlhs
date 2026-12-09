@@ -125,6 +125,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $hasPractical = isset($_POST['has_practical']) ? 1 : 0;
             $isOptional = isset($_POST['is_optional']) ? 1 : 0;
             $isActive = isset($_POST['is_active']) ? 1 : 0;
+            $choiceGroup = subjectRosterChoiceGroupFromInput($_POST['choice_group'] ?? '');
+            $canPersistChoiceGroup = columnExists($db, 'class_subjects', 'choice_group');
 
             if ($nameEn === '' || $nameBn === '') {
                 throw new RuntimeException('Both the English and Bangla subject name are required.');
@@ -152,29 +154,58 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     $statement->execute(['class_id' => $classId, 'section_id' => $sectionId]);
                     $sortOrder = (int) $statement->fetchColumn();
                 }
-                $db->prepare(
-                    'INSERT INTO class_subjects
-                        (class_id, section_id, subject_name, subject_name_ban, subject_code, has_mcq, has_cq,
-                         has_practical, full_marks, pass_marks, is_optional, sort_order, is_active, teacher_mobile)
-                     VALUES
-                        (:class_id, :section_id, :subject_name, :subject_name_ban, :subject_code, :has_mcq, :has_cq,
-                         :has_practical, :full_marks, :pass_marks, :is_optional, :sort_order, :is_active, :teacher_mobile)'
-                )->execute([
-                    'class_id' => $classId,
-                    'section_id' => $sectionId,
-                    'subject_name' => $nameEn,
-                    'subject_name_ban' => $nameBn,
-                    'subject_code' => $code !== '' ? $code : null,
-                    'has_mcq' => $hasMcq,
-                    'has_cq' => $hasCq,
-                    'has_practical' => $hasPractical,
-                    'full_marks' => $fullMarks,
-                    'pass_marks' => $passMarks,
-                    'is_optional' => $isOptional,
-                    'sort_order' => $sortOrder,
-                    'is_active' => $isActive,
-                    'teacher_mobile' => $teacherMobile !== '' ? $teacherMobile : null,
-                ]);
+                if ($canPersistChoiceGroup) {
+                    $db->prepare(
+                        'INSERT INTO class_subjects
+                            (class_id, section_id, subject_name, subject_name_ban, subject_code, has_mcq, has_cq,
+                             has_practical, full_marks, pass_marks, is_optional, sort_order, is_active, teacher_mobile,
+                             choice_group)
+                         VALUES
+                            (:class_id, :section_id, :subject_name, :subject_name_ban, :subject_code, :has_mcq, :has_cq,
+                             :has_practical, :full_marks, :pass_marks, :is_optional, :sort_order, :is_active, :teacher_mobile,
+                             :choice_group)'
+                    )->execute([
+                        'class_id' => $classId,
+                        'section_id' => $sectionId,
+                        'subject_name' => $nameEn,
+                        'subject_name_ban' => $nameBn,
+                        'subject_code' => $code !== '' ? $code : null,
+                        'has_mcq' => $hasMcq,
+                        'has_cq' => $hasCq,
+                        'has_practical' => $hasPractical,
+                        'full_marks' => $fullMarks,
+                        'pass_marks' => $passMarks,
+                        'is_optional' => $isOptional,
+                        'sort_order' => $sortOrder,
+                        'is_active' => $isActive,
+                        'teacher_mobile' => $teacherMobile !== '' ? $teacherMobile : null,
+                        'choice_group' => $choiceGroup !== '' ? $choiceGroup : null,
+                    ]);
+                } else {
+                    $db->prepare(
+                        'INSERT INTO class_subjects
+                            (class_id, section_id, subject_name, subject_name_ban, subject_code, has_mcq, has_cq,
+                             has_practical, full_marks, pass_marks, is_optional, sort_order, is_active, teacher_mobile)
+                         VALUES
+                            (:class_id, :section_id, :subject_name, :subject_name_ban, :subject_code, :has_mcq, :has_cq,
+                             :has_practical, :full_marks, :pass_marks, :is_optional, :sort_order, :is_active, :teacher_mobile)'
+                    )->execute([
+                        'class_id' => $classId,
+                        'section_id' => $sectionId,
+                        'subject_name' => $nameEn,
+                        'subject_name_ban' => $nameBn,
+                        'subject_code' => $code !== '' ? $code : null,
+                        'has_mcq' => $hasMcq,
+                        'has_cq' => $hasCq,
+                        'has_practical' => $hasPractical,
+                        'full_marks' => $fullMarks,
+                        'pass_marks' => $passMarks,
+                        'is_optional' => $isOptional,
+                        'sort_order' => $sortOrder,
+                        'is_active' => $isActive,
+                        'teacher_mobile' => $teacherMobile !== '' ? $teacherMobile : null,
+                    ]);
+                }
                 $newId = (int) $db->lastInsertId();
                 $message = 'Subject added.';
                 if ($sectionId > 0 && $ownBefore === 0 && $sharedBefore > 0) {
@@ -183,7 +214,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $newPaper = [
                     'subject_name' => $nameEn,
                     'subject_name_ban' => $nameBn,
-                    'choice_group' => '',
+                    'choice_group' => $choiceGroup,
                 ];
                 $pairHints = [];
                 if (subjectIsAgriculturePaper($newPaper)) {
@@ -243,36 +274,65 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             if ($id <= 0) {
                 throw new RuntimeException('Invalid subject.');
             }
-            $db->prepare(
-                'UPDATE class_subjects
-                 SET class_id = :class_id, section_id = :section_id, subject_name = :subject_name,
-                     subject_name_ban = :subject_name_ban, subject_code = :subject_code, has_mcq = :has_mcq,
-                     has_cq = :has_cq, has_practical = :has_practical, full_marks = :full_marks,
-                     pass_marks = :pass_marks, is_optional = :is_optional, sort_order = :sort_order,
-                     is_active = :is_active, teacher_mobile = :teacher_mobile
-                 WHERE id = :id'
-            )->execute([
-                'class_id' => $classId,
-                'section_id' => $sectionId,
-                'subject_name' => $nameEn,
-                'subject_name_ban' => $nameBn,
-                'subject_code' => $code !== '' ? $code : null,
-                'has_mcq' => $hasMcq,
-                'has_cq' => $hasCq,
-                'has_practical' => $hasPractical,
-                'full_marks' => $fullMarks,
-                'pass_marks' => $passMarks,
-                'is_optional' => $isOptional,
-                'sort_order' => $sortOrder,
-                'is_active' => $isActive,
-                'teacher_mobile' => $teacherMobile !== '' ? $teacherMobile : null,
-                'id' => $id,
-            ]);
+            if ($canPersistChoiceGroup) {
+                $db->prepare(
+                    'UPDATE class_subjects
+                     SET class_id = :class_id, section_id = :section_id, subject_name = :subject_name,
+                         subject_name_ban = :subject_name_ban, subject_code = :subject_code, has_mcq = :has_mcq,
+                         has_cq = :has_cq, has_practical = :has_practical, full_marks = :full_marks,
+                         pass_marks = :pass_marks, is_optional = :is_optional, sort_order = :sort_order,
+                         is_active = :is_active, teacher_mobile = :teacher_mobile, choice_group = :choice_group
+                     WHERE id = :id'
+                )->execute([
+                    'class_id' => $classId,
+                    'section_id' => $sectionId,
+                    'subject_name' => $nameEn,
+                    'subject_name_ban' => $nameBn,
+                    'subject_code' => $code !== '' ? $code : null,
+                    'has_mcq' => $hasMcq,
+                    'has_cq' => $hasCq,
+                    'has_practical' => $hasPractical,
+                    'full_marks' => $fullMarks,
+                    'pass_marks' => $passMarks,
+                    'is_optional' => $isOptional,
+                    'sort_order' => $sortOrder,
+                    'is_active' => $isActive,
+                    'teacher_mobile' => $teacherMobile !== '' ? $teacherMobile : null,
+                    'choice_group' => $choiceGroup !== '' ? $choiceGroup : null,
+                    'id' => $id,
+                ]);
+            } else {
+                $db->prepare(
+                    'UPDATE class_subjects
+                     SET class_id = :class_id, section_id = :section_id, subject_name = :subject_name,
+                         subject_name_ban = :subject_name_ban, subject_code = :subject_code, has_mcq = :has_mcq,
+                         has_cq = :has_cq, has_practical = :has_practical, full_marks = :full_marks,
+                         pass_marks = :pass_marks, is_optional = :is_optional, sort_order = :sort_order,
+                         is_active = :is_active, teacher_mobile = :teacher_mobile
+                     WHERE id = :id'
+                )->execute([
+                    'class_id' => $classId,
+                    'section_id' => $sectionId,
+                    'subject_name' => $nameEn,
+                    'subject_name_ban' => $nameBn,
+                    'subject_code' => $code !== '' ? $code : null,
+                    'has_mcq' => $hasMcq,
+                    'has_cq' => $hasCq,
+                    'has_practical' => $hasPractical,
+                    'full_marks' => $fullMarks,
+                    'pass_marks' => $passMarks,
+                    'is_optional' => $isOptional,
+                    'sort_order' => $sortOrder,
+                    'is_active' => $isActive,
+                    'teacher_mobile' => $teacherMobile !== '' ? $teacherMobile : null,
+                    'id' => $id,
+                ]);
+            }
             $message = 'Subject updated.';
             $updatedPaper = [
                 'subject_name' => $nameEn,
                 'subject_name_ban' => $nameBn,
-                'choice_group' => '',
+                'choice_group' => $choiceGroup,
             ];
             if (
                 $isOptional === 1
@@ -283,6 +343,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 if ($cleared > 0) {
                     $message .= ' অন্যান্য চতুর্থ টিক সরিয়ে শুধু এই বিষয় রাখা হয়েছে।';
                 }
+            }
+            $synced = syncRuntimeSubjectRosterGroups($db, $classId, $sectionId);
+            if (($synced['paired'] ?? 0) > 0) {
+                $message .= ' কৃষি/গার্হস্থ্য পছন্দ-দল এখন ডাটাবেসে সেভ আছে।';
             }
             subjectsRedirect($classId, $sectionId, 'success', $message);
         }
@@ -548,6 +612,25 @@ include __DIR__ . '/../includes/layout-head.php';
                         <label class="form-check-label" for="is_active">Active</label>
                       </div>
                     </div>
+                    <?php if (columnExists($db, 'class_subjects', 'choice_group')): ?>
+                      <?php
+                        $choiceGroupOptions = subjectRosterChoiceGroupOptions(
+                            (string) ($editRow['choice_group'] ?? '')
+                        );
+                        $selectedChoiceGroup = subjectRosterChoiceGroupFromInput($editRow['choice_group'] ?? '');
+                      ?>
+                      <div class="col-md-6">
+                        <label class="form-label" for="choice_group">পছন্দের দল</label>
+                        <select class="form-select" name="choice_group" id="choice_group">
+                          <?php foreach ($choiceGroupOptions as $value => $label): ?>
+                            <option value="<?= h($value) ?>" <?= $selectedChoiceGroup === $value ? 'selected' : '' ?>>
+                              <?= h($label) ?>
+                            </option>
+                          <?php endforeach; ?>
+                        </select>
+                        <p class="small text-secondary mb-0 mt-1">কৃষি ও গার্হস্থ্য একই দলে রাখলে বিষয় নির্ধারণে শিক্ষার্থী একটি বেছে নেয়। চতুর্থ বিষয় টিক আলাদা—এখানে নয়।</p>
+                      </div>
+                    <?php endif; ?>
                     <div class="col-12">
                       <p class="small text-secondary mb-0">৯ম–১০ম: সাধারণ বিষয়ে CQ পাস ২৩/৭০, MCQ ১০/৩০; ব্যবহারিকে CQ ১৭/৫০, MCQ ৮/২৫, Practical ৮/২৫—যেকোনো এক অংশে ফেল করলে F। ৬ষ্ঠ–৮ম: MCQ ও CQ-এর সম্মিলিত মোট নম্বর দিয়ে পাস/ফেল হয়, আলাদা MCQ/CQ পাস প্রয়োগ হয় না। পূর্ণমান ১০০-এর কম হলে অনুপাতে পাস কমে। চতুর্থ বিষয়ের পয়েন্ট থেকে ২.০০ বাদ দিয়ে বোনাস; আবশ্যিক F হলে জিপিএ ০.০০, বোনাসসহ সর্বোচ্চ ৫.০০।</p>
                     </div>
