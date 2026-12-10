@@ -67,6 +67,7 @@ CSS;
 
 /**
  * Browser @media print CSS: same sheet design as PDF, isolated from site chrome/Bootstrap.
+ * Do NOT use visibility:hidden + position:absolute — .school-shell overflow:hidden blanks the page.
  */
 function marksheetBrowserPrintCss(): string
 {
@@ -93,34 +94,44 @@ html, body.school-site {
   background: #fff !important;
   color: #17231c !important;
   height: auto !important;
+  min-height: 0 !important;
   margin: 0 !important;
   padding: 0 !important;
-}
-body.school-site * {
-  visibility: hidden !important;
-}
-body.school-site .school-marksheet,
-body.school-site .school-marksheet * {
-  visibility: visible !important;
+  overflow: visible !important;
 }
 .school-preloader, .school-topbar, .school-brand, .school-navbar, .school-ticker,
 .sweet-mini-section, .reg_section, .school-result-intro, .school-result-filters,
-.school-footer, .school-to-top, .no-print, .adm-nav {
+.school-footer, .school-to-top, .no-print, .adm-nav, .school-share {
   display: none !important;
 }
-.school-shell, .school-result, .school-result .container, .school-result .row, .school-result [class*="col-"] {
+body.school-site .school-shell,
+body.school-site .school-result,
+body.school-site .school-result .container,
+body.school-site .school-result .row,
+body.school-site .school-result [class*="col-"],
+body.school-site main,
+body.school-site .school-inner-page {
+  display: block !important;
   max-width: none !important;
   width: 100% !important;
+  height: auto !important;
+  min-height: 0 !important;
   margin: 0 !important;
   padding: 0 !important;
-  background: transparent !important;
+  background: #fff !important;
   box-shadow: none !important;
+  overflow: visible !important;
+  position: static !important;
+  transform: none !important;
+  filter: none !important;
+  backdrop-filter: none !important;
 }
 body.school-site .school-marksheet {
-  position: absolute;
-  left: 0;
-  top: 0;
-  width: 100%;
+  display: block !important;
+  position: static !important;
+  left: auto !important;
+  top: auto !important;
+  width: 100% !important;
   margin: 0 !important;
   padding: 2.8mm !important;
   overflow: visible !important;
@@ -132,10 +143,15 @@ body.school-site .school-marksheet {
   font-family: "Hind Siliguri", "Noto Sans Bengali", sans-serif !important;
   font-size: 8pt !important;
   line-height: 1.2 !important;
+  visibility: visible !important;
   page-break-inside: auto;
   break-inside: auto;
   print-color-adjust: exact;
   -webkit-print-color-adjust: exact;
+}
+body.school-site .school-marksheet,
+body.school-site .school-marksheet * {
+  visibility: visible !important;
 }
 body.school-site .school-marksheet table {
   display: table !important;
