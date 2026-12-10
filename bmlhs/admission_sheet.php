@@ -43,6 +43,7 @@ $pdfFile = ($isAdmitted ? 'student-profile-' : 'admission-form-') . $pdfFile . '
 @media print {
   @page { size: auto; margin: 12mm; }
 }
+.adm-a4-date .adm-a4-applied { margin: 0 0 2px; font-weight: 600; }
 </style>
 <div class="adm-a4-wrap">
     <div class="no-print"><?php include('admission_navigation.php'); ?></div>
@@ -102,9 +103,6 @@ $pdfFile = ($isAdmitted ? 'student-profile-' : 'admission-form-') . $pdfFile . '
                 <?php if ($sectionLabel !== '—'): ?> · শাখা <?= h($sectionLabel) ?><?php endif; ?>
                 <?php if ($rollLabel !== '—'): ?> · রোল <?= h($rollLabel) ?><?php endif; ?>
             </p>
-            <?php if ($appliedAtLabel !== ''): ?>
-                <p class="adm-a4-applied"><?= h($appliedAtLabel) ?></p>
-            <?php endif; ?>
         </div>
 
         <div class="adm-a4-grid">
@@ -183,7 +181,12 @@ $pdfFile = ($isAdmitted ? 'student-profile-' : 'admission-form-') . $pdfFile . '
                     <span class="adm-a4-line"></span>
                     আবেদনকারীর স্বাক্ষর
                 </div>
-                <div class="adm-a4-date">মুদ্রণ: <?= h(english_to_bengali(date('d-m-Y'))) ?></div>
+                <div class="adm-a4-date">
+                    <?php if ($appliedAtLabel !== ''): ?>
+                        <div class="adm-a4-applied">আবেদনের সময়: <?= h($appliedAtLabel) ?></div>
+                    <?php endif; ?>
+                    <div>মুদ্রণ: <?= h(admissionDateTimeBn(admissionNowDhaka())) ?></div>
+                </div>
                 <?php if ($showHeadSeal): ?>
                 <?php require_once dirname(__DIR__) . '/shared/head-seal.php'; $headSignSrc = headTeacherSignatureSrc(); echo headTeacherSealFitScript(); ?>
                 <?php if (headTeacherSealActive()): ?>

@@ -51,9 +51,9 @@ function admissionNowDhaka(): string
 }
 
 /**
- * Print/preview label: (তারিখ: ১০-১২-২০২৬, ৯:৪০ A.M)
+ * Plain Bangla datetime: ০৯-১২-২০২৬, ১২:৩৭ P.M
  */
-function admissionAppliedAtLabel(?string $datetime): string
+function admissionDateTimeBn(?string $datetime): string
 {
     $datetime = trim((string) $datetime);
     if ($datetime === '' || str_starts_with($datetime, '0000-00-00')) {
@@ -69,9 +69,14 @@ function admissionAppliedAtLabel(?string $datetime): string
         $dt = (new DateTimeImmutable('@' . $stamp))->setTimezone(new DateTimeZone('Asia/Dhaka'));
     }
     $ampm = $dt->format('A') === 'AM' ? 'A.M' : 'P.M';
-    $body = bnDigits($dt->format('d-m-Y, g:i')) . ' ' . $ampm;
 
-    return '(তারিখ: ' . $body . ')';
+    return bnDigits($dt->format('d-m-Y, h:i')) . ' ' . $ampm;
+}
+
+/** Apply-time value for the sheet footer (no extra wrappers). */
+function admissionAppliedAtLabel(?string $datetime): string
+{
+    return admissionDateTimeBn($datetime);
 }
 
 /** Recover apply time from student_YYYYMMDDHHmmss_*.jpg when the column was added later. */

@@ -13,11 +13,15 @@ $check = static function (bool $condition, string $label) use (&$failures): void
 };
 
 $check(
-    admissionAppliedAtLabel('2026-12-10 09:40:00') === '(তারিখ: ' . bnDigits('10-12-2026, 9:40') . ' A.M)',
-    'morning apply time uses Bangla digits and A.M without leading zero hour'
+    admissionDateTimeBn('2026-12-09 12:37:00') === bnDigits('09-12-2026, 12:37') . ' P.M',
+    'midday formats as 12:37 P.M with zero-padded date'
 );
 $check(
-    admissionAppliedAtLabel('2026-12-10 21:05:00') === '(তারিখ: ' . bnDigits('10-12-2026, 9:05') . ' P.M)',
+    admissionAppliedAtLabel('2026-12-10 09:37:00') === bnDigits('10-12-2026, 09:37') . ' A.M',
+    'morning apply time uses Bangla digits, zero-padded hour, and A.M'
+);
+$check(
+    admissionAppliedAtLabel('2026-12-10 21:05:00') === bnDigits('10-12-2026, 09:05') . ' P.M',
     'evening apply time uses P.M'
 );
 $check(admissionAppliedAtLabel('') === '', 'empty apply time yields no label');
@@ -40,8 +44,12 @@ $serial = (string) file_get_contents(__DIR__ . '/../../shared/admission-serial.p
 
 $check(
     str_contains($sheet, 'admissionAppliedAtLabel')
-    && str_contains($sheet, 'adm-a4-applied'),
-    'shared admission sheet prints the apply datetime label'
+    && str_contains($sheet, 'admissionDateTimeBn(admissionNowDhaka())')
+    && str_contains($sheet, 'adm-a4-applied')
+    && str_contains($sheet, 'আবেদনের সময়:')
+    && str_contains($sheet, 'মুদ্রণ:')
+    && strpos($sheet, 'আবেদনের সময়:') < strpos($sheet, 'মুদ্রণ:'),
+    'shared admission sheet prints apply and print times in matching Bangla datetime format'
 );
 $check(
     str_contains($form, 'admission_applied_at')
