@@ -63,6 +63,15 @@ $check(
     && str_contains($sheetCss, 'font-size: 9pt'),
     'shared sheet CSS uses the larger marksheet font sizes'
 );
+$check(
+    !str_contains($content, 'ms-label">') || !preg_match('/ms-label"[^>]*>[^<]*<\/span><br>/', $content),
+    'identity labels do not use an extra line-break before values'
+);
+$check(
+    str_contains($sheetCss, 'border-spacing: .4mm')
+    && str_contains($sheetCss, 'line-height: 1.15'),
+    'shared sheet CSS keeps tighter section/cell spacing'
+);
 $check(!str_contains($content, 'school-marksheet-head'), 'legacy print-only header markup is removed');
 $check(!str_contains($content, 'ms-field'), 'legacy div field markup is removed');
 
