@@ -343,12 +343,12 @@ function marksheetBilingualHtml(?string $bangla, ?string $english): string
         return '—';
     }
     if ($bn === '') {
-        return '<span class="marksheet-en-name">' . h($en) . '</span>';
+        return '<div class="marksheet-en-name">' . h($en) . '</div>';
     }
     $html = h($bn);
     if ($en !== '' && mb_strtolower($en, 'UTF-8') !== mb_strtolower($bn, 'UTF-8')) {
-        // Explicit line break so print + mPDF keep English under Bangla.
-        $html .= '<br><span class="marksheet-en-name">' . h($en) . '</span>';
+        // Block element so print + mPDF keep English under Bangla without <br>.
+        $html .= '<div class="marksheet-en-name">' . h($en) . '</div>';
     }
 
     return $html;

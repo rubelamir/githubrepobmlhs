@@ -34,15 +34,15 @@ body { font-family: hindsiliguri, "Hind Siliguri", "Noto Sans Bengali", sans-ser
 .marksheet-pdf-meta-row.is-names td { width: 33%; }
 .marksheet-pdf-meta-row.is-contact .is-address { width: 78%; }
 .marksheet-pdf-meta-row.is-contact .is-mobile { width: 22%; }
-.ms-label { display: block; font-size: 7pt; color: #5a6f66; font-weight: bold; line-height: 1.2; }
-.ms-value { display: block; margin-top: .15mm; font-size: 9pt; color: #173c31; font-weight: bold; line-height: 1.2; }
-.marksheet-pdf-meta .marksheet-en-name { display: block; margin-top: .15mm; font-size: 7pt; font-weight: normal; color: #5a6f66; line-height: 1.2; }
+.ms-label { margin: 0 0 .45mm; padding: 0; font-size: 7pt; color: #5a6f66; font-weight: bold; line-height: 1.25; }
+.ms-value { margin: 0; padding: 0; font-size: 9pt; color: #173c31; font-weight: bold; line-height: 1.3; }
+.marksheet-pdf-meta .marksheet-en-name { margin: .35mm 0 0; padding: 0; font-size: 7pt; font-weight: normal; color: #5a6f66; line-height: 1.25; }
 .marksheet-pdf-summary { width: 100%; margin: 0 0 1.2mm; border-collapse: collapse; }
 .marksheet-pdf-summary td { width: 20%; border: .25mm solid #d2e0d8; padding: .9mm 1.1mm; vertical-align: middle; background-color: #f7faf8; }
-.marksheet-pdf-summary span { display: block; font-size: 7pt; color: #5a6f66; line-height: 1.2; }
-.marksheet-pdf-summary strong { display: block; margin-top: .15mm; font-size: 9.5pt; color: #173c31; line-height: 1.2; }
-.marksheet-pdf-summary strong.is-fail { color: #b42318; }
-.marksheet-pdf-summary strong.is-pass { color: #187044; }
+.marksheet-pdf-summary .ms-label { margin-bottom: .5mm; }
+.marksheet-pdf-summary .ms-value { font-size: 9.5pt; }
+.marksheet-pdf-summary .ms-value.is-fail { color: #b42318; }
+.marksheet-pdf-summary .ms-value.is-pass { color: #187044; }
 .school-marksheet-table { width: 100%; border-collapse: collapse; font-size: 8.5pt; background-color: #fff; }
 .school-marksheet-table th, .school-marksheet-table td { border: .25mm solid #d0ddd6; padding: .7mm .95mm; vertical-align: middle; text-align: center; line-height: 1.2; }
 .school-marksheet-table tbody td { padding-top: .75mm; padding-bottom: .75mm; }
