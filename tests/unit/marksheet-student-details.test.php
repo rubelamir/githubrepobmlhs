@@ -27,8 +27,15 @@ $check(
 $check(formatMarksheetStudentAddress([]) === '', 'empty address stays blank');
 $check(formatMarksheetBirthDateBn('2012-03-05') === '০৫-০৩-২০১২', 'birth date uses Bangla digits');
 $check(formatMarksheetBirthDateBn('0000-00-00') === '', 'invalid birth date is blank');
-$check(marksheetBilingualHtml('রহিম', 'Rahim') === 'রহিম<small>Rahim</small>', 'bilingual name shows English under Bangla');
+$check(
+    marksheetBilingualHtml('রহিম', 'Rahim') === 'রহিম<br><span class="marksheet-en-name">Rahim</span>',
+    'bilingual name puts English under Bangla for print/PDF'
+);
 $check(marksheetBilingualHtml('', '') === '—', 'missing bilingual value shows dash');
+$check(
+    str_contains((string) file_get_contents($root . '/bmlhs/css/school-theme.css'), '.school-marksheet-meta dd .marksheet-en-name'),
+    'print CSS keeps English name on its own line'
+);
 
 $content = (string) file_get_contents($root . '/bmlhs/marksheet-content.php');
 $check(str_contains($content, 'জন্ম তারিখ'), 'marksheet shows birth date');
