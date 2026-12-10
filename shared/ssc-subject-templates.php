@@ -81,6 +81,102 @@ function sscIsSecondaryClass(array $class): bool
     return false;
 }
 
+/** ICT / তথ্যপ্রযুক্তি papers by stored English or Bangla name. */
+function subjectIsInformationTechnologyPaper(array $subject): bool
+{
+    $haystack = mb_strtolower(
+        trim((string) ($subject['subject_name_ban'] ?? '') . ' ' . (string) ($subject['subject_name'] ?? '')),
+        'UTF-8'
+    );
+    if ($haystack === '') {
+        return false;
+    }
+    foreach (['তথ্যপ্রযুক্তি', 'তথ্য ও যোগাযোগ', 'আইসিটি', 'ict', 'information and communication', 'information technology'] as $needle) {
+        if (str_contains($haystack, mb_strtolower($needle, 'UTF-8'))) {
+            return true;
+        }
+    }
+
+    return false;
+}
+
+/**
+ * Classes 6–8 ICT is MCQ-only here: clear CQ/practical and keep the old MCQ scale (25/8)
+ * when the paper was still stored as a 100-mark multi-component sheet.
+ */
+function ensureJuniorIctMcqOnlySubjects(PDO $db): void
+{
+    if (
+        !tableExists($db, 'class_subjects')
+        || !tableExists($db, 'cls')
+        || (function_exists('schemaMigrationApplied') && schemaMigrationApplied($db, 'junior_ict_mcq_only_v1'))
+    ) {
+        return;
+    }
+
+    $juniorIds = [];
+    foreach (fetchRows($db, 'SELECT id, class_name, class_name_ban FROM cls') as $class) {
+        if (!is_array($class) || !sscIsJuniorClass($class)) {
+            continue;
+        }
+        $id = (int) ($class['id'] ?? 0);
+        if ($id > 0) {
+            $juniorIds[] = $id;
+        }
+    }
+    if ($juniorIds === []) {
+        if (function_exists('recordSchemaMigration')) {
+            recordSchemaMigration($db, 'junior_ict_mcq_only_v1');
+        }
+
+        return;
+    }
+
+    $placeholders = [];
+    $params = [];
+    foreach ($juniorIds as $index => $classId) {
+        $key = 'jcls_' . $index;
+        $placeholders[] = ':' . $key;
+        $params[$key] = $classId;
+    }
+    $subjects = fetchRows(
+        $db,
+        'SELECT id, subject_name, subject_name_ban, has_mcq, has_cq, has_practical, full_marks, pass_marks
+         FROM class_subjects
+         WHERE class_id IN (' . implode(', ', $placeholders) . ')',
+        $params
+    );
+    $update = $db->prepare(
+        'UPDATE class_subjects
+         SET has_mcq = 1, has_cq = 0, has_practical = 0,
+             full_marks = :full_marks, pass_marks = :pass_marks
+         WHERE id = :id'
+    );
+    foreach ($subjects as $subject) {
+        if (!is_array($subject) || !subjectIsInformationTechnologyPaper($subject)) {
+            continue;
+        }
+        $hadWrittenOrPractical = (int) ($subject['has_cq'] ?? 0) === 1
+            || (int) ($subject['has_practical'] ?? 0) === 1;
+        $full = (float) ($subject['full_marks'] ?? 100);
+        $pass = (float) ($subject['pass_marks'] ?? 33);
+        if ($hadWrittenOrPractical && $full >= 100) {
+            // Preserve prior MCQ component scale (25 full / 8 pass).
+            $full = 25.0;
+            $pass = 8.0;
+        }
+        $update->execute([
+            'id' => (int) ($subject['id'] ?? 0),
+            'full_marks' => (int) round($full),
+            'pass_marks' => (int) round($pass),
+        ]);
+    }
+
+    if (function_exists('recordSchemaMigration')) {
+        recordSchemaMigration($db, 'junior_ict_mcq_only_v1');
+    }
+}
+
 function sscIsJuniorClass(array $class): bool
 {
     $english = strtolower(trim((string) preg_replace(
@@ -141,7 +237,7 @@ function sscCommonTemplatePapers(): array
         sscTemplatePaper('bangla', 'Bangla', 'বাংলা', 'compulsory', '', 0, 1, 1, 0, ['বাংলা', 'bangla', 'bengali']),
         sscTemplatePaper('english', 'English', 'ইংরেজি', 'compulsory', '', 0, 1, 1, 0, ['ইংরেজি', 'english']),
         sscTemplatePaper('math', 'Mathematics', 'গণিত', 'compulsory', '', 0, 1, 1, 0, ['গণিত', 'mathematics', 'general math']),
-        sscTemplatePaper('ict', 'ICT', 'তথ্য ও যোগাযোগ প্রযুক্তি', 'compulsory', '', 0, 1, 1, 1, ['আইসিটি', 'ict', 'তথ্য ও যোগাযোগ']),
+        sscTemplatePaper('ict', 'ICT', 'তথ্য ও যোগাযোগ প্রযুক্তি', 'compulsory', '', 0, 1, 1, 1, ['আইসিটি', 'ict', 'তথ্য ও যোগাযোগ', 'তথ্যপ্রযুক্তি']),
         sscTemplatePaper('bgs', 'Bangladesh and Global Studies', 'বাংলাদেশ ও বিশ্বপরিচয়', 'compulsory', '', 0, 1, 1, 0, ['বাংলাদেশ ও বিশ্ব', 'bangladesh and global', 'bgs']),
         sscTemplatePaper('islam', 'Islam and Moral Education', 'ইসলাম শিক্ষা', 'religion', '', 0, 1, 1, 0, ['ইসলাম শিক্ষা', 'islam and moral', 'islamic studies']),
         sscTemplatePaper('hindu', 'Hindu Religion and Moral Education', 'হিন্দু ধর্ম শিক্ষা', 'religion', '', 0, 1, 1, 0, ['হিন্দু ধর্ম', 'hindu religion']),
@@ -189,7 +285,28 @@ function sscSubjectTemplate(string $groupKey): array
 {
     $common = sscCommonTemplatePapers();
     if ($groupKey === 'junior') {
-        return array_merge($common, [
+        // Classes 6–8 ICT is MCQ-only at this school (no CQ / practical).
+        $juniorCommon = [];
+        foreach ($common as $paper) {
+            if (($paper['key'] ?? '') === 'ict') {
+                $juniorCommon[] = sscTemplatePaper(
+                    'ict',
+                    'ICT',
+                    'তথ্যপ্রযুক্তি',
+                    'compulsory',
+                    '',
+                    0,
+                    1,
+                    0,
+                    0,
+                    ['আইসিটি', 'ict', 'তথ্য ও যোগাযোগ', 'তথ্যপ্রযুক্তি']
+                );
+                continue;
+            }
+            $juniorCommon[] = $paper;
+        }
+
+        return array_merge($juniorCommon, [
             sscTemplatePaper('general_science', 'General Science', 'সাধারণ বিজ্ঞান', 'compulsory', '', 0, 1, 1, 0, ['সাধারণ বিজ্ঞান', 'general science']),
             sscTemplatePaper('physical_education', 'Physical Education and Health', 'শারীরিক শিক্ষা ও স্বাস্থ্য', 'compulsory', '', 0, 0, 1, 0, ['শারীরিক শিক্ষা', 'physical education', 'physical edu']),
             sscTemplatePaper('arts_crafts', 'Arts and Crafts', 'চারু ও কারুকলা', 'compulsory', '', 0, 0, 1, 0, ['চারু ও কারু', 'arts and crafts', 'fine arts']),
@@ -509,12 +626,18 @@ function sscApplySubjectTemplate(PDO $db, int $classId, int $sectionId, string $
              audience_religion, choice_group)
          VALUES
             (:class_id, :section_id, :subject_name, :subject_name_ban, NULL, :has_mcq, :has_cq,
-             :has_practical, 100, 33, :is_optional, :sort_order, 1, NULL,
+             :has_practical, :full_marks, :pass_marks, :is_optional, :sort_order, 1, NULL,
              NULL, :choice_group)'
     );
     $repair = $db->prepare(
         'UPDATE class_subjects
          SET choice_group = :choice_group, is_optional = :is_optional
+         WHERE id = :id'
+    );
+    $repairIct = $db->prepare(
+        'UPDATE class_subjects
+         SET has_mcq = 1, has_cq = 0, has_practical = 0,
+             full_marks = :full_marks, pass_marks = :pass_marks
          WHERE id = :id'
     );
     $added = 0;
@@ -545,9 +668,38 @@ function sscApplySubjectTemplate(PDO $db, int $classId, int $sectionId, string $
                 ]);
                 $repaired++;
             }
+            // Junior ICT must stay MCQ-only even if staff earlier saved CQ/practical ticks.
+            if (
+                $groupKey === 'junior'
+                && ($paper['key'] ?? '') === 'ict'
+                && (
+                    (int) ($matched['has_cq'] ?? 0) === 1
+                    || (int) ($matched['has_practical'] ?? 0) === 1
+                    || (int) ($matched['has_mcq'] ?? 0) !== 1
+                )
+            ) {
+                $full = (float) ($matched['full_marks'] ?? 100);
+                $pass = (float) ($matched['pass_marks'] ?? 33);
+                if ($full >= 100) {
+                    $full = 25.0;
+                    $pass = 8.0;
+                }
+                $repairIct->execute([
+                    'id' => (int) $matched['id'],
+                    'full_marks' => (int) round($full),
+                    'pass_marks' => (int) round($pass),
+                ]);
+                $repaired++;
+            }
             continue;
         }
         $maxSort += 10;
+        $fullMarks = 100;
+        $passMarks = 33;
+        if ($groupKey === 'junior' && ($paper['key'] ?? '') === 'ict') {
+            $fullMarks = 25;
+            $passMarks = 8;
+        }
         $insert->execute([
             'class_id' => $classId,
             'section_id' => $sectionId,
@@ -556,6 +708,8 @@ function sscApplySubjectTemplate(PDO $db, int $classId, int $sectionId, string $
             'has_mcq' => (int) $paper['has_mcq'],
             'has_cq' => (int) $paper['has_cq'],
             'has_practical' => (int) $paper['has_practical'],
+            'full_marks' => $fullMarks,
+            'pass_marks' => $passMarks,
             'is_optional' => (int) $paper['is_optional'],
             'sort_order' => $maxSort > 0 ? $maxSort : (($index + 1) * 10),
             'choice_group' => $choiceGroup,

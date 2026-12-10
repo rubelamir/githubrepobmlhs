@@ -56,11 +56,25 @@ $check(
 );
 $junior = sscSubjectTemplate('junior');
 $juniorKeys = array_map(static fn (array $paper): string => $paper['key'], $junior);
+$juniorByKey = [];
+foreach ($junior as $paper) {
+    $juniorByKey[$paper['key']] = $paper;
+}
 $check(
     in_array('general_science', $juniorKeys, true)
     && in_array('agriculture', $juniorKeys, true)
     && !in_array('physics', $juniorKeys, true),
     'junior template has general science and electives without SSC science papers'
+);
+$check(
+    (int) ($juniorByKey['ict']['has_mcq'] ?? 0) === 1
+    && (int) ($juniorByKey['ict']['has_cq'] ?? 1) === 0
+    && (int) ($juniorByKey['ict']['has_practical'] ?? 1) === 0,
+    'junior ICT template is MCQ-only'
+);
+$check(
+    subjectIsInformationTechnologyPaper(['subject_name_ban' => 'তথ্যপ্রযুক্তি', 'subject_name' => 'ICT']),
+    'তথ্যপ্রযুক্তি is detected as ICT'
 );
 $juniorStatus = sscCurriculumStatus([], 'junior');
 $check($juniorStatus['label_bn'] === '৬ষ্ঠ–৮ম', 'junior curriculum label is Bangla 6-8');
