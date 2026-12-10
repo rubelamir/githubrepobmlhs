@@ -18,6 +18,11 @@ $profileQr = qrCodeSvg($profileUrl, 'adm-a4-qr-svg', $studentName . ' — প্
 $genderLabel = ($row['gender'] ?? '') === 'male' ? 'ছাত্র' : (($row['gender'] ?? '') === 'female' ? 'ছাত্রী' : '');
 $religionLabel = publicReligionLabel((string) ($row['religion'] ?? ''));
 $birthDisplay = publicStaffDate($row['birth_date'] ?? null);
+$appliedAtRaw = trim((string) ($row['admission_applied_at'] ?? ''));
+if ($appliedAtRaw === '' || str_starts_with($appliedAtRaw, '0000-00-00')) {
+    $appliedAtRaw = admissionAppliedAtFromPhotoName((string) ($row['student_pic'] ?? '')) ?? '';
+}
+$appliedAtLabel = admissionAppliedAtLabel($appliedAtRaw !== '' ? $appliedAtRaw : null);
 $display = static function ($value, bool $bn = false): string {
     $text = trim((string) $value);
     if ($text === '' || str_starts_with($text, '0000-00-00')) {
@@ -97,6 +102,9 @@ $pdfFile = ($isAdmitted ? 'student-profile-' : 'admission-form-') . $pdfFile . '
                 <?php if ($sectionLabel !== '—'): ?> · শাখা <?= h($sectionLabel) ?><?php endif; ?>
                 <?php if ($rollLabel !== '—'): ?> · রোল <?= h($rollLabel) ?><?php endif; ?>
             </p>
+            <?php if ($appliedAtLabel !== ''): ?>
+                <p class="adm-a4-applied"><?= h($appliedAtLabel) ?></p>
+            <?php endif; ?>
         </div>
 
         <div class="adm-a4-grid">
