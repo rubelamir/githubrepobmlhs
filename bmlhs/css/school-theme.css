@@ -4724,14 +4724,14 @@ html.school-loading body {
 }
 .school-marksheet .marksheet-pdf-school { text-align: center; }
 .school-marksheet .marksheet-pdf-school h1 {
-  font-size: clamp(1.35rem, 2.6vw, 1.85rem);
+  font-size: clamp(1.45rem, 2.7vw, 1.95rem);
   margin: 0 0 0.2rem;
   color: #0f2f26;
 }
 .school-marksheet .marksheet-pdf-school p {
   margin: 0;
   color: var(--school-muted);
-  font-size: 0.98rem;
+  font-size: 1.02rem;
 }
 .school-marksheet-title {
   display: block;
@@ -4746,7 +4746,7 @@ html.school-loading body {
 .school-marksheet-exam-heading h2 {
   margin: 0;
   color: #0f2f26;
-  font-size: 1.15rem;
+  font-size: 1.22rem;
 }
 .school-marksheet-title span,
 .school-marksheet-exam-heading span {
@@ -4754,7 +4754,7 @@ html.school-loading body {
   margin-top: 0.15rem;
   color: var(--school-muted);
   font-weight: 700;
-  font-size: 0.98rem;
+  font-size: 1.02rem;
 }
 .school-marksheet .marksheet-pdf-meta {
   width: 100%;
@@ -4786,13 +4786,13 @@ html.school-loading body {
 .school-marksheet .marksheet-pdf-meta-row.is-contact .is-mobile { width: 22%; }
 .school-marksheet .ms-label {
   display: block;
-  font-size: 0.8rem;
+  font-size: 0.85rem;
   color: #5a6f66;
   font-weight: 700;
 }
 .school-marksheet .ms-value {
   display: block;
-  font-size: 1.02rem;
+  font-size: 1.08rem;
   color: #173c31;
   font-weight: 700;
   overflow-wrap: anywhere;
@@ -4940,7 +4940,7 @@ html.school-loading body {
     box-shadow: none;
     background: #fff !important;
     color: #17231c;
-    font-size: 8pt;
+    font-size: 10.5pt;
     /* Do not lock the whole sheet with break-inside:avoid — tall sheets go blank/clipped. */
     page-break-inside: auto;
     break-inside: auto;
@@ -4973,12 +4973,12 @@ html.school-loading body {
   }
   .school-marksheet .marksheet-pdf-school { text-align: center; }
   .school-marksheet .marksheet-pdf-school h1 {
-    font-size: 14pt;
+    font-size: 15pt;
     margin: 0 0 0.3mm;
     color: #0f2f26;
   }
   .school-marksheet .marksheet-pdf-school p {
-    font-size: 7.5pt;
+    font-size: 8.5pt;
     margin: 0;
     color: #5a6f66;
   }
@@ -4991,11 +4991,11 @@ html.school-loading body {
     border-left: 0.9mm solid #1a4d3e;
     background: #eef4f1 !important;
   }
-  .school-marksheet-title h2 { font-size: 11pt; margin: 0; color: #0f2f26; }
+  .school-marksheet-title h2 { font-size: 12pt; margin: 0; color: #0f2f26; }
   .school-marksheet-title span {
     display: block;
     margin-top: 0.3mm;
-    font-size: 8pt;
+    font-size: 9pt;
     color: #5a6f66;
     font-weight: 700;
   }
@@ -5018,11 +5018,11 @@ html.school-loading body {
   }
   .school-marksheet .marksheet-pdf-meta-row td {
     display: table-cell !important;
-    padding: 0.55mm 0.8mm;
+    padding: 0.7mm 1mm;
     vertical-align: top;
     border: 0.2mm solid #e0ebe5;
     background: #fff !important;
-    line-height: 1.15;
+    line-height: 1.2;
   }
   .school-marksheet .marksheet-pdf-meta-row.is-placement td { width: 25% !important; }
   .school-marksheet .marksheet-pdf-meta-row.is-names td { width: 33% !important; }
@@ -5030,20 +5030,20 @@ html.school-loading body {
   .school-marksheet .marksheet-pdf-meta-row.is-contact .is-mobile { width: 22% !important; }
   .school-marksheet .ms-label {
     display: block;
-    font-size: 6.5pt;
+    font-size: 7pt;
     color: #5a6f66;
     font-weight: 700;
   }
   .school-marksheet .ms-value {
     display: block;
-    font-size: 8pt;
+    font-size: 9pt;
     color: #173c31;
     font-weight: 700;
   }
   .school-marksheet .ms-value .marksheet-en-name {
     display: block;
     margin-top: 0.15mm;
-    font-size: 6.5pt;
+    font-size: 7pt;
     font-weight: 400;
     color: #5a6f66;
     line-height: 1.2;
@@ -5057,16 +5057,16 @@ html.school-loading body {
     display: table-cell !important;
     width: 20% !important;
     border: 0.25mm solid #d2e0d8;
-    padding: 0.9mm 1mm;
+    padding: 1.1mm 1.2mm;
     vertical-align: middle;
     background: #f7faf8 !important;
   }
   .school-marksheet .marksheet-pdf-summary span {
     display: block;
-    font-size: 5.5pt;
+    font-size: 7pt;
     color: #5a6f66;
   }
-  .school-marksheet .marksheet-pdf-summary strong { font-size: 7pt; color: #173c31; }
+  .school-marksheet .marksheet-pdf-summary strong { font-size: 9.5pt; color: #173c31; }
   .school-marksheet .marksheet-pdf-summary strong.is-fail { color: #b42318; }
   .school-marksheet .marksheet-pdf-summary strong.is-pass { color: #187044; }
   .school-marksheet .table-responsive,
@@ -5075,17 +5075,17 @@ html.school-loading body {
     border: 0;
   }
   .school-marksheet-table {
-    font-size: 6.4pt;
+    font-size: 8.5pt;
     border-collapse: collapse;
     border: 0;
   }
   .school-marksheet-table th,
   .school-marksheet-table td {
-    padding: 0.65mm 0.8mm;
+    padding: 0.8mm 1mm;
     border: 0.25mm solid #d0ddd6 !important;
     vertical-align: middle;
   }
-  .school-marksheet-table tbody td { padding-top: 0.75mm; padding-bottom: 0.75mm; }
+  .school-marksheet-table tbody td { padding-top: 0.9mm; padding-bottom: 0.9mm; }
   .school-marksheet-table thead { display: table-header-group; }
   .school-marksheet-table tr { break-inside: avoid; }
   .school-marksheet-table thead th,
@@ -5095,12 +5095,12 @@ html.school-loading body {
     font-weight: 700;
   }
   .school-grade-pill {
-    min-width: 7mm;
-    padding: 0.25mm 1.1mm;
+    min-width: 8mm;
+    padding: 0.3mm 1.2mm;
     border-radius: 1.5mm;
-    font-size: 6pt;
+    font-size: 8pt;
   }
-  .school-subject-note { font-size: 5.3pt; }
+  .school-subject-note { font-size: 6.8pt; }
   .school-marksheet .marksheet-pdf-grade-scale {
     width: 100%;
     margin-top: 0.9mm;
@@ -5108,21 +5108,21 @@ html.school-loading body {
     border: 0.25mm solid #d2e0d8;
     background: #f8fbf9 !important;
     color: #33443a;
-    font-size: 5pt;
+    font-size: 6.5pt;
   }
   .school-marksheet .marksheet-pdf-grade-scale th,
   .school-marksheet .marksheet-pdf-grade-scale td {
     display: table-cell !important;
-    padding: 0.7mm 0.45mm;
+    padding: 0.8mm 0.5mm;
     text-align: center;
     white-space: nowrap;
   }
   .school-marksheet .marksheet-pdf-grade-scale th {
     color: #0f2f26;
-    font-size: 5.4pt;
+    font-size: 7pt;
   }
   .school-marksheet-failed,
-  .school-marksheet-note { margin: 0.7mm 0 0; font-size: 6pt; }
+  .school-marksheet-note { margin: 0.7mm 0 0; font-size: 7.5pt; }
   .school-roll-marksheet + .school-roll-marksheet { break-before: page; }
   .school-detailed-marksheet + .school-detailed-marksheet { break-before: page; }
 

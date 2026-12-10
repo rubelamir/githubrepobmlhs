@@ -58,9 +58,9 @@ $check(
     'student photo appears once (header only)'
 );
 $check(
-    str_contains($sheetCss, 'font-size: 9.5pt')
-    && str_contains($sheetCss, 'font-size: 14pt')
-    && str_contains($sheetCss, 'font-size: 8pt'),
+    str_contains($sheetCss, 'font-size: 10.5pt')
+    && str_contains($sheetCss, 'font-size: 15pt')
+    && str_contains($sheetCss, 'font-size: 9pt'),
     'shared sheet CSS uses the larger marksheet font sizes'
 );
 $check(!str_contains($content, 'school-marksheet-head'), 'legacy print-only header markup is removed');

@@ -8,7 +8,7 @@ declare(strict_types=1);
 function marksheetSheetCss(): string
 {
     return <<<'CSS'
-body { font-family: hindsiliguri, "Hind Siliguri", "Noto Sans Bengali", sans-serif; color: #17231c; font-size: 9.5pt; }
+body { font-family: hindsiliguri, "Hind Siliguri", "Noto Sans Bengali", sans-serif; color: #17231c; font-size: 10.5pt; }
 .school-marksheet { width: auto; margin: 0; padding: 2.8mm; border: .4mm solid #1a4d3e; color: #17231c; background-color: #fff; }
 .marksheet-pdf-header { width: 100%; border-collapse: collapse; border-bottom: .4mm solid #1a4d3e; margin: 0 0 1.4mm; }
 .marksheet-pdf-header td { vertical-align: middle; padding: 0 0 1.4mm; }
@@ -19,11 +19,11 @@ body { font-family: hindsiliguri, "Hind Siliguri", "Noto Sans Bengali", sans-ser
 .marksheet-pdf-qr img { width: 13mm; height: 13mm; }
 .marksheet-pdf-photo img { width: 16mm; height: 20mm; border: .25mm solid #c9d9d1; }
 .marksheet-pdf-school { text-align: center; }
-.marksheet-pdf-school h1 { font-size: 14pt; margin: 0 0 .3mm; color: #0f2f26; }
-.marksheet-pdf-school p { font-size: 7.5pt; margin: 0; color: #5a6f66; }
+.marksheet-pdf-school h1 { font-size: 15pt; margin: 0 0 .3mm; color: #0f2f26; }
+.marksheet-pdf-school p { font-size: 8.5pt; margin: 0; color: #5a6f66; }
 .school-marksheet-title { text-align: left; padding: 1.5mm 2mm; margin: 0 0 1.4mm; border: .25mm solid #c9d9d1; border-left: .9mm solid #1a4d3e; background-color: #eef4f1; }
-.school-marksheet-title h2 { font-size: 11pt; margin: 0; color: #0f2f26; }
-.school-marksheet-title span { display: block; margin-top: .3mm; font-size: 8pt; color: #5a6f66; font-weight: bold; }
+.school-marksheet-title h2 { font-size: 12pt; margin: 0; color: #0f2f26; }
+.school-marksheet-title span { display: block; margin-top: .3mm; font-size: 9pt; color: #5a6f66; font-weight: bold; }
 .marksheet-pdf-meta { width: 100%; margin: 0 0 1.4mm; border-collapse: collapse; border: .25mm solid #d2e0d8; background-color: #f8fbf9; }
 .marksheet-pdf-meta > tbody > tr > td { padding: 1mm; vertical-align: top; }
 .marksheet-pdf-meta-nest { padding: .3mm 1mm !important; }
@@ -33,35 +33,35 @@ body { font-family: hindsiliguri, "Hind Siliguri", "Noto Sans Bengali", sans-ser
 .marksheet-pdf-meta-row.is-names td { width: 33%; }
 .marksheet-pdf-meta-row.is-contact .is-address { width: 78%; }
 .marksheet-pdf-meta-row.is-contact .is-mobile { width: 22%; }
-.ms-label { display: block; font-size: 6.5pt; color: #5a6f66; font-weight: bold; }
-.ms-value { display: block; font-size: 8pt; color: #173c31; font-weight: bold; }
-.marksheet-pdf-meta .marksheet-en-name { display: block; margin-top: .15mm; font-size: 6.5pt; font-weight: normal; color: #5a6f66; line-height: 1.2; }
+.ms-label { display: block; font-size: 7pt; color: #5a6f66; font-weight: bold; }
+.ms-value { display: block; font-size: 9pt; color: #173c31; font-weight: bold; }
+.marksheet-pdf-meta .marksheet-en-name { display: block; margin-top: .15mm; font-size: 7pt; font-weight: normal; color: #5a6f66; line-height: 1.2; }
 .marksheet-pdf-summary { width: 100%; margin: 0 0 1.4mm; border-collapse: collapse; }
 .marksheet-pdf-summary td { width: 20%; border: .25mm solid #d2e0d8; padding: 1.1mm 1.2mm; vertical-align: middle; background-color: #f7faf8; }
-.marksheet-pdf-summary span { display: block; font-size: 6.5pt; color: #5a6f66; }
-.marksheet-pdf-summary strong { font-size: 8.5pt; color: #173c31; }
+.marksheet-pdf-summary span { display: block; font-size: 7pt; color: #5a6f66; }
+.marksheet-pdf-summary strong { font-size: 9.5pt; color: #173c31; }
 .marksheet-pdf-summary strong.is-fail { color: #b42318; }
 .marksheet-pdf-summary strong.is-pass { color: #187044; }
-.school-marksheet-table { width: 100%; border-collapse: collapse; font-size: 7.5pt; background-color: #fff; }
+.school-marksheet-table { width: 100%; border-collapse: collapse; font-size: 8.5pt; background-color: #fff; }
 .school-marksheet-table th, .school-marksheet-table td { border: .25mm solid #d0ddd6; padding: .8mm 1mm; vertical-align: middle; text-align: center; }
 .school-marksheet-table tbody td { padding-top: .9mm; padding-bottom: .9mm; }
 .school-marksheet-table th:first-child, .school-marksheet-table td:first-child { text-align: left; font-weight: bold; }
 .school-marksheet-table thead th, .school-marksheet-table tfoot th { background-color: #e4efe9; color: #173c31; font-weight: bold; }
 .marksheet-pdf-grade-pill { width: 10mm; margin: 0 auto; border-collapse: separate; border-radius: 1.5mm; }
-.marksheet-pdf-grade-pill td { padding: .4mm; border: 0; border-radius: 1.5mm; text-align: center; font-weight: bold; font-size: 7.5pt; }
+.marksheet-pdf-grade-pill td { padding: .4mm; border: 0; border-radius: 1.5mm; text-align: center; font-weight: bold; font-size: 8pt; }
 .marksheet-pdf-grade-pill .is-top { background-color: #e8f6ee; color: #1f7a4d; }
 .marksheet-pdf-grade-pill .is-pass { background-color: #eef4ff; color: #1849a9; }
 .marksheet-pdf-grade-pill .is-fail { background-color: #fde8e6; color: #b42318; }
-.school-grade-pill { display: inline-block; min-width: 8mm; padding: .3mm 1.2mm; border-radius: 1.5mm; font-weight: bold; font-size: 7.5pt; }
+.school-grade-pill { display: inline-block; min-width: 8mm; padding: .3mm 1.2mm; border-radius: 1.5mm; font-weight: bold; font-size: 8pt; }
 .school-grade-pill.is-top { background-color: #e8f6ee; color: #1f7a4d; }
 .school-grade-pill.is-pass { background-color: #eef4ff; color: #1849a9; }
 .school-grade-pill.is-fail { background-color: #fde8e6; color: #b42318; }
-.school-subject-note { display: block; font-size: 6.2pt; color: #5a6f66; }
-.marksheet-pdf-grade-scale { width: 100%; margin-top: .9mm; border: .25mm solid #d2e0d8; border-collapse: collapse; color: #33443a; font-size: 6pt; background-color: #f8fbf9; }
+.school-subject-note { display: block; font-size: 6.8pt; color: #5a6f66; }
+.marksheet-pdf-grade-scale { width: 100%; margin-top: .9mm; border: .25mm solid #d2e0d8; border-collapse: collapse; color: #33443a; font-size: 6.5pt; background-color: #f8fbf9; }
 .marksheet-pdf-grade-scale th, .marksheet-pdf-grade-scale td { padding: .8mm .5mm; text-align: center; white-space: nowrap; }
-.marksheet-pdf-grade-scale th { color: #0f2f26; font-size: 6.5pt; }
+.marksheet-pdf-grade-scale th { color: #0f2f26; font-size: 7pt; }
 .school-grade-scale strong { color: #0f2f26; }
-.school-marksheet-failed, .school-marksheet-note { margin: .7mm 0 0; font-size: 7pt; }
+.school-marksheet-failed, .school-marksheet-note { margin: .7mm 0 0; font-size: 7.5pt; }
 .school-marksheet-failed { color: #b42318; }
 CSS;
 }
