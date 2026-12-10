@@ -33,8 +33,13 @@ $check(
 );
 $check(marksheetBilingualHtml('', '') === '—', 'missing bilingual value shows dash');
 $check(
-    str_contains((string) file_get_contents($root . '/bmlhs/css/school-theme.css'), '.school-marksheet-meta dd .marksheet-en-name'),
+    str_contains((string) file_get_contents($root . '/bmlhs/css/school-theme.css'), '.school-marksheet-meta .ms-value .marksheet-en-name'),
     'print CSS keeps English name on its own line'
+);
+$check(
+    str_contains((string) file_get_contents($root . '/bmlhs/marksheet-content.php'), 'ms-field')
+    && str_contains((string) file_get_contents($root . '/bmlhs/css/school-theme.css'), '.school-marksheet::before'),
+    'marksheet uses professional field cells and certificate frame'
 );
 
 $content = (string) file_get_contents($root . '/bmlhs/marksheet-content.php');
@@ -57,7 +62,7 @@ $check(str_contains($content, 'formatMarksheetStudentAddress'), 'marksheet build
 $css = (string) file_get_contents($root . '/bmlhs/css/school-theme.css');
 $check(
     str_contains($css, '.school-marksheet-id-row.is-placement')
-    && str_contains($css, 'padding: 0.7mm 0.9mm'),
+    && (str_contains($css, 'padding: 0.65mm 0.8mm') || str_contains($css, 'padding: 0.7mm 0.9mm')),
     'print layout stays compact enough for twelve subject rows'
 );
 

@@ -4664,95 +4664,154 @@ html.school-loading body {
 .school-grade-pill.is-top { background: #e8f6ee; color: var(--color-success,#1f7a4d); }
 .school-grade-pill.is-pass { background: #eef4ff; color: #1849a9; }
 .school-grade-pill.is-fail { background: #fde8e6; color: var(--color-danger,#b42318); }
-.school-marksheet { padding: 1.4rem 1.5rem 1.7rem; box-shadow: 0 12px 32px rgba(15, 47, 38, 0.08); }
+.school-marksheet {
+  position: relative;
+  padding: 1.35rem 1.45rem 1.55rem;
+  border: 1px solid color-mix(in srgb, var(--school-forest) 28%, #c5d5cc);
+  background:
+    linear-gradient(180deg, color-mix(in srgb, var(--school-forest) 6%, #fff) 0, transparent 4.5rem),
+    var(--color-surface, #fff);
+  box-shadow: 0 14px 36px rgba(15, 47, 38, 0.08);
+  overflow: hidden;
+}
+.school-marksheet::before {
+  content: "";
+  position: absolute;
+  inset: 0.45rem;
+  border: 1px solid color-mix(in srgb, var(--school-forest) 18%, transparent);
+  pointer-events: none;
+}
 .school-marksheet-head {
   display: flex;
   gap: 1rem;
   align-items: center;
   border-bottom: 2px solid var(--school-forest);
-  padding-bottom: 1rem;
-  margin-bottom: 1.1rem;
+  padding-bottom: 0.9rem;
+  margin-bottom: 0.85rem;
 }
 .school-marksheet-head img { width: 72px; height: 72px; object-fit: contain; }
 .school-marksheet-head img.school-marksheet-qr { flex: 0 0 72px; margin-left: auto; }
 .school-marksheet-head > div { flex: 1; text-align: center; }
-.school-marksheet-head h1 { font-size: clamp(1.2rem, 2.4vw, 1.7rem); margin: 0 0 0.2rem; }
-.school-marksheet-head p { margin: 0; color: var(--school-muted); font-size: 0.92rem; }
-.school-marksheet-meta {
-  display: grid;
-  grid-template-columns: 88px 1fr;
-  gap: 1rem;
-  margin-bottom: 1.1rem;
-  align-items: start;
+.school-marksheet-head h1 {
+  font-size: clamp(1.2rem, 2.4vw, 1.7rem);
+  margin: 0 0 0.2rem;
+  color: var(--color-primary-text, var(--school-forest-deep));
+  letter-spacing: 0.01em;
 }
-.school-marksheet-photo {
-  width: 88px;
-  height: 110px;
-  object-fit: cover;
-  border-radius: 0.6rem;
-  border: 1px solid var(--color-border,#d5e2db);
-}
-.school-marksheet-identity {
-  display: grid;
-  gap: 0.55rem;
-  min-width: 0;
-}
-.school-marksheet-id-row {
-  display: grid;
-  gap: 0.45rem 1rem;
-  margin: 0;
-}
-.school-marksheet-id-row.is-placement {
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-}
-.school-marksheet-id-row.is-names {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-}
-.school-marksheet-id-row.is-contact {
-  grid-template-columns: minmax(0, 1fr) 10.5rem;
-  align-items: start;
-}
-.school-marksheet-qr-mobile { display: none; }
-.school-marksheet-meta dt { font-size: 0.78rem; color: var(--school-muted); }
-.school-marksheet-meta dd { margin: 0; font-weight: 600; }
-.school-marksheet-meta dd .marksheet-en-name {
-  display: block;
-  font-weight: 400;
-  color: var(--school-muted);
-  font-size: 0.86em;
-  line-height: 1.2;
-}
+.school-marksheet-head p { margin: 0; color: var(--school-muted); font-size: 0.9rem; }
 .school-marksheet-title {
   display: flex;
   justify-content: space-between;
   align-items: center;
   gap: 1rem;
-  padding: 0.55rem 0.8rem;
-  margin: 0 0 1rem;
-  background: #f0f5f2;
+  padding: 0.6rem 0.9rem;
+  margin: 0 0 0.9rem;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--school-forest) 12%, #f4f8f6), #f7faf8);
+  border: 1px solid color-mix(in srgb, var(--school-forest) 16%, #d7e4dd);
   border-left: 4px solid var(--school-forest);
 }
 .school-marksheet-title h2, .school-marksheet-exam-heading h2 {
   margin: 0;
-  color: var(--color-primary-text,var(--school-forest-deep));
-  font-size: 1.05rem;
+  color: var(--color-primary-text, var(--school-forest-deep));
+  font-size: 1.08rem;
+  letter-spacing: 0.02em;
 }
-.school-marksheet-title span, .school-marksheet-exam-heading span { color: var(--school-muted); font-weight: 600; }
+.school-marksheet-title span, .school-marksheet-exam-heading span {
+  color: var(--school-muted);
+  font-weight: 600;
+  font-size: 0.92rem;
+}
+.school-marksheet-meta {
+  display: grid;
+  grid-template-columns: 96px 1fr;
+  gap: 0.9rem 1rem;
+  margin-bottom: 0.95rem;
+  align-items: stretch;
+  padding: 0.7rem;
+  border: 1px solid color-mix(in srgb, var(--school-forest) 14%, #dbe7e0);
+  background: color-mix(in srgb, var(--color-surface-alt, #fbfdfc) 88%, #fff);
+}
+.school-marksheet-photo-wrap { display: grid; gap: 0.45rem; align-content: start; }
+.school-marksheet-photo {
+  width: 96px;
+  height: 118px;
+  object-fit: cover;
+  border-radius: 0.2rem;
+  border: 1px solid color-mix(in srgb, var(--school-forest) 22%, #d5e2db);
+  background: #fff;
+}
+.school-marksheet-identity {
+  display: grid;
+  gap: 0.45rem;
+  min-width: 0;
+}
+.school-marksheet-id-row {
+  display: grid;
+  gap: 0.4rem;
+  margin: 0;
+}
+.school-marksheet-id-row.is-placement { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.school-marksheet-id-row.is-names { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.school-marksheet-id-row.is-contact {
+  grid-template-columns: minmax(0, 1fr) 11rem;
+  align-items: stretch;
+}
+.school-marksheet-meta .ms-field {
+  min-width: 0;
+  padding: 0.4rem 0.55rem;
+  border: 1px solid color-mix(in srgb, var(--school-forest) 10%, #e2ebe6);
+  background: #fff;
+}
+.school-marksheet-meta .ms-label {
+  display: block;
+  margin: 0 0 0.12rem;
+  font-size: 0.7rem;
+  letter-spacing: 0.04em;
+  text-transform: none;
+  color: var(--school-muted);
+  font-weight: 600;
+}
+.school-marksheet-meta .ms-value {
+  display: block;
+  margin: 0;
+  font-weight: 700;
+  color: var(--color-primary-text, #173c31);
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+.school-marksheet-meta .ms-value .marksheet-en-name {
+  display: block;
+  margin-top: 0.1rem;
+  font-weight: 500;
+  color: var(--school-muted);
+  font-size: 0.84em;
+  line-height: 1.2;
+}
+.school-marksheet-qr-mobile { display: none; }
 .school-marksheet-summary {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 0.55rem;
-  margin: 0 0 1rem;
+  gap: 0;
+  margin: 0 0 0.95rem;
+  border: 1px solid color-mix(in srgb, var(--school-forest) 18%, #dbe7e0);
+  overflow: hidden;
+  background: #fff;
 }
 .school-marksheet-summary > div {
-  padding: 0.55rem 0.7rem;
-  border: 1px solid var(--color-border,#dbe7e0);
-  border-radius: 0.35rem;
-  background: var(--color-surface-alt,#fbfdfc);
+  padding: 0.55rem 0.65rem;
+  border-right: 1px solid color-mix(in srgb, var(--school-forest) 12%, #e3ece7);
+  background: linear-gradient(180deg, #f7faf8, #fff);
 }
-.school-marksheet-summary span { display: block; color: var(--school-muted); font-size: 0.78rem; }
-.school-marksheet-summary strong { color: var(--color-primary-text,#173c31); font-size: 1rem; }
-.school-marksheet-summary strong.is-fail { color: var(--color-danger,#b42318); }
+.school-marksheet-summary > div:last-child { border-right: 0; }
+.school-marksheet-summary span {
+  display: block;
+  color: var(--school-muted);
+  font-size: 0.72rem;
+  letter-spacing: 0.03em;
+  margin-bottom: 0.15rem;
+}
+.school-marksheet-summary strong { color: var(--color-primary-text, #173c31); font-size: 1rem; }
+.school-marksheet-summary strong.is-fail { color: var(--color-danger, #b42318); }
 .school-marksheet-summary strong.is-pass { color: #187044; }
 .school-marksheet-exam-heading {
   display: flex;
@@ -4763,36 +4822,51 @@ html.school-loading body {
   margin: 0.5rem 0 0;
   background: #f0f5f2;
 }
-.school-marksheet-table { width: 100%; border: 1px solid #d7e0da; }
+.school-marksheet-table-wrap {
+  border: 1px solid color-mix(in srgb, var(--school-forest) 16%, #d7e0da);
+}
+.school-marksheet-table {
+  width: 100%;
+  border: 0;
+  margin: 0;
+}
 .school-marksheet-table th, .school-marksheet-table td { vertical-align: middle; }
 .school-marksheet-table th:not(:first-child), .school-marksheet-table td:not(:first-child) { text-align: center; }
 .school-marksheet-table td:first-child { font-weight: 600; }
-.school-marksheet-table tfoot th { background: var(--color-surface-alt,#e8f1eb); color: var(--color-primary-text,#173c31); }
+.school-marksheet-table thead th {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--school-forest) 16%, #e8f1eb), #e8f1eb);
+  color: var(--color-primary-text, #173c31);
+  font-weight: 700;
+  border-bottom: 1px solid color-mix(in srgb, var(--school-forest) 20%, #cfe0d6);
+}
+.school-marksheet-table tbody tr:nth-child(even) { background: color-mix(in srgb, var(--school-forest) 4%, #fff); }
+.school-marksheet-table tfoot th {
+  background: color-mix(in srgb, var(--school-forest) 10%, #e8f1eb);
+  color: var(--color-primary-text, #173c31);
+}
 .school-subject-note { display: block; color: var(--school-muted); font-size: 0.72rem; font-weight: 400; }
 .school-grade-scale {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 0.35rem 0.8rem;
-  padding: 0.65rem 0.75rem;
-  margin-top: 0.8rem;
-  border: 1px solid var(--color-border,#dbe7e0);
+  padding: 0.55rem 0.7rem;
+  margin-top: 0.7rem;
+  border: 1px solid color-mix(in srgb, var(--school-forest) 14%, #dbe7e0);
+  background: #f8fbf9;
   color: #33443a;
-  font-size: 0.78rem;
+  font-size: 0.76rem;
 }
-.school-grade-scale strong { color: var(--color-primary-text,var(--school-forest-deep)); }
-.school-marksheet-failed { margin: 0.75rem 0 0; color: var(--color-danger,#b42318); }
-.school-marksheet-note { margin-top: 0.9rem; color: var(--school-muted); }
+.school-grade-scale strong { color: var(--color-primary-text, var(--school-forest-deep)); }
+.school-marksheet-failed { margin: 0.65rem 0 0; color: var(--color-danger, #b42318); }
+.school-marksheet-note { margin-top: 0.7rem; color: var(--school-muted); }
 @media (max-width: 767px) {
-  .school-marksheet-meta {
-    grid-template-columns: 1fr;
-  }
+  .school-marksheet-meta { grid-template-columns: 1fr; }
   .school-marksheet-id-row.is-placement,
   .school-marksheet-id-row.is-names,
-  .school-marksheet-id-row.is-contact {
-    grid-template-columns: 1fr;
-  }
+  .school-marksheet-id-row.is-contact { grid-template-columns: 1fr; }
   .school-marksheet-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .school-marksheet-summary > div { border-right: 0; border-bottom: 1px solid color-mix(in srgb, var(--school-forest) 12%, #e3ece7); }
   .school-marksheet-title, .school-marksheet-exam-heading { align-items: flex-start; flex-direction: column; }
   .school-marksheet-head { flex-direction: column; text-align: center; }
 }
@@ -4821,61 +4895,82 @@ html.school-loading body {
   .school-result .container { max-width: none; width: 100%; padding: 0 !important; }
   .school-marksheet {
     width: 100%;
-    padding: 3.5mm;
+    padding: 3mm;
     margin: 0 !important;
     overflow: visible;
-    border: 1px solid #9daea3;
+    border: 0.35mm solid #1a4d3e;
     box-shadow: none;
+    background: #fff !important;
     color: #17231c;
-    font-size: 8.5pt;
+    font-size: 8pt;
     page-break-inside: avoid;
     break-inside: avoid;
     print-color-adjust: exact;
     -webkit-print-color-adjust: exact;
   }
+  .school-marksheet::before {
+    inset: 1.2mm;
+    border-color: #9db5aa;
+  }
   .school-marksheet-head {
     flex-direction: row;
     justify-content: center;
     text-align: center;
-    padding-bottom: 2mm;
-    margin-bottom: 2mm;
+    padding-bottom: 1.6mm;
+    margin-bottom: 1.6mm;
   }
-  .school-marksheet-head img { width: 15mm; height: 15mm; }
-  .school-marksheet-head img.school-marksheet-qr { flex-basis: 15mm; }
-  .school-marksheet-head h1 { font-size: 14pt; }
-  .school-marksheet-head p { font-size: 7pt; }
-  .school-marksheet-title { justify-content: center; margin-bottom: 2mm; padding: 1.5mm 2mm; }
-  .school-marksheet-title h2 { font-size: 10.5pt; }
-  .school-marksheet-title span { font-size: 8pt; }
-  .school-marksheet-meta { grid-template-columns: 16mm 1fr; gap: 1.5mm 2.5mm; margin-bottom: 1.5mm; }
+  .school-marksheet-head img { width: 14mm; height: 14mm; }
+  .school-marksheet-head img.school-marksheet-qr { flex-basis: 14mm; }
+  .school-marksheet-head h1 { font-size: 13pt; }
+  .school-marksheet-head p { font-size: 6.5pt; }
+  .school-marksheet-title {
+    justify-content: space-between;
+    margin-bottom: 1.6mm;
+    padding: 1.2mm 2mm;
+    background: #eef4f1 !important;
+  }
+  .school-marksheet-title h2 { font-size: 9.5pt; }
+  .school-marksheet-title span { font-size: 7pt; }
+  .school-marksheet-meta {
+    grid-template-columns: 16mm 1fr;
+    gap: 1.2mm 2mm;
+    margin-bottom: 1.5mm;
+    padding: 1.2mm;
+    background: #f8fbf9 !important;
+  }
   .school-marksheet-photo { width: 16mm; height: 20mm; border-radius: 0; }
-  .school-marksheet-identity { gap: 0.8mm; }
-  .school-marksheet-id-row { gap: 0.5mm 2mm; }
+  .school-marksheet-identity { gap: 0.7mm; }
+  .school-marksheet-id-row { gap: 0.6mm; }
   .school-marksheet-id-row.is-placement { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .school-marksheet-id-row.is-names { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .school-marksheet-id-row.is-contact { grid-template-columns: minmax(0, 1fr) 28mm; }
-  .school-marksheet-meta dt, .school-marksheet-meta dd { display: inline; font-size: 6.8pt; line-height: 1.2; }
-  .school-marksheet-meta dt::after { content: ": "; }
-  .school-marksheet-meta dd .marksheet-en-name {
+  .school-marksheet-meta .ms-field { padding: 0.6mm 1mm; }
+  .school-marksheet-meta .ms-label { font-size: 5.6pt; margin-bottom: 0.15mm; }
+  .school-marksheet-meta .ms-value { font-size: 6.6pt; line-height: 1.2; }
+  .school-marksheet-meta .ms-value .marksheet-en-name {
     display: block;
-    margin: 0.1mm 0 0;
-    font-size: 6pt;
+    margin-top: 0.1mm;
+    font-size: 5.6pt;
     font-weight: 400;
     color: #5a6f66;
   }
-  .school-marksheet-summary { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 1mm; margin-bottom: 1.5mm; }
-  .school-marksheet-summary > div { padding: 0.9mm 1.2mm; border-radius: 0; }
-  .school-marksheet-summary span { font-size: 6pt; }
-  .school-marksheet-summary strong { font-size: 7.5pt; }
+  .school-marksheet-summary {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 0;
+    margin-bottom: 1.4mm;
+  }
+  .school-marksheet-summary > div { padding: 0.8mm 1mm; border-radius: 0; }
+  .school-marksheet-summary span { font-size: 5.6pt; }
+  .school-marksheet-summary strong { font-size: 7.2pt; }
   .school-marksheet .table-responsive { overflow: visible !important; }
-  .school-marksheet-table { font-size: 6.8pt; }
-  .school-marksheet-table th, .school-marksheet-table td { padding: 0.7mm 0.9mm; }
+  .school-marksheet-table { font-size: 6.5pt; }
+  .school-marksheet-table th, .school-marksheet-table td { padding: 0.65mm 0.8mm; }
   .school-marksheet-table thead { display: table-header-group; }
   .school-marksheet-table tr { break-inside: avoid; }
-  .school-marksheet-table thead th { background: var(--color-surface-alt,#e8f1eb) !important; color: var(--color-primary-text,#173c31) !important; }
-  .school-marksheet-table tfoot th { background: var(--color-surface-alt,#e8f1eb) !important; color: var(--color-primary-text,#173c31) !important; }
-  .school-grade-scale { gap: 0.8mm 2.5mm; padding: 0.9mm; margin-top: 1mm; font-size: 5.5pt; }
-  .school-marksheet-failed, .school-marksheet-note { margin: 0.9mm 0 0; font-size: 6.5pt; }
+  .school-marksheet-table thead th { background: #e8f1eb !important; color: #173c31 !important; }
+  .school-marksheet-table tfoot th { background: #e8f1eb !important; color: #173c31 !important; }
+  .school-grade-scale { gap: 0.7mm 2mm; padding: 0.8mm; margin-top: 1mm; font-size: 5.3pt; }
+  .school-marksheet-failed, .school-marksheet-note { margin: 0.8mm 0 0; font-size: 6.2pt; }
   .school-roll-marksheet + .school-roll-marksheet { break-before: page; }
   .school-detailed-marksheet + .school-detailed-marksheet { break-before: page; }
 
@@ -7414,17 +7509,17 @@ body.school-site {
   .school-marksheet-head p { font-size: 0.78rem; overflow-wrap: anywhere; }
   .school-marksheet-title { padding: 0.5rem 0.65rem; gap: 0.15rem; }
   .school-marksheet-title h2 { font-size: 1.05rem; }
-  .school-marksheet-meta { grid-template-columns: 72px 1fr; gap: 0.65rem; }
+  .school-marksheet-meta { grid-template-columns: 72px 1fr; gap: 0.65rem; padding: 0.55rem; }
   .school-marksheet-photo { width: 72px; height: 90px; }
-  .school-marksheet-identity { gap: 0.45rem; }
+  .school-marksheet-identity { gap: 0.4rem; }
   .school-marksheet-id-row.is-placement,
   .school-marksheet-id-row.is-names,
-  .school-marksheet-id-row.is-contact { grid-template-columns: 1fr 1fr; gap: 0.4rem 0.6rem; }
+  .school-marksheet-id-row.is-contact { grid-template-columns: 1fr 1fr; gap: 0.35rem; }
   .school-marksheet-id-row.is-contact .is-address { grid-column: 1 / -1; }
-  .school-marksheet-meta dt { font-size: 0.7rem; }
-  .school-marksheet-meta dd { font-size: 0.85rem; overflow-wrap: anywhere; }
-  .school-marksheet-summary { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.4rem; }
-  .school-marksheet-summary > div { padding: 0.4rem 0.45rem; }
+  .school-marksheet-meta .ms-label { font-size: 0.66rem; }
+  .school-marksheet-meta .ms-value { font-size: 0.84rem; overflow-wrap: anywhere; }
+  .school-marksheet-summary { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .school-marksheet-summary > div { padding: 0.4rem 0.45rem; border-right: 0; border-bottom: 1px solid color-mix(in srgb, var(--school-forest) 12%, #e3ece7); }
   .school-marksheet-summary span { font-size: 0.68rem; }
   .school-marksheet-summary strong { font-size: 0.88rem; }
   .school-site .school-marksheet .table-responsive table.school-marksheet-table { min-width: 0; }
@@ -7470,7 +7565,8 @@ body.school-site {
 @media screen and (max-width: 767px) {
   .school-marksheet-head img.school-marksheet-qr { display: none; }
   .school-marksheet-meta { grid-template-columns: 72px 1fr; align-items: start; }
-  .school-marksheet-qr-mobile { display: block; justify-self: end; width: 84px; height: 84px; object-fit: contain; }
+  .school-marksheet-photo-wrap { display: grid; grid-template-columns: 72px 1fr; gap: 0.45rem; align-items: start; }
+  .school-marksheet-qr-mobile { display: block; width: 84px; height: 84px; object-fit: contain; justify-self: end; }
   .school-marksheet-identity { grid-column: 1 / -1; }
 }
 

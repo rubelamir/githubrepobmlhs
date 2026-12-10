@@ -4,18 +4,22 @@ $marksheetBirth = formatMarksheetBirthDateBn($student['birth_date'] ?? null);
 $marksheetMobile = trim((string) ($student['mobile'] ?? ''));
 $marksheetSectionLabel = $stuSection > 0 ? sectionLabel($db, $stuSection) : '';
 $marksheetHasSection = $stuSection > 0 && publicHasDisplayValue($marksheetSectionLabel);
+$marksheetMobileDisplay = publicHasDisplayValue($marksheetMobile) ? bnDigits($marksheetMobile) : '—';
+$marksheetAddressDisplay = $marksheetAddress !== '' ? $marksheetAddress : '—';
+$marksheetBirthDisplay = $marksheetBirth !== '' ? $marksheetBirth : '—';
+$marksheetSectionDisplay = $marksheetHasSection ? $marksheetSectionLabel : '—';
 ?>
 <article class="school-marksheet school-detailed-marksheet" id="printDiv">
     <?php if (!empty($marksheetPdf)): ?>
     <table class="marksheet-pdf-header">
         <tr>
-            <td class="marksheet-pdf-logo"><img src="<?= h($marksheetLogo) ?>" width="68" height="68" style="width:18mm;height:18mm" alt=""></td>
+            <td class="marksheet-pdf-logo"><img src="<?= h($marksheetLogo) ?>" width="68" height="68" style="width:15mm;height:15mm" alt=""></td>
             <td class="marksheet-pdf-school">
                 <h1><?= h((string) $school['school_name_bn']) ?></h1>
                 <p><?= h((string) $school['address']) ?></p>
                 <p>ইআইআইএন: <?= h(bnDigits((string) $school['eiin'])) ?> · মোবাইল: <?= h((string) ($school['mobile'] ?? '')) ?> · ইমেইল: <?= h((string) ($school['email'] ?? '')) ?></p>
             </td>
-            <td class="marksheet-pdf-qr"><?php if ($marksheetQr !== ''): ?><img src="<?= h($marksheetQr) ?>" width="68" height="68" style="width:18mm;height:18mm" alt="মার্কশিট যাচাইয়ের QR কোড"><?php endif; ?></td>
+            <td class="marksheet-pdf-qr"><?php if ($marksheetQr !== ''): ?><img src="<?= h($marksheetQr) ?>" width="68" height="68" style="width:15mm;height:15mm" alt="মার্কশিট যাচাইয়ের QR কোড"><?php endif; ?></td>
         </tr>
     </table>
     <?php else: ?>
@@ -31,10 +35,12 @@ $marksheetHasSection = $stuSection > 0 && publicHasDisplayValue($marksheetSectio
         <?php endif; ?>
     </header>
     <?php endif; ?>
+
     <div class="school-marksheet-title">
         <h2>একাডেমিক ট্রান্সক্রিপ্ট</h2>
         <span><?= h((string) $examName) ?> · শিক্ষাবর্ষ <?= h(bnDigits($sessionYear)) ?></span>
     </div>
+
     <?php if (!empty($marksheetPdf)): ?>
     <table class="marksheet-pdf-meta">
         <tr>
@@ -42,10 +48,10 @@ $marksheetHasSection = $stuSection > 0 && publicHasDisplayValue($marksheetSectio
             <td colspan="4" class="marksheet-pdf-meta-nest">
                 <table class="marksheet-pdf-meta-row is-placement">
                     <tr>
-                        <td><strong>শ্রেণী:</strong> <?= h(classLabel($db, $classId)) ?></td>
-                        <td><strong>শাখা:</strong> <?= $marksheetHasSection ? h($marksheetSectionLabel) : '—' ?></td>
-                        <td><strong>রোল:</strong> <?= h(bnDigits((string) $student['cls_roll'])) ?></td>
-                        <td><strong>জন্ম তারিখ:</strong> <?= $marksheetBirth !== '' ? h($marksheetBirth) : '—' ?></td>
+                        <td><span class="ms-label">শ্রেণী</span><br><span class="ms-value"><?= h(classLabel($db, $classId)) ?></span></td>
+                        <td><span class="ms-label">শাখা</span><br><span class="ms-value"><?= h($marksheetSectionDisplay) ?></span></td>
+                        <td><span class="ms-label">রোল</span><br><span class="ms-value"><?= h(bnDigits((string) $student['cls_roll'])) ?></span></td>
+                        <td><span class="ms-label">জন্ম তারিখ</span><br><span class="ms-value"><?= h($marksheetBirthDisplay) ?></span></td>
                     </tr>
                 </table>
             </td>
@@ -54,18 +60,18 @@ $marksheetHasSection = $stuSection > 0 && publicHasDisplayValue($marksheetSectio
             <td colspan="4" class="marksheet-pdf-meta-nest">
                 <table class="marksheet-pdf-meta-row is-names">
                     <tr>
-                        <td><strong>নাম:</strong> <?= marksheetBilingualHtml(
+                        <td><span class="ms-label">নাম</span><br><span class="ms-value"><?= marksheetBilingualHtml(
                             (string) ($student['name_ban'] ?? ''),
                             (string) ($student['name_eng'] ?? '')
-                        ) ?></td>
-                        <td><strong>পিতার নাম:</strong> <?= marksheetBilingualHtml(
+                        ) ?></span></td>
+                        <td><span class="ms-label">পিতার নাম</span><br><span class="ms-value"><?= marksheetBilingualHtml(
                             (string) ($student['fname_ban'] ?? ''),
                             (string) ($student['fname_eng'] ?? '')
-                        ) ?></td>
-                        <td><strong>মাতার নাম:</strong> <?= marksheetBilingualHtml(
+                        ) ?></span></td>
+                        <td><span class="ms-label">মাতার নাম</span><br><span class="ms-value"><?= marksheetBilingualHtml(
                             (string) ($student['mname_ban'] ?? ''),
                             (string) ($student['mname_eng'] ?? '')
-                        ) ?></td>
+                        ) ?></span></td>
                     </tr>
                 </table>
             </td>
@@ -74,8 +80,8 @@ $marksheetHasSection = $stuSection > 0 && publicHasDisplayValue($marksheetSectio
             <td colspan="4" class="marksheet-pdf-meta-nest">
                 <table class="marksheet-pdf-meta-row is-contact">
                     <tr>
-                        <td class="is-address"><strong>ঠিকানা:</strong> <?= $marksheetAddress !== '' ? h($marksheetAddress) : '—' ?></td>
-                        <td class="is-mobile"><strong>মোবাইল:</strong> <?= publicHasDisplayValue($marksheetMobile) ? h(bnDigits($marksheetMobile)) : '—' ?></td>
+                        <td class="is-address"><span class="ms-label">ঠিকানা</span><br><span class="ms-value"><?= h($marksheetAddressDisplay) ?></span></td>
+                        <td class="is-mobile"><span class="ms-label">মোবাইল</span><br><span class="ms-value"><?= h($marksheetMobileDisplay) ?></span></td>
                     </tr>
                 </table>
             </td>
@@ -83,53 +89,68 @@ $marksheetHasSection = $stuSection > 0 && publicHasDisplayValue($marksheetSectio
     </table>
     <?php else: ?>
     <div class="school-marksheet-meta">
-        <img class="school-marksheet-photo" src="<?= h($photo) ?>" alt="">
-        <?php if ($marksheetQr !== ''): ?>
-        <img class="school-marksheet-qr-mobile" src="<?= h($marksheetQr) ?>" alt="মার্কশিট যাচাইয়ের QR কোড">
-        <?php endif; ?>
+        <div class="school-marksheet-photo-wrap">
+            <img class="school-marksheet-photo" src="<?= h($photo) ?>" alt="">
+            <?php if ($marksheetQr !== ''): ?>
+            <img class="school-marksheet-qr-mobile" src="<?= h($marksheetQr) ?>" alt="মার্কশিট যাচাইয়ের QR কোড">
+            <?php endif; ?>
+        </div>
         <div class="school-marksheet-identity">
             <div class="school-marksheet-id-row is-placement">
-                <div><dt>শ্রেণী</dt><dd><?= h(classLabel($db, $classId)) ?></dd></div>
-                <div><dt>শাখা</dt><dd><?= $marksheetHasSection ? h($marksheetSectionLabel) : '—' ?></dd></div>
-                <div><dt>রোল</dt><dd><?= h(bnDigits((string) $student['cls_roll'])) ?></dd></div>
-                <div><dt>জন্ম তারিখ</dt><dd><?= $marksheetBirth !== '' ? h($marksheetBirth) : '—' ?></dd></div>
+                <div class="ms-field">
+                    <span class="ms-label">শ্রেণী</span>
+                    <span class="ms-value"><?= h(classLabel($db, $classId)) ?></span>
+                </div>
+                <div class="ms-field">
+                    <span class="ms-label">শাখা</span>
+                    <span class="ms-value"><?= h($marksheetSectionDisplay) ?></span>
+                </div>
+                <div class="ms-field">
+                    <span class="ms-label">রোল</span>
+                    <span class="ms-value"><?= h(bnDigits((string) $student['cls_roll'])) ?></span>
+                </div>
+                <div class="ms-field">
+                    <span class="ms-label">জন্ম তারিখ</span>
+                    <span class="ms-value"><?= h($marksheetBirthDisplay) ?></span>
+                </div>
             </div>
             <div class="school-marksheet-id-row is-names">
-                <div>
-                    <dt>নাম</dt>
-                    <dd><?= marksheetBilingualHtml(
+                <div class="ms-field">
+                    <span class="ms-label">নাম</span>
+                    <span class="ms-value"><?= marksheetBilingualHtml(
                         (string) ($student['name_ban'] ?? ''),
                         (string) ($student['name_eng'] ?? '')
-                    ) ?></dd>
+                    ) ?></span>
                 </div>
-                <div>
-                    <dt>পিতার নাম</dt>
-                    <dd><?= marksheetBilingualHtml(
+                <div class="ms-field">
+                    <span class="ms-label">পিতার নাম</span>
+                    <span class="ms-value"><?= marksheetBilingualHtml(
                         (string) ($student['fname_ban'] ?? ''),
                         (string) ($student['fname_eng'] ?? '')
-                    ) ?></dd>
+                    ) ?></span>
                 </div>
-                <div>
-                    <dt>মাতার নাম</dt>
-                    <dd><?= marksheetBilingualHtml(
+                <div class="ms-field">
+                    <span class="ms-label">মাতার নাম</span>
+                    <span class="ms-value"><?= marksheetBilingualHtml(
                         (string) ($student['mname_ban'] ?? ''),
                         (string) ($student['mname_eng'] ?? '')
-                    ) ?></dd>
+                    ) ?></span>
                 </div>
             </div>
             <div class="school-marksheet-id-row is-contact">
-                <div class="is-address">
-                    <dt>ঠিকানা</dt>
-                    <dd><?= $marksheetAddress !== '' ? h($marksheetAddress) : '—' ?></dd>
+                <div class="ms-field is-address">
+                    <span class="ms-label">ঠিকানা</span>
+                    <span class="ms-value"><?= h($marksheetAddressDisplay) ?></span>
                 </div>
-                <div class="is-mobile">
-                    <dt>মোবাইল</dt>
-                    <dd><?= publicHasDisplayValue($marksheetMobile) ? h(bnDigits($marksheetMobile)) : '—' ?></dd>
+                <div class="ms-field is-mobile">
+                    <span class="ms-label">মোবাইল</span>
+                    <span class="ms-value"><?= h($marksheetMobileDisplay) ?></span>
                 </div>
             </div>
         </div>
     </div>
     <?php endif; ?>
+
     <?php
       $sheetIncomplete = !empty($sheet['incomplete']);
       $sheetResultLabel = $sheetIncomplete ? 'অসম্পূর্ণ' : ($sheet['failed'] ? 'অকৃতকার্য' : 'উত্তীর্ণ');
@@ -158,7 +179,8 @@ $marksheetHasSection = $stuSection > 0 && publicHasDisplayValue($marksheetSectio
         <div><span>মেধাক্রম</span><strong><?= h($sheetRankLabel) ?></strong></div>
     </div>
     <?php endif; ?>
-    <div class="table-responsive">
+
+    <div class="table-responsive school-marksheet-table-wrap">
         <table class="table school-result-table school-marksheet-table mb-0">
             <thead>
                 <tr>
@@ -204,6 +226,7 @@ $marksheetHasSection = $stuSection > 0 && publicHasDisplayValue($marksheetSectio
             </tfoot>
         </table>
     </div>
+
     <?php if (!empty($marksheetPdf)): ?>
     <table class="marksheet-pdf-grade-scale">
         <tr>
@@ -229,6 +252,7 @@ $marksheetHasSection = $stuSection > 0 && publicHasDisplayValue($marksheetSectio
         <span>F ০–৩২ (০.০০)</span>
     </div>
     <?php endif; ?>
+
     <?php if ($failedSubjects !== []): ?>
         <p class="school-marksheet-failed"><strong>অনুত্তীর্ণ বিষয়:</strong>
             <?= h(implode('، ', array_map(
