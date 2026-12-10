@@ -131,6 +131,14 @@ $check(
     'mobile screen centers photo/QR and swaps plain English school meta'
 );
 $check(
+    str_contains($css, '.school-marksheet .marksheet-pdf-grade-scale tr')
+    && str_contains($css, 'flex-wrap: wrap')
+    && str_contains($css, 'overflow: visible')
+    && str_contains($css, 'color: #0f241c')
+    && str_contains($css, 'color: #2f433c'),
+    'mobile marksheet keeps grade-scale wrapping and darker readable greens'
+);
+$check(
     str_contains($content, 'marksheetGradePillHtml')
     && str_contains($css, 'school-grade-pill.is-screen')
     && str_contains($css, 'marksheet-pdf-grade-pill.is-print')
