@@ -4915,13 +4915,19 @@ html.school-loading body {
   .school-preloader, .school-topbar, .school-brand, .school-navbar, .school-ticker,
   .sweet-mini-section, .reg_section, .school-result-intro, .school-result-filters,
   .school-footer, .school-to-top, .no-print, .adm-nav { display: none !important; }
-  .school-shell {
-    max-width: none;
-    margin: 0;
+  .school-shell,
+  .school-result,
+  .school-result .container,
+  .school-inner-page {
+    max-width: none !important;
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    height: auto !important;
+    overflow: visible !important;
     background: var(--color-surface,#fff) !important;
-    box-shadow: none;
+    box-shadow: none !important;
   }
-  .school-result .container { max-width: none; width: 100%; padding: 0 !important; }
   /* Fallback print skin; marksheet-content also injects marksheetBrowserPrintCss(). */
   .school-marksheet {
     width: 100%;

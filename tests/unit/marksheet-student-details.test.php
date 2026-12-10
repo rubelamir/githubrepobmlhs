@@ -67,8 +67,21 @@ $check(
     str_contains($sheetCss, 'function marksheetSheetCss')
     && str_contains($sheetCss, 'function marksheetBrowserPrintCss')
     && str_contains($sheetCss, 'Hind Siliguri')
-    && str_contains($sheetCss, 'visibility: hidden'),
+    && str_contains($sheetCss, 'overflow: visible !important'),
     'shared CSS keeps PDF and browser print design identical'
+);
+$check(
+    !str_contains($sheetCss, 'body.school-site * {\n  visibility: hidden')
+    && !str_contains($sheetCss, 'position: absolute;')
+    && str_contains($sheetCss, 'position: static !important'),
+    'browser print avoids blank-page visibility/absolute tricks'
+);
+$browserCss = marksheetBrowserPrintCss();
+$check(
+    str_contains($browserCss, '.school-shell')
+    && str_contains($browserCss, 'overflow: visible !important')
+    && !str_contains($browserCss, 'visibility: hidden'),
+    'browser print keeps shell overflow visible so content paints'
 );
 $check(
     str_contains($css, '@media screen and (max-width: 767px)')
@@ -91,7 +104,6 @@ $check(str_contains($pdf, 'marksheetSheetCss()'), 'PDF uses shared marksheet she
 $check(!is_file($root . '/bmlhs/marksheet-print.php'), 'PDF print bridge page is removed');
 
 $sharedCss = marksheetSheetCss();
-$browserCss = marksheetBrowserPrintCss();
 $check(str_contains($sharedCss, '.marksheet-pdf-meta-row.is-placement td'), 'shared PDF CSS includes identity row widths');
 $check(str_contains($browserCss, 'marksheet-pdf-meta-row.is-placement td'), 'browser print CSS includes identity row widths');
 $check(str_contains($browserCss, 'fonts/hind-siliguri-700.woff2'), 'browser print loads Hind Siliguri like PDF');
