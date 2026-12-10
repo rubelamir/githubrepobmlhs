@@ -34,10 +34,10 @@ $isMarksheetPdf = !empty($marksheetPdf);
             <td class="marksheet-pdf-meta-nest">
                 <table class="marksheet-pdf-meta-row is-placement">
                     <tr>
-                        <td><span class="ms-label">শ্রেণী</span><br><span class="ms-value"><?= h(classLabel($db, $classId)) ?></span></td>
-                        <td><span class="ms-label">শাখা</span><br><span class="ms-value"><?= h($marksheetSectionDisplay) ?></span></td>
-                        <td><span class="ms-label">রোল</span><br><span class="ms-value"><?= h(bnDigits((string) $student['cls_roll'])) ?></span></td>
-                        <td><span class="ms-label">জন্ম তারিখ</span><br><span class="ms-value"><?= h($marksheetBirthDisplay) ?></span></td>
+                        <td><div class="ms-label">শ্রেণী</div><div class="ms-value"><?= h(classLabel($db, $classId)) ?></div></td>
+                        <td><div class="ms-label">শাখা</div><div class="ms-value"><?= h($marksheetSectionDisplay) ?></div></td>
+                        <td><div class="ms-label">রোল</div><div class="ms-value"><?= h(bnDigits((string) $student['cls_roll'])) ?></div></td>
+                        <td><div class="ms-label">জন্ম তারিখ</div><div class="ms-value"><?= h($marksheetBirthDisplay) ?></div></td>
                     </tr>
                 </table>
             </td>
@@ -46,18 +46,18 @@ $isMarksheetPdf = !empty($marksheetPdf);
             <td class="marksheet-pdf-meta-nest">
                 <table class="marksheet-pdf-meta-row is-names">
                     <tr>
-                        <td><span class="ms-label">নাম</span><br><span class="ms-value"><?= marksheetBilingualHtml(
+                        <td><div class="ms-label">নাম</div><div class="ms-value"><?= marksheetBilingualHtml(
                             (string) ($student['name_ban'] ?? ''),
                             (string) ($student['name_eng'] ?? '')
-                        ) ?></span></td>
-                        <td><span class="ms-label">পিতার নাম</span><br><span class="ms-value"><?= marksheetBilingualHtml(
+                        ) ?></div></td>
+                        <td><div class="ms-label">পিতার নাম</div><div class="ms-value"><?= marksheetBilingualHtml(
                             (string) ($student['fname_ban'] ?? ''),
                             (string) ($student['fname_eng'] ?? '')
-                        ) ?></span></td>
-                        <td><span class="ms-label">মাতার নাম</span><br><span class="ms-value"><?= marksheetBilingualHtml(
+                        ) ?></div></td>
+                        <td><div class="ms-label">মাতার নাম</div><div class="ms-value"><?= marksheetBilingualHtml(
                             (string) ($student['mname_ban'] ?? ''),
                             (string) ($student['mname_eng'] ?? '')
-                        ) ?></span></td>
+                        ) ?></div></td>
                     </tr>
                 </table>
             </td>
@@ -66,8 +66,8 @@ $isMarksheetPdf = !empty($marksheetPdf);
             <td class="marksheet-pdf-meta-nest">
                 <table class="marksheet-pdf-meta-row is-contact">
                     <tr>
-                        <td class="is-address"><span class="ms-label">ঠিকানা</span><br><span class="ms-value"><?= h($marksheetAddressDisplay) ?></span></td>
-                        <td class="is-mobile"><span class="ms-label">মোবাইল</span><br><span class="ms-value"><?= h($marksheetMobileDisplay) ?></span></td>
+                        <td class="is-address"><div class="ms-label">ঠিকানা</div><div class="ms-value"><?= h($marksheetAddressDisplay) ?></div></td>
+                        <td class="is-mobile"><div class="ms-label">মোবাইল</div><div class="ms-value"><?= h($marksheetMobileDisplay) ?></div></td>
                     </tr>
                 </table>
             </td>
@@ -85,11 +85,11 @@ $isMarksheetPdf = !empty($marksheetPdf);
     ?>
     <table class="marksheet-pdf-summary">
         <tr>
-            <td><span>ফলাফল</span><br><strong class="<?= h($sheetResultClass) ?>"><?= h($sheetResultLabel) ?></strong></td>
-            <td><span>মোট নম্বর</span><br><strong><?= h(bnDigits((string) (int) round((float) $sheet['total']))) ?> / <?= h(bnDigits((string) (int) round((float) $sheet['full_total']))) ?></strong></td>
-            <td><span>জিপিএ</span><br><strong><?= h($sheetGpaLabel) ?></strong></td>
-            <td><span>গ্রেড</span><br><table class="marksheet-pdf-grade-pill"><tr><td class="<?= $sheetIncomplete ? '' : resultGradeClass($sheetLetter) ?>"><?= h($sheetLetter) ?></td></tr></table></td>
-            <td><span>মেধাক্রম</span><br><strong><?= h($sheetRankLabel) ?></strong></td>
+            <td><div class="ms-label">ফলাফল</div><div class="ms-value <?= h($sheetResultClass) ?>"><?= h($sheetResultLabel) ?></div></td>
+            <td><div class="ms-label">মোট নম্বর</div><div class="ms-value"><?= h(bnDigits((string) (int) round((float) $sheet['total']))) ?> / <?= h(bnDigits((string) (int) round((float) $sheet['full_total']))) ?></div></td>
+            <td><div class="ms-label">জিপিএ</div><div class="ms-value"><?= h($sheetGpaLabel) ?></div></td>
+            <td><div class="ms-label">গ্রেড</div><div class="ms-value"><table class="marksheet-pdf-grade-pill"><tr><td class="<?= $sheetIncomplete ? '' : resultGradeClass($sheetLetter) ?>"><?= h($sheetLetter) ?></td></tr></table></div></td>
+            <td><div class="ms-label">মেধাক্রম</div><div class="ms-value"><?= h($sheetRankLabel) ?></div></td>
         </tr>
     </table>
 

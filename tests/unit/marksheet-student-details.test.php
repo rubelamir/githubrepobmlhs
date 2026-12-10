@@ -32,8 +32,8 @@ $check(formatMarksheetStudentAddress([]) === '', 'empty address stays blank');
 $check(formatMarksheetBirthDateBn('2012-03-05') === '০৫-০৩-২০১২', 'birth date uses Bangla digits');
 $check(formatMarksheetBirthDateBn('0000-00-00') === '', 'invalid birth date is blank');
 $check(
-    marksheetBilingualHtml('রহিম', 'Rahim') === 'রহিম<br><span class="marksheet-en-name">Rahim</span>',
-    'bilingual name puts English under Bangla for print/PDF'
+    marksheetBilingualHtml('রহিম', 'Rahim') === 'রহিম<div class="marksheet-en-name">Rahim</div>',
+    'bilingual name puts English under Bangla without <br>'
 );
 $check(marksheetBilingualHtml('', '') === '—', 'missing bilingual value shows dash');
 
@@ -85,8 +85,9 @@ $check(
     'PDF marksheet wraps Bangla digits in the clearer Noto digit font'
 );
 $check(
-    (bool) preg_match('/ms-label"[^>]*>[^<]*<\/span><br>\s*<span class="ms-value"/', $content),
-    'identity labels stack above values with a line-break for mPDF'
+    (bool) preg_match('/<div class="ms-label">[^<]*<\/div><div class="ms-value"/', $content)
+    && !preg_match('/ms-label"[^>]*>[^<]*<\/(?:span|div)><br>/', $content),
+    'identity labels stack above values with block divs, not <br>'
 );
 $check(
     str_contains($sheetCss, 'border-spacing: .5mm')
