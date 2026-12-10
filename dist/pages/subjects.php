@@ -134,6 +134,23 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             if ($fullMarks < 1) {
                 throw new RuntimeException('Full marks must be at least 1.');
             }
+            // তথ্যপ্রযুক্তি / ICT is always MCQ-only, full 25, pass 8.
+            $ictDraft = normalizeInformationTechnologySubject([
+                'subject_name' => $nameEn,
+                'subject_name_ban' => $nameBn,
+                'has_mcq' => $hasMcq,
+                'has_cq' => $hasCq,
+                'has_practical' => $hasPractical,
+                'full_marks' => $fullMarks,
+                'pass_marks' => $passMarks,
+            ]);
+            if (subjectIsInformationTechnologyPaper($ictDraft)) {
+                $hasMcq = (int) $ictDraft['has_mcq'];
+                $hasCq = (int) $ictDraft['has_cq'];
+                $hasPractical = (int) $ictDraft['has_practical'];
+                $fullMarks = (int) $ictDraft['full_marks'];
+                $passMarks = (int) $ictDraft['pass_marks'];
+            }
 
             if ($action === 'create') {
                 $ownBefore = tableCount(

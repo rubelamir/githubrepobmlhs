@@ -501,9 +501,20 @@ function stampSubjectsWithClassPassMode(PDO $db, int $classId, array $subjects):
     $class = $rows[0] ?? ['class_name' => '', 'class_name_ban' => ''];
     $combined = academicClassUsesCombinedMcqCqPass($class);
     foreach ($subjects as &$subject) {
+        if (!is_array($subject)) {
+            continue;
+        }
+        if (function_exists('normalizeInformationTechnologySubject')) {
+            $subject = normalizeInformationTechnologySubject($subject);
+        }
         $subject['class_name'] = (string) ($class['class_name'] ?? '');
         $subject['class_name_ban'] = (string) ($class['class_name_ban'] ?? '');
-        $subject['combined_mcq_cq_pass'] = $combined;
+        // ICT is MCQ-only: never use junior combined MCQ+CQ pass mode for it.
+        if (function_exists('subjectIsInformationTechnologyPaper') && subjectIsInformationTechnologyPaper($subject)) {
+            $subject['combined_mcq_cq_pass'] = false;
+        } else {
+            $subject['combined_mcq_cq_pass'] = $combined;
+        }
     }
     unset($subject);
 

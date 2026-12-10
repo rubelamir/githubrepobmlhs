@@ -84,6 +84,22 @@ assertSameValue('mcq-only 7 fails', subjectPaperGrade($mcqOnly, 7, null, null), 
 assertSameValue('mcq-only 8 passes as D', subjectPaperGrade($mcqOnly, 8, null, null), 'D');
 assertSameValue('mcq-only 20 is A+', subjectPaperGrade($mcqOnly, 20, null, null), 'A+');
 
+$ictLive = normalizeInformationTechnologySubject([
+    'subject_name_ban' => 'তথ্যপ্রযুক্তি',
+    'subject_name' => 'ICT',
+    'has_mcq' => 1,
+    'has_cq' => 1,
+    'has_practical' => 1,
+    'full_marks' => 100,
+    'pass_marks' => 33,
+    'combined_mcq_cq_pass' => true,
+]);
+$ictLive['combined_mcq_cq_pass'] = false;
+assertSameValue('normalized ICT ignores CQ column', (int) $ictLive['has_cq'], 0);
+assertSameValue('ICT MCQ 8 is pass/D', subjectPaperGrade($ictLive, 8, 50, 20), 'D');
+assertSameValue('ICT MCQ 7 is F', subjectPaperGrade($ictLive, 7, null, null), 'F');
+assertSameValue('ICT MCQ 13 is B', subjectPaperGrade($ictLive, 13, null, null), 'B');
+
 $bands = [
     [80, 'A+'], [79, 'A'], [70, 'A'], [69, 'A-'], [60, 'A-'],
     [59, 'B'], [50, 'B'], [49, 'C'], [40, 'C'], [39, 'D'], [33, 'D'], [32, 'F'],

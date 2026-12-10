@@ -100,7 +100,7 @@ function subjectIsInformationTechnologyPaper(array $subject): bool
     return false;
 }
 
-/** School ICT papers: MCQ only, full 25, pass 8. */
+/** School ICT papers: MCQ only, full 25, pass 8 (~33%). */
 function ictMcqOnlyFullMarks(): int
 {
     return 25;
@@ -112,52 +112,52 @@ function ictMcqOnlyPassMarks(): int
 }
 
 /**
- * Classes 6–10 ICT is MCQ-only (full 25): clear CQ/practical on existing sheets.
+ * Force ICT / তথ্যপ্রযুক্তি to MCQ-only with full 25 / pass 8 in memory.
+ *
+ * @param array<string, mixed> $subject
+ * @return array<string, mixed>
+ */
+function normalizeInformationTechnologySubject(array $subject): array
+{
+    if (!subjectIsInformationTechnologyPaper($subject)) {
+        return $subject;
+    }
+    $subject['has_mcq'] = 1;
+    $subject['has_cq'] = 0;
+    $subject['has_practical'] = 0;
+    $subject['full_marks'] = ictMcqOnlyFullMarks();
+    $subject['pass_marks'] = ictMcqOnlyPassMarks();
+
+    return $subject;
+}
+
+function informationTechnologySubjectNeedsPersist(array $subject): bool
+{
+    if (!subjectIsInformationTechnologyPaper($subject)) {
+        return false;
+    }
+
+    return (int) ($subject['has_mcq'] ?? 0) !== 1
+        || (int) ($subject['has_cq'] ?? 0) !== 0
+        || (int) ($subject['has_practical'] ?? 0) !== 0
+        || (int) ($subject['full_marks'] ?? 0) !== ictMcqOnlyFullMarks()
+        || (int) ($subject['pass_marks'] ?? 0) !== ictMcqOnlyPassMarks();
+}
+
+/**
+ * Persist ICT MCQ-only policy for every matching class_subjects row.
+ * Safe to call repeatedly; only mismatched rows are updated.
  */
 function ensureIctMcqOnlySubjects(PDO $db): void
 {
-    if (
-        !tableExists($db, 'class_subjects')
-        || !tableExists($db, 'cls')
-        || (function_exists('schemaMigrationApplied') && schemaMigrationApplied($db, 'ict_mcq_only_6_to_10_v1'))
-    ) {
+    if (!tableExists($db, 'class_subjects')) {
         return;
     }
 
-    $classIds = [];
-    foreach (fetchRows($db, 'SELECT id, class_name, class_name_ban FROM cls') as $class) {
-        if (!is_array($class)) {
-            continue;
-        }
-        if (!sscIsJuniorClass($class) && !sscIsSecondaryClass($class)) {
-            continue;
-        }
-        $id = (int) ($class['id'] ?? 0);
-        if ($id > 0) {
-            $classIds[] = $id;
-        }
-    }
-    if ($classIds === []) {
-        if (function_exists('recordSchemaMigration')) {
-            recordSchemaMigration($db, 'ict_mcq_only_6_to_10_v1');
-        }
-
-        return;
-    }
-
-    $placeholders = [];
-    $params = [];
-    foreach ($classIds as $index => $classId) {
-        $key = 'ict_cls_' . $index;
-        $placeholders[] = ':' . $key;
-        $params[$key] = $classId;
-    }
     $subjects = fetchRows(
         $db,
         'SELECT id, subject_name, subject_name_ban, has_mcq, has_cq, has_practical, full_marks, pass_marks
-         FROM class_subjects
-         WHERE class_id IN (' . implode(', ', $placeholders) . ')',
-        $params
+         FROM class_subjects'
     );
     $update = $db->prepare(
         'UPDATE class_subjects
@@ -166,7 +166,7 @@ function ensureIctMcqOnlySubjects(PDO $db): void
          WHERE id = :id'
     );
     foreach ($subjects as $subject) {
-        if (!is_array($subject) || !subjectIsInformationTechnologyPaper($subject)) {
+        if (!is_array($subject) || !informationTechnologySubjectNeedsPersist($subject)) {
             continue;
         }
         $update->execute([
@@ -174,10 +174,6 @@ function ensureIctMcqOnlySubjects(PDO $db): void
             'full_marks' => ictMcqOnlyFullMarks(),
             'pass_marks' => ictMcqOnlyPassMarks(),
         ]);
-    }
-
-    if (function_exists('recordSchemaMigration')) {
-        recordSchemaMigration($db, 'ict_mcq_only_6_to_10_v1');
     }
 }
 
