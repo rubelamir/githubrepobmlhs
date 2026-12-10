@@ -11,6 +11,7 @@ require_once dirname(__DIR__, 2) . '/shared/sms.php';
 require_once dirname(__DIR__, 2) . '/shared/admission-otp.php';
 require_once dirname(__DIR__, 2) . '/shared/download-lock.php';
 require_once dirname(__DIR__, 2) . '/shared/error-pages.php';
+require_once __DIR__ . '/marksheet-sheet-css.php';
 
 function publicDatabase(): PDO
 {

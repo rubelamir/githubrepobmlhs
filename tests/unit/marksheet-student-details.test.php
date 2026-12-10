@@ -35,11 +35,14 @@ $check(marksheetBilingualHtml('', '') === '—', 'missing bilingual value shows 
 
 $content = (string) file_get_contents($root . '/bmlhs/marksheet-content.php');
 $css = (string) file_get_contents($root . '/bmlhs/css/school-theme.css');
+$sheetCss = (string) file_get_contents($root . '/bmlhs/includes/marksheet-sheet-css.php');
 
 $check(str_contains($content, 'marksheet-pdf-header'), 'web marksheet reuses PDF header markup');
 $check(str_contains($content, 'marksheet-pdf-meta'), 'web marksheet reuses PDF identity markup');
 $check(str_contains($content, 'marksheet-pdf-summary'), 'web marksheet reuses PDF summary markup');
 $check(str_contains($content, 'marksheet-pdf-grade-scale'), 'web marksheet reuses PDF grade-scale markup');
+$check(str_contains($content, 'marksheetBrowserPrintCss'), 'web marksheet injects shared browser print CSS');
+$check(str_contains($content, 'marksheet-pdf-grade-pill'), 'web marksheet uses PDF grade pill markup');
 $check(!str_contains($content, 'school-marksheet-head'), 'legacy print-only header markup is removed');
 $check(!str_contains($content, 'ms-field'), 'legacy div field markup is removed');
 
@@ -61,40 +64,37 @@ $check(str_contains($content, 'marksheetBilingualHtml'), 'marksheet renders Bang
 $check(str_contains($content, 'formatMarksheetStudentAddress'), 'marksheet builds address from student fields');
 
 $check(
-    str_contains($css, 'Same markup + styling as PDF download.')
-    && str_contains($css, 'display: table-cell !important')
-    && str_contains($css, 'background: #e4efe9 !important'),
-    'print CSS forces the same PDF table layout'
+    str_contains($sheetCss, 'function marksheetSheetCss')
+    && str_contains($sheetCss, 'function marksheetBrowserPrintCss')
+    && str_contains($sheetCss, 'Hind Siliguri')
+    && str_contains($sheetCss, 'visibility: hidden'),
+    'shared CSS keeps PDF and browser print design identical'
 );
 $check(
     str_contains($css, '@media screen and (max-width: 767px)')
     && str_contains($css, '.school-marksheet .marksheet-pdf-meta-row.is-placement td'),
     'mobile stacking is screen-only so print keeps PDF columns'
 );
-$check(
-    str_contains($css, 'Do not lock the whole sheet with break-inside:avoid')
-    && str_contains($css, 'page-break-inside: auto'),
-    'print CSS does not blank tall marksheets with break-inside avoid'
-);
 
 $site = (string) file_get_contents($root . '/bmlhs/includes/site.php');
 $check(str_contains($site, 'function enrichStudentForMarksheet'), 'selected students are enriched for marksheet identity');
+$check(str_contains($site, 'marksheet-sheet-css.php'), 'site loads shared marksheet sheet CSS helpers');
 
 $result = (string) file_get_contents($root . '/bmlhs/result.php');
 $pdf = (string) file_get_contents($root . '/bmlhs/marksheet-pdf.php');
-$printBridge = (string) file_get_contents($root . '/bmlhs/marksheet-print.php');
 $check(str_contains($result, 'enrichStudentForMarksheet'), 'result page enriches selected student');
-$check(str_contains($result, 'marksheet-print.php'), 'result print button opens the PDF print bridge');
-$check(!str_contains($result, 'onclick="window.print()"'), 'result print no longer uses page window.print');
+$check(str_contains($result, 'onclick="window.print()"'), 'result print uses browser window.print');
+$check(!str_contains($result, 'marksheet-print.php'), 'result print no longer routes through PDF bridge');
 $check(str_contains($pdf, 'enrichStudentForMarksheet'), 'PDF marksheet enriches selected student');
 $check(str_contains($pdf, 'SetAutoPageBreak(false'), 'PDF marksheet stays on one page');
-$check(
-    str_contains($pdf, "Destination::INLINE")
-    && str_contains($pdf, "(\$_GET['inline'] ?? '') === '1'"),
-    'PDF endpoint can serve inline for print'
-);
-$check(str_contains($printBridge, 'createObjectURL'), 'print bridge prints the PDF blob');
-$check(str_contains($printBridge, 'marksheet-pdf.php'), 'print bridge loads marksheet-pdf');
+$check(str_contains($pdf, 'marksheetSheetCss()'), 'PDF uses shared marksheet sheet CSS');
+$check(!is_file($root . '/bmlhs/marksheet-print.php'), 'PDF print bridge page is removed');
+
+$sharedCss = marksheetSheetCss();
+$browserCss = marksheetBrowserPrintCss();
+$check(str_contains($sharedCss, '.marksheet-pdf-meta-row.is-placement td'), 'shared PDF CSS includes identity row widths');
+$check(str_contains($browserCss, 'marksheet-pdf-meta-row.is-placement td'), 'browser print CSS includes identity row widths');
+$check(str_contains($browserCss, 'fonts/hind-siliguri-700.woff2'), 'browser print loads Hind Siliguri like PDF');
 
 if ($failed > 0) {
     fwrite(STDERR, $failed . ' failure(s)' . PHP_EOL);

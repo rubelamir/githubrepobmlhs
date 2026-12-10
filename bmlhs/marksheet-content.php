@@ -9,7 +9,9 @@ $marksheetAddressDisplay = $marksheetAddress !== '' ? $marksheetAddress : '—';
 $marksheetBirthDisplay = $marksheetBirth !== '' ? $marksheetBirth : '—';
 $marksheetSectionDisplay = $marksheetHasSection ? $marksheetSectionLabel : '—';
 $isMarksheetPdf = !empty($marksheetPdf);
-?>
+if (!$isMarksheetPdf): ?>
+<style media="print"><?= marksheetBrowserPrintCss() ?></style>
+<?php endif; ?>
 <article class="school-marksheet school-detailed-marksheet" id="printDiv">
     <table class="marksheet-pdf-header">
         <tr>
@@ -88,7 +90,7 @@ $isMarksheetPdf = !empty($marksheetPdf);
             <td><span>ফলাফল</span><br><strong class="<?= h($sheetResultClass) ?>"><?= h($sheetResultLabel) ?></strong></td>
             <td><span>মোট নম্বর</span><br><strong><?= h(bnDigits((string) (int) round((float) $sheet['total']))) ?> / <?= h(bnDigits((string) (int) round((float) $sheet['full_total']))) ?></strong></td>
             <td><span>জিপিএ</span><br><strong><?= h($sheetGpaLabel) ?></strong></td>
-            <td><span>গ্রেড</span><br><?php if ($isMarksheetPdf): ?><table class="marksheet-pdf-grade-pill"><tr><td class="<?= $sheetIncomplete ? '' : resultGradeClass($sheetLetter) ?>"><?= h($sheetLetter) ?></td></tr></table><?php else: ?><span class="school-grade-pill <?= $sheetIncomplete ? '' : resultGradeClass($sheetLetter) ?>"><?= h($sheetLetter) ?></span><?php endif; ?></td>
+            <td><span>গ্রেড</span><br><table class="marksheet-pdf-grade-pill"><tr><td class="<?= $sheetIncomplete ? '' : resultGradeClass($sheetLetter) ?>"><?= h($sheetLetter) ?></td></tr></table></td>
             <td><span>মেধাক্রম</span><br><strong><?= h($sheetRankLabel) ?></strong></td>
         </tr>
     </table>
@@ -124,7 +126,7 @@ $isMarksheetPdf = !empty($marksheetPdf);
                         <td data-label="CQ"><?= ((int) ($subject['has_cq'] ?? 1) === 1) ? ($paper['cq'] === null || $paper['cq'] === '' ? '—' : h(bnDigits(formatMarkValue($paper['cq'])))) : '—' ?></td>
                         <td data-label="Pr"><?= ((int) ($subject['has_practical'] ?? 0) === 1) ? ($paper['practical'] === null || $paper['practical'] === '' ? '—' : h(bnDigits(formatMarkValue($paper['practical'])))) : '—' ?></td>
                         <td data-label="প্রাপ্ত নম্বর"><?= h(bnDigits((string) (int) round((float) $paper['total']))) ?></td>
-                        <td data-label="গ্রেড"><?php if ($isMarksheetPdf): ?><table class="marksheet-pdf-grade-pill"><tr><td class="<?= resultGradeClass((string) $paper['grade']) ?>"><?= h((string) $paper['grade']) ?></td></tr></table><?php else: ?><span class="school-grade-pill <?= resultGradeClass((string) $paper['grade']) ?>"><?= h((string) $paper['grade']) ?></span><?php endif; ?></td>
+                        <td data-label="গ্রেড"><table class="marksheet-pdf-grade-pill"><tr><td class="<?= resultGradeClass((string) $paper['grade']) ?>"><?= h((string) $paper['grade']) ?></td></tr></table></td>
                         <td data-label="জিপি"><?= h(bnDigits(number_format(gradePoint((string) $paper['grade']), 2))) ?></td>
                     </tr>
                 <?php endforeach; ?>
