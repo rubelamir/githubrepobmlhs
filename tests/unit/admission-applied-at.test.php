@@ -68,8 +68,14 @@ $check(
 );
 $check(
     str_contains($admission, 'admission_applied_at')
-    && str_contains($admission, 'admissionNowDhaka'),
+    && str_contains($admission, 'admissionNowDhaka')
+    && str_contains($admission, 'ensureAdmissionSerialSchema'),
     'online admission insert stamps Asia/Dhaka apply time'
+);
+$security = (string) file_get_contents(__DIR__ . '/../../bmlhs/includes/security.php');
+$check(
+    preg_match("/function preparedInsert.*?admission_applied_at/s", $security) === 1,
+    'preparedInsert allowlist includes admission_applied_at'
 );
 $check(
     str_contains($serial, 'admission_applied_at')
