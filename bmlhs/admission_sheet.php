@@ -185,7 +185,7 @@ $pdfFile = ($isAdmitted ? 'student-profile-' : 'admission-form-') . $pdfFile . '
                     <?php if ($appliedAtLabel !== ''): ?>
                         <div class="adm-a4-applied">আবেদনের সময়: <?= h($appliedAtLabel) ?></div>
                     <?php endif; ?>
-                    <div>মুদ্রণ: <?= h(english_to_bengali(date('d-m-Y'))) ?></div>
+                    <div>মুদ্রণ: <?= h(admissionDateTimeBn(admissionNowDhaka())) ?></div>
                 </div>
                 <?php if ($showHeadSeal): ?>
                 <?php require_once dirname(__DIR__) . '/shared/head-seal.php'; $headSignSrc = headTeacherSignatureSrc(); echo headTeacherSealFitScript(); ?>
