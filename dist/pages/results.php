@@ -32,7 +32,10 @@ $examId = (int) ($_GET['exam'] ?? 0);
 $classId = (int) ($_GET['cls'] ?? 0);
 $sectionId = (int) ($_GET['sections'] ?? 0);
 $subjectId = (int) ($_GET['subject_id'] ?? 0);
-$sessionYear = trim((string) ($_GET['session_year'] ?? date('Y')));
+$sessionYear = normalizeSessionYear((string) ($_GET['session_year'] ?? date('Y')));
+if ($sessionYear === '') {
+    $sessionYear = date('Y');
+}
 $sections = $classId > 0 ? schoolSections($db, $classId) : [];
 $sectionId = studentFilterSectionId($sections, $classId, $sectionId);
 $filterNotice = isset($_GET['cls']) ? studentFilterSelectionNotice($sections, $classId, $sectionId) : '';
@@ -274,7 +277,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $classId = (int) ($_POST['cls'] ?? 0);
     $sectionId = (int) ($_POST['sections'] ?? 0);
     $subjectId = (int) ($_POST['subject_id'] ?? 0);
-    $sessionYear = trim((string) ($_POST['session_year'] ?? ''));
+    $sessionYear = normalizeSessionYear((string) ($_POST['session_year'] ?? ''));
     $q = http_build_query([
         'exam' => $examId,
         'cls' => $classId,
@@ -866,7 +869,9 @@ include __DIR__ . '/../includes/layout-head.php';
                           ?>
                           <tr data-mark-row data-roll="<?= h($rollLabel) ?>">
                             <td><?= h($rollLabel) ?></td>
-                            <td><?= h((string) $student['name_ban']) ?></td>
+                            <td><?= h(trim((string) ($student['name_ban'] ?? '')) !== ''
+                                ? (string) $student['name_ban']
+                                : (string) ($student['name_eng'] ?? '')) ?></td>
                             <?php if ((int) $selectedSubject['has_mcq'] === 1): ?>
                               <td>
                                 <?php if ($canEditMarks): ?>

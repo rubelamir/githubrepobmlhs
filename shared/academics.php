@@ -4,6 +4,132 @@ declare(strict_types=1);
 require_once __DIR__ . '/subject-roster.php';
 
 /**
+ * Session years may be stored as ASCII or Bangla digits. Normalize for compares.
+ * Does not require school.php so unit tests that stub DB helpers can still load academics.
+ */
+function normalizeSessionYear(string $sessionYear): string
+{
+    $sessionYear = trim($sessionYear);
+    if (function_exists('asciiDigits')) {
+        return asciiDigits($sessionYear);
+    }
+
+    return str_replace(
+        ['০', '১', '২', '৩', '৪', '৫', '৬', '৭', '৮', '৯'],
+        ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9'],
+        $sessionYear
+    );
+}
+
+/**
+ * SQL fragment that matches a session_year column in either digit script.
+ *
+ * @return array{0: string, 1: array<string, string>}
+ */
+function sessionYearMatchSql(string $columnSql, string $sessionYear, string $paramPrefix = 'session_year'): array
+{
+    $ascii = normalizeSessionYear($sessionYear);
+    if ($ascii === '') {
+        return ['1 = 0', []];
+    }
+    $bangla = function_exists('bnDigits')
+        ? bnDigits($ascii)
+        : str_replace(
+            ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9'],
+            ['০', '১', '২', '৩', '৪', '৫', '৬', '৭', '৮', '৯'],
+            $ascii
+        );
+    if ($bangla === $ascii) {
+        return [$columnSql . ' = :' . $paramPrefix, [$paramPrefix => $ascii]];
+    }
+
+    return [
+        '(' . $columnSql . ' = :' . $paramPrefix
+        . ' OR ' . $columnSql . ' = :' . $paramPrefix . '_bn)',
+        [
+            $paramPrefix => $ascii,
+            $paramPrefix . '_bn' => $bangla,
+        ],
+    ];
+}
+
+/**
+ * Keep historical roster rows only when the student's current session has moved on
+ * (promotion / prior year). Same-session enrollments belong to current placement only,
+ * so transfers within 2026 do not pollute Mark Entry for the old section.
+ *
+ * @param list<array<string, mixed>> $historical
+ * @return list<array<string, mixed>>
+ */
+function filterHistoricalStudentsForCurrentSession(
+    PDO $db,
+    array $historical,
+    string $sessionYear
+): array {
+    if ($historical === [] || !tableExists($db, 'students_info')) {
+        return [];
+    }
+
+    $ids = [];
+    foreach ($historical as $row) {
+        if (!is_array($row)) {
+            continue;
+        }
+        $id = (int) ($row['id'] ?? 0);
+        if ($id > 0) {
+            $ids[$id] = true;
+        }
+    }
+    if ($ids === []) {
+        return [];
+    }
+
+    $placeholders = [];
+    $params = [];
+    $index = 0;
+    foreach (array_keys($ids) as $id) {
+        $key = 'hist_sid_' . $index;
+        $placeholders[] = ':' . $key;
+        $params[$key] = $id;
+        $index++;
+    }
+    $placementRows = fetchRows(
+        $db,
+        'SELECT id, session_year FROM students_info WHERE id IN (' . implode(', ', $placeholders) . ')',
+        $params
+    );
+    $currentSessionById = [];
+    foreach ($placementRows as $placement) {
+        if (!is_array($placement)) {
+            continue;
+        }
+        $currentSessionById[(int) ($placement['id'] ?? 0)] = normalizeSessionYear(
+            (string) ($placement['session_year'] ?? '')
+        );
+    }
+
+    $requestedSession = normalizeSessionYear($sessionYear);
+    $kept = [];
+    foreach ($historical as $row) {
+        if (!is_array($row)) {
+            continue;
+        }
+        $id = (int) ($row['id'] ?? 0);
+        if ($id < 1) {
+            continue;
+        }
+        $currentSession = $currentSessionById[$id] ?? '';
+        // Still on this academic year → list via students_info current placement only.
+        if ($currentSession !== '' && $currentSession === $requestedSession) {
+            continue;
+        }
+        $kept[] = $row;
+    }
+
+    return $kept;
+}
+
+/**
  * Gives every class a sort order once, so the academic sequence no longer has
  * to be hardcoded. `cls.id` cannot be trusted: class Five was added after the
  * others and carries the highest id.
@@ -956,17 +1082,20 @@ function mergeClassSectionStudentsForSession(array $current, array $historical):
 
 function classSectionStudents(PDO $db, int $classId, int $sectionId, string $sessionYear): array
 {
+    $sessionYear = normalizeSessionYear($sessionYear);
     if ($classId < 1 || $sessionYear === '' || !tableExists($db, 'students_info')) {
         return [];
     }
     $religion = columnExists($db, 'students_info', 'religion') ? ', s.religion' : '';
+    [$sessionSql, $sessionParams] = sessionYearMatchSql('s.session_year', $sessionYear);
     $sql = 'SELECT s.id, s.name_ban, s.name_eng, s.cls_roll, s.student_pic, s.sections' . $religion . '
             FROM students_info s' . studentsListJoinSql() . '
-            WHERE s.status = 1 AND s.cls = :cls AND s.session_year = :session_year';
-    $params = ['cls' => $classId, 'session_year' => $sessionYear];
+            WHERE s.status = 1 AND s.cls = :cls AND ' . $sessionSql;
+    $params = array_merge(['cls' => $classId], $sessionParams);
     if ($sectionId > 0) {
-        $sql .= ' AND s.sections = :sections';
-        $params['sections'] = (string) $sectionId;
+        // sections is historically a string column; compare as unsigned ids.
+        $sql .= ' AND CAST(s.sections AS UNSIGNED) = :sections';
+        $params['sections'] = $sectionId;
     }
     $sql .= ' ORDER BY ' . studentsListOrderSql();
     $current = fetchRows($db, $sql, $params);
@@ -978,13 +1107,15 @@ function classSectionStudents(PDO $db, int $classId, int $sectionId, string $ses
 
     $historical = [];
     if (tableExists($db, 'student_enrollments')) {
+        [$enrollSessionSql, $enrollSessionParams] = sessionYearMatchSql('e.session_year', $sessionYear);
         $enrollSql = 'SELECT s.id, s.name_ban, s.name_eng, e.cls_roll, s.student_pic, e.section_id AS sections'
             . $religion . ', e.enrollment_status
             FROM student_enrollments e
             INNER JOIN students_info s ON s.id = e.student_id
-            WHERE e.class_id = :cls AND e.session_year = :session_year
-              AND TRIM(e.cls_roll) <> \'\'';
-        $enrollParams = ['cls' => $classId, 'session_year' => $sessionYear];
+            WHERE e.class_id = :cls AND ' . $enrollSessionSql . '
+              AND TRIM(e.cls_roll) <> \'\'
+              AND e.enrollment_status IN (\'active\', \'completed\')';
+        $enrollParams = array_merge(['cls' => $classId], $enrollSessionParams);
         if ($sectionId > 0) {
             $enrollSql .= ' AND e.section_id = :sections';
             $enrollParams['sections'] = $sectionId;
@@ -1002,12 +1133,13 @@ function classSectionStudents(PDO $db, int $classId, int $sectionId, string $ses
 
     // Marks-only fallback when enrollment rows were never written (legacy years).
     if ($historical === [] && tableExists($db, 'student_marks')) {
+        [$marksSessionSql, $marksSessionParams] = sessionYearMatchSql('m.session_year', $sessionYear);
         $marksSql = 'SELECT DISTINCT m.student_id, m.cls_roll, m.section_id
                      FROM student_marks m
-                     WHERE m.class_id = :cls AND m.session_year = :session_year
+                     WHERE m.class_id = :cls AND ' . $marksSessionSql . '
                        AND m.student_id IS NOT NULL AND m.student_id > 0
                        AND TRIM(m.cls_roll) <> \'\'';
-        $marksParams = ['cls' => $classId, 'session_year' => $sessionYear];
+        $marksParams = array_merge(['cls' => $classId], $marksSessionParams);
         if ($sectionId > 0) {
             $marksSql .= ' AND m.section_id = :sections';
             $marksParams['sections'] = $sectionId;
@@ -1033,6 +1165,8 @@ function classSectionStudents(PDO $db, int $classId, int $sectionId, string $ses
             $historical[] = $row;
         }
     }
+
+    $historical = filterHistoricalStudentsForCurrentSession($db, $historical, $sessionYear);
 
     return mergeClassSectionStudentsForSession($current, $historical);
 }

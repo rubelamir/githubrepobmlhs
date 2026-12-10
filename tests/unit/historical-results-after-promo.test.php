@@ -59,12 +59,34 @@ $check(
     'past session lists promoted students under their old rolls'
 );
 
+$check(
+    normalizeSessionYear(' ২০২৬ ') === '2026'
+    && normalizeSessionYear('2026') === '2026',
+    'session years normalize Bangla digits to ASCII'
+);
+[$sessionSql, $sessionParams] = sessionYearMatchSql('s.session_year', '২০২৬');
+$check(
+    str_contains($sessionSql, 's.session_year = :session_year')
+    && str_contains($sessionSql, 's.session_year = :session_year_bn')
+    && ($sessionParams['session_year'] ?? '') === '2026'
+    && ($sessionParams['session_year_bn'] ?? '') === '২০২৬',
+    'session year SQL matches both ASCII and Bangla stored values'
+);
+
 $academics = (string) file_get_contents(__DIR__ . '/../../shared/academics.php');
 $check(
     str_contains($academics, 'mergeClassSectionStudentsForSession')
     && str_contains($academics, 'student_enrollments')
-    && str_contains($academics, 'placement_source'),
-    'class lists load historical enrollments after promotion'
+    && str_contains($academics, 'placement_source')
+    && str_contains($academics, 'filterHistoricalStudentsForCurrentSession')
+    && str_contains($academics, 'CAST(s.sections AS UNSIGNED)'),
+    'class lists load historical enrollments after promotion without same-session transfers'
+);
+$resultsPage = (string) file_get_contents(__DIR__ . '/../../dist/pages/results.php');
+$check(
+    str_contains($resultsPage, 'normalizeSessionYear')
+    && str_contains($resultsPage, "student['name_eng']"),
+    'Mark Entry normalizes session year and falls back to English names'
 );
 
 $profile = (string) file_get_contents(__DIR__ . '/../../dist/pages/student-profile.php');
