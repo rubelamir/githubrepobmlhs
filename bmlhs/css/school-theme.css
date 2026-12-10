@@ -4767,6 +4767,10 @@ html.school-loading body {
   color: var(--school-muted);
   font-size: 1.02rem;
 }
+.school-marksheet .marksheet-school-address.is-plain,
+.school-marksheet .marksheet-school-meta.is-en {
+  display: none;
+}
 .school-marksheet-title {
   display: block;
   text-align: left;
@@ -4916,14 +4920,75 @@ html.school-loading body {
 .school-marksheet-failed { margin: 0.65rem 0 0; color: var(--color-danger, #b42318); }
 .school-marksheet-note { margin-top: 0.7rem; color: var(--school-muted); }
 @media screen and (max-width: 767px) {
-  .school-marksheet .marksheet-pdf-header { display: block; }
-  .school-marksheet .marksheet-pdf-header tr,
+  .school-marksheet .marksheet-pdf-header,
+  .school-marksheet .marksheet-pdf-header tbody,
+  .school-marksheet .marksheet-pdf-header tr {
+    display: flex;
+    flex-wrap: wrap;
+    width: 100%;
+    align-items: center;
+    justify-content: center;
+    gap: 0.55rem 0.75rem;
+  }
   .school-marksheet .marksheet-pdf-header td {
     display: block;
-    width: 100%;
+    width: auto;
+    padding: 0;
     text-align: center;
   }
-  .school-marksheet .marksheet-pdf-meta-row.is-placement td,
+  .school-marksheet .marksheet-pdf-logo {
+    flex: 0 0 auto;
+    order: 1;
+  }
+  .school-marksheet .marksheet-pdf-school {
+    flex: 1 1 calc(100% - 4.5rem);
+    order: 2;
+    width: auto;
+    text-align: left;
+  }
+  .school-marksheet .marksheet-pdf-photo,
+  .school-marksheet .marksheet-pdf-qr {
+    flex: 0 0 auto;
+    order: 3;
+  }
+  .school-marksheet .marksheet-pdf-photo { margin-left: auto; }
+  .school-marksheet .marksheet-pdf-qr { margin-right: auto; }
+  .school-marksheet .marksheet-pdf-header .marksheet-pdf-photo img {
+    width: 64px;
+    height: 80px;
+    object-fit: cover;
+    border-radius: 0.25rem;
+  }
+  .school-marksheet .marksheet-pdf-logo img,
+  .school-marksheet .marksheet-pdf-qr img {
+    width: 56px;
+    height: 56px;
+  }
+  .school-marksheet .marksheet-school-address.is-labeled,
+  .school-marksheet .marksheet-school-meta.is-bn {
+    display: none;
+  }
+  .school-marksheet .marksheet-school-address.is-plain,
+  .school-marksheet .marksheet-school-meta.is-en {
+    display: block;
+  }
+
+  .school-marksheet .marksheet-pdf-meta-row.is-placement,
+  .school-marksheet .marksheet-pdf-meta-row.is-placement tbody,
+  .school-marksheet .marksheet-pdf-meta-row.is-placement tr,
+  .school-marksheet .marksheet-pdf-summary,
+  .school-marksheet .marksheet-pdf-summary tbody,
+  .school-marksheet .marksheet-pdf-summary tr {
+    display: flex;
+    flex-wrap: wrap;
+    width: 100%;
+    gap: 0.4rem;
+  }
+  .school-marksheet .marksheet-pdf-meta-row.is-placement td {
+    display: block;
+    width: calc(50% - 0.2rem) !important;
+    box-sizing: border-box;
+  }
   .school-marksheet .marksheet-pdf-meta-row.is-names td,
   .school-marksheet .marksheet-pdf-meta-row.is-contact td {
     display: block;
@@ -4931,7 +4996,16 @@ html.school-loading body {
   }
   .school-marksheet .marksheet-pdf-summary td {
     display: block;
-    width: 100%;
+    box-sizing: border-box;
+  }
+  .school-marksheet .marksheet-pdf-summary td.is-result,
+  .school-marksheet .marksheet-pdf-summary td.is-total {
+    width: calc(50% - 0.2rem);
+  }
+  .school-marksheet .marksheet-pdf-summary td.is-gpa,
+  .school-marksheet .marksheet-pdf-summary td.is-grade,
+  .school-marksheet .marksheet-pdf-summary td.is-rank {
+    width: calc(33.333% - 0.27rem);
   }
   .school-marksheet-title { text-align: left; }
 }
@@ -7691,14 +7765,16 @@ body.school-site {
 /* Mobile screen view of the result list and marksheet (print and PDF untouched). */
 @media screen and (max-width: 767px) {
   .school-marksheet { padding: 0.8rem 0.65rem 1rem; }
-  .school-marksheet .marksheet-pdf-logo img,
-  .school-marksheet .marksheet-pdf-qr img { width: 52px; height: 52px; }
   .school-marksheet .marksheet-pdf-school h1 { font-size: 1.1rem; }
   .school-marksheet .marksheet-pdf-school p { font-size: 0.78rem; overflow-wrap: anywhere; }
   .school-marksheet-title { padding: 0.5rem 0.65rem; }
   .school-marksheet-title h2 { font-size: 1.05rem; }
   .school-marksheet .ms-label { font-size: 0.66rem; }
   .school-marksheet .ms-value { font-size: 0.84rem; overflow-wrap: anywhere; }
+  .school-marksheet .marksheet-pdf-meta-row.is-placement td,
+  .school-marksheet .marksheet-pdf-summary td {
+    min-height: 3.1rem;
+  }
   .school-site .school-marksheet .table-responsive table.school-marksheet-table { min-width: 0; }
   .school-marksheet .table-responsive { overflow-x: visible; }
   .school-marksheet-table { font-size: 0.7rem; }

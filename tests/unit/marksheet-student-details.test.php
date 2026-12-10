@@ -122,8 +122,42 @@ $check(
 );
 $check(
     str_contains($css, '@media screen and (max-width: 767px)')
-    && str_contains($css, '.school-marksheet .marksheet-pdf-meta-row.is-placement td'),
-    'mobile stacking is screen-only so print keeps PDF columns'
+    && str_contains($css, 'margin-left: auto')
+    && str_contains($css, 'margin-right: auto')
+    && str_contains($css, 'marksheet-school-address.is-plain')
+    && str_contains($css, 'marksheet-school-meta.is-en')
+    && str_contains($css, 'td.is-result')
+    && str_contains($css, 'td.is-gpa'),
+    'mobile screen centers photo/QR and swaps plain English school meta'
+);
+$check(
+    str_contains($content, 'marksheet-school-address is-labeled')
+    && str_contains($content, 'marksheet-school-address is-plain')
+    && str_contains($content, 'schoolPlainAddress')
+    && str_contains($content, 'marksheet-school-meta is-bn')
+    && str_contains($content, 'marksheet-school-meta is-en')
+    && str_contains($content, 'EIIN:')
+    && str_contains($content, 'Mobile:')
+    && !str_contains($content, 'is-en">ইআইআইএন'),
+    'mobile school pad keeps plain address plus English EIIN/Mobile without email'
+);
+$check(
+    str_contains($sheetCss, 'marksheet-school-address.is-plain')
+    && str_contains($sheetCss, 'marksheet-school-meta.is-en'),
+    'print/PDF sheet CSS hides mobile-only school pad variants'
+);
+$check(
+    schoolPlainAddress('ডাকঘর: ভবানীগঞ্জ, উপজেলা: লক্ষ্মীপুর সদর, জেলা: লক্ষ্মীপুর।')
+    === 'ভবানীগঞ্জ, লক্ষ্মীপুর সদর, লক্ষ্মীপুর।',
+    'schoolPlainAddress strips ডাকঘর/উপজেলা/জেলা labels'
+);
+$check(
+    str_contains($content, 'class="is-result"')
+    && str_contains($content, 'class="is-total"')
+    && str_contains($content, 'class="is-gpa"')
+    && str_contains($content, 'class="is-grade"')
+    && str_contains($content, 'class="is-rank"'),
+    'summary cells expose mobile row grouping classes'
 );
 
 $site = (string) file_get_contents($root . '/bmlhs/includes/site.php');

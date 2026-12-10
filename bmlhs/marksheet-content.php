@@ -16,8 +16,10 @@ $isMarksheetPdf = !empty($marksheetPdf);
             <td class="marksheet-pdf-logo"><img src="<?= h($marksheetLogo) ?>" width="68" height="68" style="width:15mm;height:15mm" alt=""></td>
             <td class="marksheet-pdf-school">
                 <h1><?= h((string) $school['school_name_bn']) ?></h1>
-                <p><?= h((string) $school['address']) ?></p>
-                <p>ইআইআইএন: <?= h(bnDigits((string) $school['eiin'])) ?> · মোবাইল: <?= h((string) ($school['mobile'] ?? '')) ?> · ইমেইল: <?= h((string) ($school['email'] ?? '')) ?></p>
+                <p class="marksheet-school-address is-labeled"><?= h((string) $school['address']) ?></p>
+                <p class="marksheet-school-address is-plain"><?= h(schoolPlainAddress((string) ($school['address'] ?? ''))) ?></p>
+                <p class="marksheet-school-meta is-bn">ইআইআইএন: <?= h(bnDigits((string) $school['eiin'])) ?> · মোবাইল: <?= h((string) ($school['mobile'] ?? '')) ?> · ইমেইল: <?= h((string) ($school['email'] ?? '')) ?></p>
+                <p class="marksheet-school-meta is-en">EIIN: <?= h((string) ($school['eiin'] ?? '')) ?> · Mobile: <?= h((string) ($school['mobile'] ?? '')) ?></p>
             </td>
             <td class="marksheet-pdf-photo"><img src="<?= h($photo) ?>" width="70" height="88" style="width:16mm;height:20mm" alt=""></td>
             <td class="marksheet-pdf-qr"><?php if ($marksheetQr !== ''): ?><img src="<?= h($marksheetQr) ?>" width="68" height="68" style="width:15mm;height:15mm" alt="মার্কশিট যাচাইয়ের QR কোড"><?php endif; ?></td>
@@ -85,11 +87,11 @@ $isMarksheetPdf = !empty($marksheetPdf);
     ?>
     <table class="marksheet-pdf-summary">
         <tr>
-            <td><div class="ms-label">ফলাফল</div><div class="ms-value <?= h($sheetResultClass) ?>"><?= h($sheetResultLabel) ?></div></td>
-            <td><div class="ms-label">মোট নম্বর</div><div class="ms-value"><?= h(bnDigits((string) (int) round((float) $sheet['total']))) ?> / <?= h(bnDigits((string) (int) round((float) $sheet['full_total']))) ?></div></td>
-            <td><div class="ms-label">জিপিএ</div><div class="ms-value"><?= h($sheetGpaLabel) ?></div></td>
-            <td><div class="ms-label">গ্রেড</div><div class="ms-value"><table class="marksheet-pdf-grade-pill"><tr><td class="<?= $sheetIncomplete ? '' : resultGradeClass($sheetLetter) ?>"><?= h($sheetLetter) ?></td></tr></table></div></td>
-            <td><div class="ms-label">মেধাক্রম</div><div class="ms-value"><?= h($sheetRankLabel) ?></div></td>
+            <td class="is-result"><div class="ms-label">ফলাফল</div><div class="ms-value <?= h($sheetResultClass) ?>"><?= h($sheetResultLabel) ?></div></td>
+            <td class="is-total"><div class="ms-label">মোট নম্বর</div><div class="ms-value"><?= h(bnDigits((string) (int) round((float) $sheet['total']))) ?> / <?= h(bnDigits((string) (int) round((float) $sheet['full_total']))) ?></div></td>
+            <td class="is-gpa"><div class="ms-label">জিপিএ</div><div class="ms-value"><?= h($sheetGpaLabel) ?></div></td>
+            <td class="is-grade"><div class="ms-label">গ্রেড</div><div class="ms-value"><table class="marksheet-pdf-grade-pill"><tr><td class="<?= $sheetIncomplete ? '' : resultGradeClass($sheetLetter) ?>"><?= h($sheetLetter) ?></td></tr></table></div></td>
+            <td class="is-rank"><div class="ms-label">মেধাক্রম</div><div class="ms-value"><?= h($sheetRankLabel) ?></div></td>
         </tr>
     </table>
 
