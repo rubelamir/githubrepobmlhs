@@ -28,6 +28,7 @@ function ensureAdmissionSerialSchema(PDO $db): void
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4'
     );
     ensureColumn($db, 'students_info', 'admission_serial', 'INT UNSIGNED DEFAULT NULL');
+    ensureColumn($db, 'students_info', 'admission_applied_at', 'DATETIME NULL DEFAULT NULL');
     if (!schemaMigrationApplied($db, 'admission_serial_backfill_v1')) {
         backfillAdmissionSerials($db);
         recordSchemaMigration($db, 'admission_serial_backfill_v1');
@@ -36,6 +37,80 @@ function ensureAdmissionSerialSchema(PDO $db): void
         dropColumn($db, 'students_info', 'admission_gender_serial');
         $db->exec("DELETE FROM admission_serial_counters WHERE section_key LIKE 'g:%'");
         recordSchemaMigration($db, 'admission_gender_serial_removed_v1');
+    }
+    if (!schemaMigrationApplied($db, 'admission_applied_at_photo_backfill_v1')) {
+        backfillAdmissionAppliedAtFromPhotos($db);
+        recordSchemaMigration($db, 'admission_applied_at_photo_backfill_v1');
+    }
+}
+
+/** Asia/Dhaka "now" for online admission timestamps. */
+function admissionNowDhaka(): string
+{
+    return (new DateTimeImmutable('now', new DateTimeZone('Asia/Dhaka')))->format('Y-m-d H:i:s');
+}
+
+/**
+ * Print/preview label: (তারিখ: ১০-১২-২০২৬, ৯:৪০ A.M)
+ */
+function admissionAppliedAtLabel(?string $datetime): string
+{
+    $datetime = trim((string) $datetime);
+    if ($datetime === '' || str_starts_with($datetime, '0000-00-00')) {
+        return '';
+    }
+    try {
+        $dt = new DateTimeImmutable($datetime, new DateTimeZone('Asia/Dhaka'));
+    } catch (Throwable $exception) {
+        $stamp = strtotime($datetime);
+        if ($stamp === false) {
+            return '';
+        }
+        $dt = (new DateTimeImmutable('@' . $stamp))->setTimezone(new DateTimeZone('Asia/Dhaka'));
+    }
+    $ampm = $dt->format('A') === 'AM' ? 'A.M' : 'P.M';
+    $body = bnDigits($dt->format('d-m-Y, g:i')) . ' ' . $ampm;
+
+    return '(তারিখ: ' . $body . ')';
+}
+
+/** Recover apply time from student_YYYYMMDDHHmmss_*.jpg when the column was added later. */
+function admissionAppliedAtFromPhotoName(string $photo): ?string
+{
+    $base = basename(trim($photo));
+    if (!preg_match('/^student_(\d{14})_/i', $base, $match)) {
+        return null;
+    }
+    $dt = DateTimeImmutable::createFromFormat('YmdHis', $match[1], new DateTimeZone('Asia/Dhaka'));
+    if (!$dt instanceof DateTimeImmutable) {
+        return null;
+    }
+
+    return $dt->format('Y-m-d H:i:s');
+}
+
+function backfillAdmissionAppliedAtFromPhotos(PDO $db): void
+{
+    if (!columnExists($db, 'students_info', 'admission_applied_at')) {
+        return;
+    }
+    $rows = $db->query(
+        "SELECT id, student_pic FROM students_info
+         WHERE admission_applied_at IS NULL
+           AND student_pic IS NOT NULL
+           AND student_pic <> ''
+         ORDER BY id ASC"
+    )->fetchAll(PDO::FETCH_ASSOC);
+    $update = $db->prepare(
+        'UPDATE students_info SET admission_applied_at = :applied
+         WHERE id = :id AND admission_applied_at IS NULL'
+    );
+    foreach ($rows as $row) {
+        $applied = admissionAppliedAtFromPhotoName((string) ($row['student_pic'] ?? ''));
+        if ($applied === null) {
+            continue;
+        }
+        $update->execute(['applied' => $applied, 'id' => (int) $row['id']]);
     }
 }
 
@@ -94,16 +169,33 @@ function issueAdmissionSerial(PDO $db, string $sessionYear, int $cls, $section):
 function assignAdmissionSerial(PDO $db, int $studentId): void
 {
     try {
-        $statement = $db->prepare('SELECT session_year, cls, sections, admission_serial FROM students_info WHERE id = :id LIMIT 1');
+        ensureAdmissionSerialSchema($db);
+        $statement = $db->prepare(
+            'SELECT session_year, cls, sections, admission_serial, admission_applied_at, student_pic
+             FROM students_info WHERE id = :id LIMIT 1'
+        );
         $statement->execute(['id' => $studentId]);
         $row = $statement->fetch(PDO::FETCH_ASSOC);
         if (!$row || (int) $row['cls'] < 1) {
             return;
         }
+        $issuedSerial = false;
         if ($row['admission_serial'] === null) {
             $serial = issueAdmissionSerial($db, (string) $row['session_year'], (int) $row['cls'], $row['sections']);
             $db->prepare('UPDATE students_info SET admission_serial = :serial WHERE id = :id AND admission_serial IS NULL')
                 ->execute(['serial' => $serial, 'id' => $studentId]);
+            $issuedSerial = true;
+        }
+        // Only stamp apply time for brand-new serial recipients (online/staff applications).
+        if (
+            $issuedSerial
+            && (($row['admission_applied_at'] ?? null) === null || trim((string) $row['admission_applied_at']) === '')
+        ) {
+            $applied = admissionAppliedAtFromPhotoName((string) ($row['student_pic'] ?? '')) ?? admissionNowDhaka();
+            $db->prepare(
+                'UPDATE students_info SET admission_applied_at = :applied
+                 WHERE id = :id AND admission_applied_at IS NULL'
+            )->execute(['applied' => $applied, 'id' => $studentId]);
         }
     } catch (Throwable $exception) {
         error_log('admission serial: ' . $exception->getMessage());
