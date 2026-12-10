@@ -85,13 +85,13 @@ $check(
     'PDF marksheet wraps Bangla digits in the clearer Noto digit font'
 );
 $check(
-    !str_contains($content, 'ms-label">') || !preg_match('/ms-label"[^>]*>[^<]*<\/span><br>/', $content),
-    'identity labels do not use an extra line-break before values'
+    (bool) preg_match('/ms-label"[^>]*>[^<]*<\/span><br>\s*<span class="ms-value"/', $content),
+    'identity labels stack above values with a line-break for mPDF'
 );
 $check(
-    str_contains($sheetCss, 'border-spacing: .4mm')
-    && str_contains($sheetCss, 'line-height: 1.15'),
-    'shared sheet CSS keeps tighter section/cell spacing'
+    str_contains($sheetCss, 'border-spacing: .5mm')
+    && str_contains($sheetCss, 'line-height: 1.2'),
+    'shared sheet CSS keeps necessary cell padding'
 );
 $check(!str_contains($content, 'school-marksheet-head'), 'legacy print-only header markup is removed');
 $check(!str_contains($content, 'ms-field'), 'legacy div field markup is removed');
