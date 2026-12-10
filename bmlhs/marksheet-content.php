@@ -9,9 +9,7 @@ $marksheetAddressDisplay = $marksheetAddress !== '' ? $marksheetAddress : '—';
 $marksheetBirthDisplay = $marksheetBirth !== '' ? $marksheetBirth : '—';
 $marksheetSectionDisplay = $marksheetHasSection ? $marksheetSectionLabel : '—';
 $isMarksheetPdf = !empty($marksheetPdf);
-if (!$isMarksheetPdf): ?>
-<style media="print"><?= marksheetBrowserPrintCss() ?></style>
-<?php endif; ?>
+?>
 <article class="school-marksheet school-detailed-marksheet" id="printDiv">
     <table class="marksheet-pdf-header">
         <tr>
@@ -167,3 +165,77 @@ if (!$isMarksheetPdf): ?>
         <p class="school-marksheet-note mb-0"><strong>মন্তব্য:</strong> <?= h((string) $sheet['remarks']) ?></p>
     <?php endif; ?>
 </article>
+<?php if (!$isMarksheetPdf): ?>
+<script>
+window.MARKSHEET_PRINT = {
+  css: <?= json_encode(marksheetPrintDocumentCss(), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) ?>,
+  base: <?= json_encode(rtrim(publicAbsoluteUrl(''), '/') . '/', JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) ?>
+};
+function printSchoolMarksheet() {
+  var sheet = document.getElementById('printDiv');
+  if (!sheet || !window.MARKSHEET_PRINT) {
+    window.print();
+    return;
+  }
+  var existing = document.getElementById('marksheet-print-frame');
+  if (existing) {
+    existing.remove();
+  }
+  var frame = document.createElement('iframe');
+  frame.id = 'marksheet-print-frame';
+  frame.setAttribute('aria-hidden', 'true');
+  frame.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0;';
+  document.body.appendChild(frame);
+  var doc = frame.contentDocument || frame.contentWindow.document;
+  var html = '<!DOCTYPE html><html lang="bn"><head><meta charset="utf-8">'
+    + '<base href="' + String(window.MARKSHEET_PRINT.base).replace(/"/g, '&quot;') + '">'
+    + '<title>মার্কশিট প্রিন্ট</title>'
+    + '<style>' + window.MARKSHEET_PRINT.css + '</style></head><body>'
+    + sheet.outerHTML + '</body></html>';
+  doc.open();
+  doc.write(html);
+  doc.close();
+  var win = frame.contentWindow;
+  var finished = false;
+  var finish = function () {
+    if (finished) {
+      return;
+    }
+    finished = true;
+    try {
+      win.focus();
+      win.print();
+    } catch (err) {
+      window.print();
+    } finally {
+      setTimeout(function () {
+        if (frame.parentNode) {
+          frame.parentNode.removeChild(frame);
+        }
+      }, 1500);
+    }
+  };
+  var images = Array.prototype.slice.call(doc.images || []);
+  if (images.length === 0) {
+    setTimeout(finish, 50);
+    return;
+  }
+  var pending = images.length;
+  var tick = function () {
+    pending -= 1;
+    if (pending <= 0) {
+      finish();
+    }
+  };
+  images.forEach(function (img) {
+    if (img.complete) {
+      tick();
+      return;
+    }
+    img.addEventListener('load', tick);
+    img.addEventListener('error', tick);
+  });
+  setTimeout(finish, 4000);
+}
+</script>
+<?php endif; ?>
