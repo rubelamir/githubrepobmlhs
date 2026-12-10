@@ -130,6 +130,10 @@ $check(
     preg_match("/'students_info'\\s*=>\\s*\\[[^\\]]*\\breg_no\\b/s", $security) === 1,
     'preparedInsert allows reg_no for students_info'
 );
+$check(
+    preg_match("/function preparedInsert.*?\\badmission_applied_at\\b/s", $security) === 1,
+    'preparedInsert allows admission_applied_at for students_info'
+);
 
 if ($failed > 0) {
     fwrite(STDERR, $failed . " check(s) failed\n");

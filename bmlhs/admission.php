@@ -324,10 +324,16 @@ try {
 if (empty($errors)) {
 try {
 // Ensure admission_applied_at exists before insert; stamp Asia/Dhaka apply time.
-publicDatabase();
+ensureAdmissionSerialSchema(publicDatabase());
 $admissionAppliedAt = admissionNowDhaka();
+$insertFields = ['admission_token' => $admission_token, 'cls' => $cls, 'sections' => 'others', 'session_year' => $session_year, 'name_eng' => $name_eng, 'name_ban' => $name_ban, 'fname_eng' => $fname_eng, 'fname_ban' => $fname_ban, 'father_nid_no' => $father_nid_no, 'fprofession' => $fprofession, 'mprofession' => $mprofession, 'mname_eng' => $mname_eng, 'mname_ban' => $mname_ban, 'mother_nid_no' => $mother_nid_no, 'gender' => $gender, 'religion' => $religion, 'birth_date' => $birth_date, 'birth_reg_no' => $birth_reg_no, 'birth_reg_pic' => '', 'division' => $division, 'district' => $district, 'upazilla' => $upazilla, 'post_office' => $post_office, 'village' => $village, 'house_name' => $house_name, 'last_class' => $last_class, 'exam_roll' => '', 'passing_year' => $passing_year, 'scholarship_stipend_info' => 'not_applicable', 'last_school_name' => $last_school_name, 'mobile' => $mobile, 'alt_mobile' => $altMobile, 'student_pic' => $imageName, 'pass' => $pass_hash, 'status' => 0, 'reg_no' => '', 'admission_applied_at' => $admissionAppliedAt];
 // reg_no is NOT NULL (often without DEFAULT); online applications leave it blank until assigned.
-$query = preparedInsert($conn, 'students_info', ['admission_token' => $admission_token, 'cls' => $cls, 'sections' => 'others', 'session_year' => $session_year, 'name_eng' => $name_eng, 'name_ban' => $name_ban, 'fname_eng' => $fname_eng, 'fname_ban' => $fname_ban, 'father_nid_no' => $father_nid_no, 'fprofession' => $fprofession, 'mprofession' => $mprofession, 'mname_eng' => $mname_eng, 'mname_ban' => $mname_ban, 'mother_nid_no' => $mother_nid_no, 'gender' => $gender, 'religion' => $religion, 'birth_date' => $birth_date, 'birth_reg_no' => $birth_reg_no, 'birth_reg_pic' => '', 'division' => $division, 'district' => $district, 'upazilla' => $upazilla, 'post_office' => $post_office, 'village' => $village, 'house_name' => $house_name, 'last_class' => $last_class, 'exam_roll' => '', 'passing_year' => $passing_year, 'scholarship_stipend_info' => 'not_applicable', 'last_school_name' => $last_school_name, 'mobile' => $mobile, 'alt_mobile' => $altMobile, 'student_pic' => $imageName, 'pass' => $pass_hash, 'status' => 0, 'reg_no' => '', 'admission_applied_at' => $admissionAppliedAt]);
+$query = preparedInsert($conn, 'students_info', $insertFields);
+if (!$query) {
+    // Column may still be missing on a partial deploy — insert without it; serial assign stamps time.
+    unset($insertFields['admission_applied_at']);
+    $query = preparedInsert($conn, 'students_info', $insertFields);
+}
 } catch (Throwable $exception) {
     error_log('online admission insert: ' . $exception->getMessage());
     $query = false;
