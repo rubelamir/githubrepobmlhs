@@ -38,11 +38,28 @@ $check(
 );
 
 $content = (string) file_get_contents($root . '/bmlhs/marksheet-content.php');
+$check(str_contains($content, 'is-placement'), 'marksheet keeps class/section/roll/birth on row 1');
+$check(str_contains($content, 'is-names'), 'marksheet keeps student/parent names on row 2');
+$check(str_contains($content, 'is-contact'), 'marksheet keeps address and mobile on row 3');
+$placementPos = strpos($content, 'is-placement');
+$namesPos = strpos($content, 'is-names');
+$contactPos = strpos($content, 'is-contact');
+$check(
+    is_int($placementPos) && is_int($namesPos) && is_int($contactPos)
+    && $placementPos < $namesPos && $namesPos < $contactPos,
+    'marksheet identity rows stay in the requested order'
+);
 $check(str_contains($content, 'জন্ম তারিখ'), 'marksheet shows birth date');
 $check(str_contains($content, 'মোবাইল'), 'marksheet shows mobile');
 $check(str_contains($content, 'ঠিকানা'), 'marksheet shows address');
 $check(str_contains($content, 'marksheetBilingualHtml'), 'marksheet renders Bangla/English names');
 $check(str_contains($content, 'formatMarksheetStudentAddress'), 'marksheet builds address from student fields');
+$css = (string) file_get_contents($root . '/bmlhs/css/school-theme.css');
+$check(
+    str_contains($css, '.school-marksheet-id-row.is-placement')
+    && str_contains($css, 'padding: 0.7mm 0.9mm'),
+    'print layout stays compact enough for twelve subject rows'
+);
 
 $site = (string) file_get_contents($root . '/bmlhs/includes/site.php');
 $check(str_contains($site, 'function enrichStudentForMarksheet'), 'selected students are enriched for marksheet identity');
