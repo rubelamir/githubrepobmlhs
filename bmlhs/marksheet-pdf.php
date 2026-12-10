@@ -100,7 +100,7 @@ body { font-family: hindsiliguri, sans-serif; color: #17231c; font-size: 8.5pt; 
 .marksheet-pdf-meta td { width: 27%; padding: .7mm 1.5mm; vertical-align: top; font-size: 7.2pt; font-weight: bold; line-height: 1.25; }
 .marksheet-pdf-meta .marksheet-pdf-photo { width: 18mm; padding: 0 2mm 0 0; }
 .marksheet-pdf-photo img { width: 18mm; height: 22mm; border: .25mm solid #d5e2db; }
-.marksheet-pdf-meta small { display: block; margin-top: .2mm; font-size: 6.2pt; font-weight: normal; color: #5a6f66; }
+.marksheet-pdf-meta .marksheet-en-name { display: block; margin-top: .2mm; font-size: 6.2pt; font-weight: normal; color: #5a6f66; line-height: 1.2; }
 .marksheet-pdf-summary { width: 100%; margin: 0 0 2mm; border-collapse: separate; border-spacing: 1mm 0; }
 .marksheet-pdf-summary td { width: 20%; border: .25mm solid #dbe7e0; padding: 1.5mm 1.5mm; vertical-align: middle; background-color: #fbfdfc; }
 .marksheet-pdf-summary span { display: block; font-size: 6.5pt; color: #5a6f66; }

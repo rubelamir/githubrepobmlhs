@@ -4703,7 +4703,13 @@ html.school-loading body {
 .school-marksheet-qr-mobile { display: none; }
 .school-marksheet-meta dt { font-size: 0.78rem; color: var(--school-muted); }
 .school-marksheet-meta dd { margin: 0; font-weight: 600; }
-.school-marksheet-meta dd small { display: block; font-weight: 400; color: var(--school-muted); }
+.school-marksheet-meta dd .marksheet-en-name {
+  display: block;
+  font-weight: 400;
+  color: var(--school-muted);
+  font-size: 0.86em;
+  line-height: 1.2;
+}
 .school-marksheet-title {
   display: flex;
   justify-content: space-between;
@@ -4830,7 +4836,13 @@ html.school-loading body {
   .school-marksheet-meta dl > .is-wide { grid-column: 1 / -1; }
   .school-marksheet-meta dt, .school-marksheet-meta dd { display: inline; font-size: 7.2pt; line-height: 1.25; }
   .school-marksheet-meta dt::after { content: ": "; }
-  .school-marksheet-meta dd small { display: inline; margin-left: 1mm; font-size: 6.5pt; }
+  .school-marksheet-meta dd .marksheet-en-name {
+    display: block;
+    margin: 0.2mm 0 0;
+    font-size: 6.5pt;
+    font-weight: 400;
+    color: #5a6f66;
+  }
   .school-marksheet-summary { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 1.5mm; margin-bottom: 2mm; }
   .school-marksheet-summary > div { padding: 1.2mm 1.5mm; border-radius: 0; }
   .school-marksheet-summary span { font-size: 6.5pt; }
