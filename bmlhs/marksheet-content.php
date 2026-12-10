@@ -105,7 +105,7 @@ $isMarksheetPdf = !empty($marksheetPdf);
                     <th>Pr</th>
                     <th>প্রাপ্ত নম্বর</th>
                     <th>গ্রেড</th>
-                    <th>জিপি</th>
+                    <th>জিপিএ</th>
                 </tr>
             </thead>
             <tbody>
@@ -125,7 +125,7 @@ $isMarksheetPdf = !empty($marksheetPdf);
                         <td data-label="Pr"><?= ((int) ($subject['has_practical'] ?? 0) === 1) ? ($paper['practical'] === null || $paper['practical'] === '' ? '—' : h(bnDigits(formatMarkValue($paper['practical'])))) : '—' ?></td>
                         <td data-label="প্রাপ্ত নম্বর"><?= h(bnDigits((string) (int) round((float) $paper['total']))) ?></td>
                         <td data-label="গ্রেড"><table class="marksheet-pdf-grade-pill"><tr><td class="<?= resultGradeClass((string) $paper['grade']) ?>"><?= h((string) $paper['grade']) ?></td></tr></table></td>
-                        <td data-label="জিপি"><?= h(bnDigits(number_format(gradePoint((string) $paper['grade']), 2))) ?></td>
+                        <td data-label="জিপিএ"><?= h(bnDigits(number_format(gradePoint((string) $paper['grade']), 2))) ?></td>
                     </tr>
                 <?php endforeach; ?>
             </tbody>

@@ -9,6 +9,7 @@ function marksheetSheetCss(): string
 {
     return <<<'CSS'
 body { font-family: hindsiliguri, "Hind Siliguri", "Noto Sans Bengali", sans-serif; color: #17231c; font-size: 10.5pt; }
+.bn-num { font-family: notosansbengali, "Noto Sans Bengali", sans-serif; }
 .school-marksheet { width: auto; margin: 0; padding: 2.2mm; border: .4mm solid #1a4d3e; color: #17231c; background-color: #fff; }
 .marksheet-pdf-header { width: 100%; border-collapse: collapse; border-bottom: .4mm solid #1a4d3e; margin: 0 0 1mm; }
 .marksheet-pdf-header td { vertical-align: middle; padding: 0 0 1mm; }
@@ -73,9 +74,17 @@ function marksheetPrintDocumentCss(): string
 {
     $font400 = publicAbsoluteUrl('fonts/hind-siliguri-400.woff2');
     $font700 = publicAbsoluteUrl('fonts/hind-siliguri-700.woff2');
+    $digit400 = publicAbsoluteUrl('fonts/noto-sans-bengali-400.woff2');
+    $digit700 = publicAbsoluteUrl('fonts/noto-sans-bengali-700.woff2');
     $sheet = str_replace(
-        'font-family: hindsiliguri, "Hind Siliguri", "Noto Sans Bengali", sans-serif;',
-        'font-family: "Hind Siliguri", "Noto Sans Bengali", sans-serif;',
+        [
+            'font-family: hindsiliguri, "Hind Siliguri", "Noto Sans Bengali", sans-serif;',
+            'font-family: notosansbengali, "Noto Sans Bengali", sans-serif;',
+        ],
+        [
+            'font-family: "Marksheet Digits", "Hind Siliguri", "Noto Sans Bengali", sans-serif;',
+            'font-family: "Marksheet Digits", "Noto Sans Bengali", sans-serif;',
+        ],
         marksheetSheetCss()
     );
 
@@ -90,6 +99,36 @@ function marksheetPrintDocumentCss(): string
 @font-face {
   font-family: "Hind Siliguri";
   src: url("{$font700}") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Marksheet Digits";
+  src: url("{$digit400}") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+09E6-09EF, U+09F2-09F3;
+}
+@font-face {
+  font-family: "Marksheet Digits";
+  src: url("{$digit700}") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+09E6-09EF, U+09F2-09F3;
+}
+@font-face {
+  font-family: "Noto Sans Bengali";
+  src: url("{$digit400}") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Noto Sans Bengali";
+  src: url("{$digit700}") format("woff2");
   font-weight: 700;
   font-style: normal;
   font-display: swap;

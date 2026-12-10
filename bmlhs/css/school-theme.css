@@ -5,6 +5,36 @@
   font-style: normal;
   font-display: swap;
 }
+@font-face {
+  font-family: "Noto Sans Bengali";
+  src: url("../fonts/noto-sans-bengali-400.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Noto Sans Bengali";
+  src: url("../fonts/noto-sans-bengali-700.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Marksheet Digits";
+  src: url("../fonts/noto-sans-bengali-400.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+09E6-09EF, U+09F2-09F3;
+}
+@font-face {
+  font-family: "Marksheet Digits";
+  src: url("../fonts/noto-sans-bengali-700.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+09E6-09EF, U+09F2-09F3;
+}
 
 :root {
   --school-forest: var(--color-primary, #1a4d3e);
@@ -4688,6 +4718,10 @@ html.school-loading body {
   background: var(--color-surface, #fff);
   box-shadow: 0 14px 36px rgba(15, 47, 38, 0.08);
   overflow: hidden;
+  font-family: "Marksheet Digits", var(--school-font-bn);
+}
+.school-marksheet .bn-num {
+  font-family: "Noto Sans Bengali", var(--school-font-bn), sans-serif;
 }
 .school-marksheet .marksheet-pdf-header {
   width: 100%;

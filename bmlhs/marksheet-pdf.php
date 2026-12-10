@@ -72,7 +72,7 @@ function resultGradeClass(string $grade): string
 
 ob_start();
 include __DIR__ . '/marksheet-content.php';
-$html = (string) ob_get_clean();
+$html = mpdfClearBnDigitsHtml((string) ob_get_clean());
 
 $mpdf = createBanglaMpdf(
     trim((string) ($school['school_name_bn'] ?? '')) . ' - মার্কশিট',

@@ -20,8 +20,12 @@ $address = formatMarksheetStudentAddress([
     'district_bn' => 'লক্ষ্মীপুর',
 ]);
 $check(
-    $address === '১২৩ বাড়ি, গ্রাম- চরমনসা, ডাকঘর- ভবানীগঞ্জ, উপজেলা- লক্ষ্মীপুর সদর, জেলা- লক্ষ্মীপুর',
-    'marksheet address uses house/village/post/upazila/district labels'
+    $address === '১২৩, গ্রাম- চরমনসা, ডাকঘর- ভবানীগঞ্জ, উপজেলা- লক্ষ্মীপুর সদর, জেলা- লক্ষ্মীপুর',
+    'marksheet address uses house value without default বাড়ি label'
+);
+$check(
+    !str_contains($address, 'বাড়ি'),
+    'marksheet address does not append default বাড়ি'
 );
 
 $check(formatMarksheetStudentAddress([]) === '', 'empty address stays blank');
@@ -62,6 +66,23 @@ $check(
     && str_contains($sheetCss, 'font-size: 15pt')
     && str_contains($sheetCss, 'font-size: 9pt'),
     'shared sheet CSS uses the larger marksheet font sizes'
+);
+$check(
+    str_contains($content, '>জিপিএ</th>')
+    && !str_contains($content, '>জিপি</th>')
+    && str_contains($content, 'data-label="জিপিএ"'),
+    'subject table grade-point column is labeled জিপিএ'
+);
+$check(
+    str_contains($sheetCss, 'notosansbengali')
+    && str_contains($sheetCss, 'Marksheet Digits')
+    && str_contains($sheetCss, 'noto-sans-bengali-400.woff2'),
+    'shared/print CSS loads Noto Sans Bengali for clearer Bangla digits'
+);
+$pdf = (string) file_get_contents($root . '/bmlhs/marksheet-pdf.php');
+$check(
+    str_contains($pdf, 'mpdfClearBnDigitsHtml'),
+    'PDF marksheet wraps Bangla digits in the clearer Noto digit font'
 );
 $check(
     !str_contains($content, 'ms-label">') || !preg_match('/ms-label"[^>]*>[^<]*<\/span><br>/', $content),
