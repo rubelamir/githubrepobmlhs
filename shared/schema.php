@@ -187,7 +187,12 @@ function ensureSchoolSchema(PDO $db): void
         if (!tableExists($db, 'admission_mobile_otps') && function_exists('ensureAdmissionMobileOtpTable')) {
             ensureAdmissionMobileOtpTable($db);
         }
-        if (!columnExists($db, 'students_info', 'admission_serial')) {
+        // admission_serial / admission_applied_at live in ensureAdmissionSerialSchema —
+        // re-run when either column is missing (marker can skip the full pass).
+        if (
+            !columnExists($db, 'students_info', 'admission_serial')
+            || !columnExists($db, 'students_info', 'admission_applied_at')
+        ) {
             ensureAdmissionSerialSchema($db);
         }
 

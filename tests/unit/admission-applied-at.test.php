@@ -45,8 +45,17 @@ $check(
 );
 $check(
     str_contains($form, 'admission_applied_at')
-    && str_contains($preview, 'admission_applied_at'),
-    'form and public preview select admission_applied_at'
+    && str_contains($form, 'ensureAdmissionSerialSchema')
+    && str_contains($preview, 'admission_applied_at')
+    && str_contains($preview, 'ensureAdmissionSerialSchema')
+    && str_contains($preview, 'sqlFallback'),
+    'form and public preview ensure schema and select admission_applied_at'
+);
+$schema = (string) file_get_contents(__DIR__ . '/../../shared/schema.php');
+$check(
+    str_contains($schema, "admission_applied_at")
+    && str_contains($schema, 'ensureAdmissionSerialSchema($db)'),
+    'schema fast-path re-runs admission serial helper when applied_at is missing'
 );
 $check(
     str_contains($admission, 'admission_applied_at')
