@@ -103,7 +103,12 @@ $completeness = sscElectiveCompleteness(
     ]
 );
 $check($completeness['pending'] === 1 && $completeness['complete'] === 1 && $completeness['percent'] === 50, 'completeness counts filled elective slots');
-$check(str_contains(sscNationwideRulesGuide('science'), 'জীববিজ্ঞান'), 'science nationwide guide mentions biology');
+$check(
+    str_contains(sscNationwideRulesGuide('science'), 'জীববিজ্ঞান আবশ্যিক')
+    && str_contains(sscNationwideRulesGuide('science'), 'উচ্চতর গণিত অথবা কৃষি')
+    && str_contains(sscNationwideRulesGuide('science'), 'জীববিজ্ঞান অথবা কৃষি'),
+    'science nationwide guide allows HM or agri/home as additional'
+);
 $check(str_contains(sscNationwideRulesGuide('junior'), '৬ষ্ঠ–৮ম'), 'junior nationwide guide names classes 6-8');
 
 $page = (string) file_get_contents(__DIR__ . '/../../dist/pages/subject-choices.php');
@@ -115,8 +120,9 @@ $subjectsPage = (string) file_get_contents(__DIR__ . '/../../dist/pages/subjects
 $check(
     str_contains($subjectsPage, 'stops inheritance')
     && str_contains($subjectsPage, 'পছন্দের দল')
-    && str_contains($subjectsPage, 'চতুর্থ বিষয়'),
-    'subjects page warns about inheritance cliff, agri/home pairs, and bio/higher-math fourth subject'
+    && str_contains($subjectsPage, 'উচ্চতর গণিত বা কৃষি/গার্হস্থ্য')
+    && str_contains($subjectsPage, 'জীববিজ্ঞান বা কৃষি/গার্হস্থ্য'),
+    'subjects page warns about inheritance cliff, agri/home pairs, and science additional options'
 );
 
 if ($failures > 0) {

@@ -89,6 +89,7 @@ foreach ($subjects as $subject) {
     $groups[$group][] = $subject;
 }
 $fourthCandidates = fourthSubjectCandidates($subjects);
+$sectionHasScienceBioHmPair = isScienceBiologyHigherMathFourthPair($fourthCandidates);
 if ($fourthCandidates !== []) {
     $groups[fourthSubjectChoiceGroupName()] = $fourthCandidates;
 }
@@ -224,8 +225,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 }
             }
             $fourthPick = (int) ($pendingByGroup[$fourthGroupName] ?? 0);
-            // প্রচলিত নিয়ম: চতুর্থ একটিই — কৃষি/গার্হস্থ্য থাকলে আলাদা চতুর্থ পছন্দ রাখা যাবে না।
-            if ($electivePick > 0 && $fourthPick > 0) {
+            // চতুর্থ একটিই। বিজ্ঞানে Bio/HM পছন্দ কৃষি/গার্হস্থ্যের সাথে রাখা যায়—
+            // সেটি বলে কোনটি আবশ্যিক; কৃষি/গার্হস্থ্যই অতিরিক্ত। অন্য চতুর্থ পছন্দ সরবে।
+            if ($electivePick > 0 && $fourthPick > 0 && !isScienceBiologyOrHigherMathSubjectId($subjects, $fourthPick)) {
                 $fourthConflicts++;
                 $pendingByGroup[$fourthGroupName] = 0;
             }
@@ -430,19 +432,31 @@ function paintChoiceGroup(group) {
   if (defaultNode) defaultNode.textContent = String(defaults);
 }
 
+function panelForGroup(group) {
+  return document.querySelector('[data-choice-panel][data-group="' + group + '"]');
+}
+
 function clearSiblingFourthConflict(row, activeGroup) {
   if (!(row instanceof HTMLElement)) return;
   const activeInput = row.querySelector('input[data-choice-group="' + activeGroup + '"]');
   if (!(activeInput instanceof HTMLInputElement) || activeInput.value === '') return;
+  const activePanel = panelForGroup(activeGroup);
   const activeIsFourth = activeInput.dataset.choiceOptional === '1';
+  const activeIsScienceBioHm = !!(activePanel && activePanel.hasAttribute('data-science-bio-hm'));
+  const activeIsExclusive = !!(activePanel && activePanel.hasAttribute('data-exclusive-elective'));
   row.querySelectorAll('input[data-choice-group]').forEach((input) => {
     if (!(input instanceof HTMLInputElement) || input === activeInput) return;
     const otherIsFourth = input.dataset.choiceOptional === '1';
-    // কৃষি/গার্হস্থ্য ↔ চতুর্থ: একসাথে রাখা যায় না
-    if (activeIsFourth !== otherIsFourth && input.value !== '') {
-      input.value = '';
-      paintChoiceGroup(input.dataset.choiceGroup || '');
+    if (activeIsFourth === otherIsFourth || input.value === '') return;
+    const otherPanel = panelForGroup(input.dataset.choiceGroup || '');
+    const otherIsScienceBioHm = !!(otherPanel && otherPanel.hasAttribute('data-science-bio-hm'));
+    const otherIsExclusive = !!(otherPanel && otherPanel.hasAttribute('data-exclusive-elective'));
+    // বিজ্ঞান Bio/HM আবশ্যিক সিগন্যাল কৃষি/গার্হস্থ্য অতিরিক্তের সাথে রাখা যায়
+    if ((activeIsScienceBioHm && otherIsExclusive) || (activeIsExclusive && otherIsScienceBioHm)) {
+      return;
     }
+    input.value = '';
+    paintChoiceGroup(input.dataset.choiceGroup || '');
   });
 }
 
@@ -487,7 +501,7 @@ include __DIR__ . '/../includes/layout-head.php';
           <div class="container-fluid choice-hero">
             <div>
               <h3>বিষয় নির্ধারণ</h3>
-              <p class="text-secondary"><?= h(oneFourthSubjectRuleBn()) ?> ধর্ম অটো। কৃষি/গার্হস্থ্য নিলে উচ্চতর গণিত বা অর্থনীতি মার্কশিটে আসে না।</p>
+              <p class="text-secondary"><?= h(oneFourthSubjectRuleBn()) ?> ধর্ম অটো। বিজ্ঞানে কৃষি/গার্হস্থ্য নিলে যেটি অতিরিক্ত প্রার্থী (ডিফল্ট: উচ্চতর গণিত) সরবে; মানবিকে অর্থনীতি সরবে।</p>
             </div>
             <div class="choice-badges">
               <?php if ($isJuniorClass): ?>
@@ -530,7 +544,7 @@ include __DIR__ . '/../includes/layout-head.php';
             <?php endif; ?>
             <?php if ($conflictCount > 0): ?>
               <div class="alert alert-warning">
-                <?= h(bnDigits((string) $conflictCount)) ?> জন শিক্ষার্থীর কৃষি/গার্হস্থ্য ও আলাদা চতুর্থ পছন্দ দুটোই আছে। <?= h(oneFourthSubjectRuleBn()) ?> সেভ করলে আলাদা চতুর্থ পছন্দ সরবে; কৃষি/গার্হস্থ্যই থাকবে।
+                <?= h(bnDigits((string) $conflictCount)) ?> জন শিক্ষার্থীর কৃষি/গার্হস্থ্য ও মানবিক/অন্য চতুর্থ পছন্দ দুটোই আছে। <?= h(oneFourthSubjectRuleBn()) ?> সেভ করলে সেই আলাদা চতুর্থ পছন্দ সরবে; কৃষি/গার্হস্থ্যই থাকবে। (বিজ্ঞানে জীববিজ্ঞান/উচ্চতর গণিত পছন্দ কৃষির সাথে রাখা যায়—আবশ্যিক কোনটি তা বোঝাতে।)
               </div>
             <?php endif; ?>
             <?php if ($missingReligion > 0): ?>
@@ -717,19 +731,29 @@ include __DIR__ . '/../includes/layout-head.php';
                       $labels = [];
                       $colors = [];
                       $isFourthGroup = $group === fourthSubjectChoiceGroupName();
+                      $scienceBioHmPair = $isFourthGroup && isScienceBiologyHigherMathFourthPair($groupSubjects);
+                      $sciencePairLabels = $scienceBioHmPair
+                          ? scienceBiologyHigherMathFourthPickLabels($groupSubjects)
+                          : [];
+                      $isExclusiveElectiveGroup = !$isFourthGroup && $groupSubjects !== [] && (
+                          subjectIsAgriculturePaper($groupSubjects[0] ?? [])
+                          || subjectIsHomeSciencePaper($groupSubjects[0] ?? [])
+                      );
                       foreach ($groupSubjects as $pickIndex => $subject) {
-                          $labels[(int) $subject['id']] = trim((string) ($subject['subject_name_ban'] ?: $subject['subject_name'])) ?: 'বিষয়';
+                          $subjectId = (int) $subject['id'];
+                          $labels[$subjectId] = $sciencePairLabels[$subjectId]
+                              ?? (trim((string) ($subject['subject_name_ban'] ?: $subject['subject_name'])) ?: 'বিষয়');
                           if (subjectIsAgriculturePaper($subject)) {
-                              $colors[(int) $subject['id']] = '#1f8a4c';
+                              $colors[$subjectId] = '#1f8a4c';
                           } elseif (subjectIsHomeSciencePaper($subject)) {
-                              $colors[(int) $subject['id']] = '#c46a2a';
+                              $colors[$subjectId] = '#c46a2a';
                           } elseif (subjectIsBiologyPaper($subject)) {
-                              $colors[(int) $subject['id']] = '#1d6fbf';
+                              $colors[$subjectId] = '#1d6fbf';
                           } elseif (subjectIsHigherMathPaper($subject)) {
-                              $colors[(int) $subject['id']] = '#7a4ea3';
+                              $colors[$subjectId] = '#7a4ea3';
                           } else {
                               $palette = ['#0f766e', '#b4536a', '#334155', '#b45309'];
-                              $colors[(int) $subject['id']] = $palette[$pickIndex % count($palette)];
+                              $colors[$subjectId] = $palette[$pickIndex % count($palette)];
                           }
                       }
                       $counts = [];
@@ -748,10 +772,32 @@ include __DIR__ . '/../includes/layout-head.php';
                           $counts[$chosen] = ($counts[$chosen] ?? 0) + 1;
                       }
                     ?>
-                    <section class="choice-panel" data-choice-panel data-group="<?= (int) $groupIndex ?>"<?= $isFourthGroup ? ' data-choice-optional-panel="1"' : '' ?>>
-                      <h4><?= $isFourthGroup ? 'চতুর্থ বিষয় (GPA বোনাস)' : h(implode(' বা ', $labels)) ?></h4>
+                    <section
+                      class="choice-panel"
+                      data-choice-panel
+                      data-group="<?= (int) $groupIndex ?>"
+                      <?= $isFourthGroup ? ' data-choice-optional-panel="1"' : '' ?>
+                      <?= $scienceBioHmPair ? ' data-science-bio-hm="1"' : '' ?>
+                      <?= $isExclusiveElectiveGroup ? ' data-exclusive-elective="1"' : '' ?>
+                    >
+                      <h4><?= $isFourthGroup
+                          ? ($scienceBioHmPair ? 'বিজ্ঞান: আবশ্যিক জীববিজ্ঞান না উচ্চতর গণিত?' : 'চতুর্থ বিষয় (GPA বোনাস)')
+                          : h(implode(' বা ', $labels)) ?></h4>
                       <?php if ($isFourthGroup): ?>
-                        <p class="text-secondary small mb-2"><?= h(oneFourthSubjectRuleBn()) ?> যেটি বেছে নেবেন শুধু সেটি GPA বোনাস পাবে; খালি রাখলে টেমপ্লেট ডিফল্ট। কৃষি/গার্হস্থ্য থাকলে এই প্যানেলের পছন্দ রাখা যায় না।</p>
+                        <p class="text-secondary small mb-2">
+                          <?php if ($scienceBioHmPair): ?>
+                            জীববিজ্ঞান আবশ্যিক হলে অতিরিক্ত: উচ্চতর গণিত অথবা কৃষি/গার্হস্থ্য।
+                            উচ্চতর গণিত আবশ্যিক হলে অতিরিক্ত: জীববিজ্ঞান অথবা কৃষি/গার্হস্থ্য।
+                            কৃষি/গার্হস্থ্য নিলে উপরের অতিরিক্ত প্রার্থী মার্কশিট থেকে সরবে; কৃষি/গার্হস্থ্যই GPA বোনাস পাবে।
+                            খালি রাখলে ডিফল্ট: জীববিজ্ঞান আবশ্যিক + উচ্চতর গণিত অতিরিক্ত। <?= h(oneFourthSubjectRuleBn()) ?>
+                          <?php else: ?>
+                            <?= h(oneFourthSubjectRuleBn()) ?> যেটি বেছে নেবেন শুধু সেটি GPA বোনাস পাবে; খালি রাখলে টেমপ্লেট ডিফল্ট। কৃষি/গার্হস্থ্য থাকলে এই প্যানেলের পছন্দ রাখা যায় না।
+                          <?php endif; ?>
+                        </p>
+                      <?php elseif ($isExclusiveElectiveGroup && $sectionHasScienceBioHmPair): ?>
+                        <p class="text-secondary small mb-2">
+                          বিজ্ঞানে অতিরিক্ত হিসেবে কৃষি/গার্হস্থ্য নেওয়া যায়। জীববিজ্ঞান আবশ্যিক থাকলে উচ্চতর গণিত সরবে; উচ্চতর গণিত আবশ্যিক (বিজ্ঞান প্যানেলে «জীববিজ্ঞান অতিরিক্ত») থাকলে জীববিজ্ঞান সরবে।
+                        </p>
                       <?php endif; ?>
                       <div class="choice-stats">
                         <?php foreach ($groupSubjects as $subject): ?>
@@ -769,7 +815,7 @@ include __DIR__ . '/../includes/layout-head.php';
                           <?php endif; ?>
                         <?php endforeach; ?>
                         <?php if ($isFourthGroup): ?>
-                          <span class="choice-stat choice-pending">ডিফল্ট <strong data-default-for="<?= (int) $groupIndex ?>"><?= (int) $defaults ?></strong></span>
+                          <span class="choice-stat choice-pending"><?= $scienceBioHmPair ? 'ডিফল্ট (উচ্চতর গণিত অতিরিক্ত)' : 'ডিফল্ট' ?> <strong data-default-for="<?= (int) $groupIndex ?>"><?= (int) $defaults ?></strong></span>
                         <?php else: ?>
                           <span class="choice-stat choice-pending">বাকি <strong data-pending-for="<?= (int) $groupIndex ?>"><?= (int) $pending ?></strong></span>
                         <?php endif; ?>
@@ -795,7 +841,7 @@ include __DIR__ . '/../includes/layout-head.php';
                                 <button type="button" class="choice-pick<?= $selected === $subjectId ? ' is-on' : '' ?>" style="--pick: <?= h($colors[$subjectId]) ?>" data-pick="<?= $subjectId ?>" data-choice-group="<?= (int) $groupIndex ?>" aria-pressed="<?= $selected === $subjectId ? 'true' : 'false' ?>"><?= h($labels[$subjectId]) ?></button>
                               <?php endforeach; ?>
                             <?php else: ?>
-                              <span class="choice-pick<?= $selected > 0 ? ' is-on' : '' ?>"<?= $selected > 0 ? ' style="--pick: ' . h($colors[$selected]) . '"' : '' ?>><?= h($selected > 0 ? $labels[$selected] : ($isFourthGroup ? 'টেমপ্লেট ডিফল্ট' : 'এখনো বাছেনি')) ?></span>
+                              <span class="choice-pick<?= $selected > 0 ? ' is-on' : '' ?>"<?= $selected > 0 ? ' style="--pick: ' . h($colors[$selected]) . '"' : '' ?>><?= h($selected > 0 ? $labels[$selected] : ($isFourthGroup ? ($scienceBioHmPair ? 'ডিফল্ট: উচ্চতর গণিত অতিরিক্ত' : 'টেমপ্লেট ডিফল্ট') : 'এখনো বাছেনি')) ?></span>
                             <?php endif; ?>
                           </span>
                         </div>

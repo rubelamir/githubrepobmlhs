@@ -236,7 +236,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 if (subjectIsBiologyPaper($newPaper)) {
                     foreach ($listBefore as $existing) {
                         if (subjectIsHigherMathPaper($existing)) {
-                            $pairHints[] = 'জীববিজ্ঞান ও উচ্চতর গণিত দুটোই তালিকায় থাকতে পারে—একটিকে চতুর্থ বিষয় হিসেবে টিক দিন (পছন্দের দল নয়)।';
+                            $pairHints[] = 'জীববিজ্ঞান আবশ্যিক হলে অতিরিক্ত: উচ্চতর গণিত বা কৃষি/গার্হস্থ্য (বিষয় নির্ধারণে বেছে নিন; ডিফল্ট: জীববিজ্ঞান আবশ্যিক)।';
                             break;
                         }
                     }
@@ -244,7 +244,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 if (subjectIsHigherMathPaper($newPaper)) {
                     foreach ($listBefore as $existing) {
                         if (subjectIsBiologyPaper($existing)) {
-                            $pairHints[] = 'জীববিজ্ঞান ও উচ্চতর গণিত দুটোই তালিকায় থাকতে পারে—একটিকে চতুর্থ বিষয় হিসেবে টিক দিন (পছন্দের দল নয়)।';
+                            $pairHints[] = 'উচ্চতর গণিত আবশ্যিক হলে অতিরিক্ত: জীববিজ্ঞান বা কৃষি/গার্হস্থ্য (বিষয় নির্ধারণে বেছে নিন; ডিফল্ট: উচ্চতর গণিত অতিরিক্ত)।';
                             break;
                         }
                     }

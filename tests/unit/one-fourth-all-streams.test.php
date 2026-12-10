@@ -35,11 +35,21 @@ $check(
     'science: agri is the only fourth; higher math leaves, biology stays'
 );
 $check(
-    studentFourthPickConflictsWithElective($science, [
+    !studentFourthPickConflictsWithElective($science, [
         'কৃষি-গার্হস্থ্য' => 5,
         fourthSubjectChoiceGroupName() => 4,
     ]),
-    'science: agri + higher-math fourth pick is a conflict'
+    'science: agri + higher-math আবশ্যিক signal is allowed'
+);
+$hmCoreAgri = [
+    'কৃষি-গার্হস্থ্য' => 5,
+    fourthSubjectChoiceGroupName() => 3, // biology as অতিরিক্ত candidate → HM আবশ্যিক
+];
+$check(
+    resolveEffectiveFourthSubjectId($science, $hmCoreAgri) === 5
+    && !subjectAppliesToStudent($science[2], 'Islam', null, null, $hmCoreAgri)
+    && subjectAppliesToStudent($science[3], 'Islam', null, null, $hmCoreAgri),
+    'science: HM আবশ্যিক + agri অতিরিক্ত drops biology'
 );
 
 $humanities = [

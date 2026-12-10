@@ -93,9 +93,20 @@ $check($gpa['failed'] === false && $gpa['gpa'] >= 5.0, 'agri-as-fourth GPA still
 $check(
     !subjectAppliesToStudent($subjects[3], 'Islam', null, null, [
         'কৃষি-গার্হস্থ্য' => 5,
+        fourthSubjectChoiceGroupName() => 4,
+    ]),
+    'higher math leaves when Bio is আবশ্যিক and agri is additional'
+);
+$check(
+    !subjectAppliesToStudent($subjects[2], 'Islam', null, null, [
+        'কৃষি-গার্হস্থ্য' => 5,
+        fourthSubjectChoiceGroupName() => 3,
+    ])
+    && subjectAppliesToStudent($subjects[3], 'Islam', null, null, [
+        'কৃষি-গার্হস্থ্য' => 5,
         fourthSubjectChoiceGroupName() => 3,
     ]),
-    'higher math still leaves the sheet even if a legacy চতুর্থ pick remains'
+    'biology leaves when HM is আবশ্যিক and agri is additional'
 );
 
 $common = sscSubjectTemplate('science');

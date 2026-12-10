@@ -214,6 +214,61 @@ function fourthSubjectCandidates(array $subjects): array
 }
 
 /**
+ * True when the fourth panel is exactly the science Biology ↔ Higher Math pair.
+ *
+ * @param list<array<string, mixed>> $candidates
+ */
+function isScienceBiologyHigherMathFourthPair(array $candidates): bool
+{
+    if (count($candidates) !== 2) {
+        return false;
+    }
+    $hasBio = false;
+    $hasHm = false;
+    foreach ($candidates as $subject) {
+        if (!is_array($subject)) {
+            return false;
+        }
+        if (subjectIsBiologyPaper($subject)) {
+            $hasBio = true;
+        } elseif (subjectIsHigherMathPaper($subject)) {
+            $hasHm = true;
+        } else {
+            return false;
+        }
+    }
+
+    return $hasBio && $hasHm;
+}
+
+/**
+ * Staff labels for science: picking one as অতিরিক্ত makes the other আবশ্যিক.
+ *
+ * @param list<array<string, mixed>> $candidates
+ * @return array<int, string> subject id => Bangla pick label
+ */
+function scienceBiologyHigherMathFourthPickLabels(array $candidates): array
+{
+    $labels = [];
+    if (!isScienceBiologyHigherMathFourthPair($candidates)) {
+        return $labels;
+    }
+    foreach ($candidates as $subject) {
+        $id = (int) ($subject['id'] ?? 0);
+        if ($id < 1) {
+            continue;
+        }
+        if (subjectIsBiologyPaper($subject)) {
+            $labels[$id] = 'উচ্চতর গণিত আবশ্যিক (অতিরিক্ত: জীববিজ্ঞান বা কৃষি/গার্হস্থ্য)';
+        } elseif (subjectIsHigherMathPaper($subject)) {
+            $labels[$id] = 'জীববিজ্ঞান আবশ্যিক (অতিরিক্ত: উচ্চতর গণিত বা কৃষি/গার্হস্থ্য)';
+        }
+    }
+
+    return $labels;
+}
+
+/**
  * True when the student picked a roster exclusive optional (কৃষি/গার্হস্থ্য).
  * Those papers are themselves the only allowed চতুর্থ — no second fourth.
  *
@@ -236,8 +291,9 @@ function choiceMapHasExclusiveOptionalElective(array $choiceMap): bool
 }
 
 /**
- * Curriculum papers that compete with কৃষি/গার্হস্থ্য as the single fourth.
- * When agri/home is chosen these leave the student's sheet (প্রচলিত: চতুর্থ একটিই).
+ * Curriculum papers that can leave the sheet when কৃষি/গার্হস্থ্য is the sole fourth.
+ * Science: Biology or Higher Math (which one depends on the আবশ্যিক pick).
+ * Humanities: Economics.
  */
 function subjectIsCurriculumFourthAlternate(array $subject): bool
 {
@@ -245,7 +301,62 @@ function subjectIsCurriculumFourthAlternate(array $subject): bool
         return false;
     }
 
-    return subjectIsHigherMathPaper($subject) || subjectIsEconomicsPaper($subject);
+    return subjectIsHigherMathPaper($subject)
+        || subjectIsBiologyPaper($subject)
+        || subjectIsEconomicsPaper($subject);
+}
+
+/**
+ * True when this curriculum paper leaves the marksheet because কৃষি/গার্হস্থ্য
+ * already fills the single অতিরিক্ত slot.
+ *
+ * Science rule:
+ * - জীববিজ্ঞান আবশ্যিক (default, or fourth pick = Higher Math) → Higher Math leaves
+ * - উচ্চতর গণিত আবশ্যিক (fourth pick = Biology) → Biology leaves
+ *
+ * Humanities: Economics always leaves when agri/home is chosen.
+ */
+function subjectDisplacedByExclusiveElectiveFourth(array $subject, array $choiceMap): bool
+{
+    if (!choiceMapHasExclusiveOptionalElective($choiceMap)) {
+        return false;
+    }
+    if (subjectIsEconomicsPaper($subject)) {
+        return true;
+    }
+    $fourthPick = (int) ($choiceMap[fourthSubjectChoiceGroupName()] ?? 0);
+    $id = (int) ($subject['id'] ?? 0);
+    if ($id < 1) {
+        return false;
+    }
+    if (subjectIsBiologyPaper($subject)) {
+        // Biology was the অতিরিক্ত candidate → HM is আবশ্যিক; agri replaces Biology.
+        return $fourthPick === $id;
+    }
+    if (subjectIsHigherMathPaper($subject)) {
+        // Default Bio আবশ্যিক, or HM was the অতিরিক্ত candidate → HM leaves.
+        // Stays only when fourth pick points at another paper (Biology).
+        return $fourthPick < 1 || $fourthPick === $id;
+    }
+
+    return false;
+}
+
+/** True when a চতুর্থ pick id is the science Biology or Higher Math paper. */
+function isScienceBiologyOrHigherMathSubjectId(array $subjects, int $subjectId): bool
+{
+    if ($subjectId < 1) {
+        return false;
+    }
+    foreach ($subjects as $subject) {
+        if (!is_array($subject) || (int) ($subject['id'] ?? 0) !== $subjectId) {
+            continue;
+        }
+
+        return subjectIsBiologyPaper($subject) || subjectIsHigherMathPaper($subject);
+    }
+
+    return false;
 }
 
 /**
@@ -340,7 +451,10 @@ function subjectIsOptionalForStudent(array $subject, ?int $resolvedFourthId): bo
 
 /**
  * True when the student has both an exclusive optional elective (কৃষি/গার্হস্থ্য)
- * and a separate চতুর্থ pick that will be ignored for GPA.
+ * and a separate চতুর্থ pick that cannot coexist.
+ *
+ * Science Biology/Higher Math fourth picks are kept with agri/home: they mark which
+ * science paper is আবশ্যিক while agri/home is the actual অতিরিক্ত.
  *
  * @param list<array<string, mixed>> $subjects
  * @param array<string, int> $choiceMap
@@ -349,24 +463,14 @@ function studentFourthPickConflictsWithElective(array $subjects, array $choiceMa
 {
     $fourthGroup = fourthSubjectChoiceGroupName();
     $fourthPick = (int) ($choiceMap[$fourthGroup] ?? 0);
-    if ($fourthPick < 1) {
+    if ($fourthPick < 1 || !choiceMapHasExclusiveOptionalElective($choiceMap)) {
         return false;
     }
-    foreach ($subjects as $subject) {
-        if (!is_array($subject)) {
-            continue;
-        }
-        $group = subjectChoiceGroup($subject['choice_group'] ?? '');
-        if ($group === '' || $group === $fourthGroup) {
-            continue;
-        }
-        $id = (int) ($subject['id'] ?? 0);
-        if ($id > 0 && (int) ($choiceMap[$group] ?? 0) === $id && (int) ($subject['is_optional'] ?? 0) === 1) {
-            return $fourthPick !== $id;
-        }
+    if (isScienceBiologyOrHigherMathSubjectId($subjects, $fourthPick)) {
+        return false;
     }
 
-    return false;
+    return true;
 }
 
 function subjectReligionFromName(array $subject): string
@@ -634,10 +738,9 @@ function subjectAppliesToStudent(
     }
     if (
         $choiceMap !== null
-        && choiceMapHasExclusiveOptionalElective($choiceMap)
-        && subjectIsCurriculumFourthAlternate($subject)
+        && subjectDisplacedByExclusiveElectiveFourth($subject, $choiceMap)
     ) {
-        // কৃষি/গার্হস্থ্য already fills the single fourth slot — drop Higher Math / Economics.
+        // কৃষি/গার্হস্থ্য fills অতিরিক্ত — drop the displaced science/humanities alternate.
         return false;
     }
     $group = subjectChoiceGroup($subject['choice_group'] ?? '');
