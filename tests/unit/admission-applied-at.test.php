@@ -55,10 +55,14 @@ $check(
 $check(
     str_contains($form, 'admission_applied_at')
     && str_contains($form, 'ensureAdmissionSerialSchema')
+    && str_contains($form, 's.alt_mobile')
     && str_contains($preview, 'admission_applied_at')
     && str_contains($preview, 'ensureAdmissionSerialSchema')
-    && str_contains($preview, 'sqlFallback'),
-    'form and public preview ensure schema and select admission_applied_at'
+    && str_contains($preview, 'sqlFallback')
+    && str_contains($preview, 's.alt_mobile')
+    && str_contains($sheet, 'বিকল্প মোবাইল')
+    && str_contains($sheet, "row['alt_mobile']"),
+    'form and public preview select alt_mobile; sheet shows it when present'
 );
 $schema = (string) file_get_contents(__DIR__ . '/../../shared/schema.php');
 $check(
