@@ -1,15 +1,24 @@
 <?php
 declare(strict_types=1);
 
-require_once __DIR__ . '/school.php';
 require_once __DIR__ . '/subject-roster.php';
 
 /**
  * Session years may be stored as ASCII or Bangla digits. Normalize for compares.
+ * Does not require school.php so unit tests that stub DB helpers can still load academics.
  */
 function normalizeSessionYear(string $sessionYear): string
 {
-    return asciiDigits(trim($sessionYear));
+    $sessionYear = trim($sessionYear);
+    if (function_exists('asciiDigits')) {
+        return asciiDigits($sessionYear);
+    }
+
+    return str_replace(
+        ['০', '১', '২', '৩', '৪', '৫', '৬', '৭', '৮', '৯'],
+        ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9'],
+        $sessionYear
+    );
 }
 
 /**
@@ -23,7 +32,13 @@ function sessionYearMatchSql(string $columnSql, string $sessionYear, string $par
     if ($ascii === '') {
         return ['1 = 0', []];
     }
-    $bangla = bnDigits($ascii);
+    $bangla = function_exists('bnDigits')
+        ? bnDigits($ascii)
+        : str_replace(
+            ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9'],
+            ['০', '১', '২', '৩', '৪', '৫', '৬', '৭', '৮', '৯'],
+            $ascii
+        );
     if ($bangla === $ascii) {
         return [$columnSql . ' = :' . $paramPrefix, [$paramPrefix => $ascii]];
     }
