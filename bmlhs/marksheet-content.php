@@ -19,6 +19,7 @@ $isMarksheetPdf = !empty($marksheetPdf);
                 <p><?= h((string) $school['address']) ?></p>
                 <p>ইআইআইএন: <?= h(bnDigits((string) $school['eiin'])) ?> · মোবাইল: <?= h((string) ($school['mobile'] ?? '')) ?> · ইমেইল: <?= h((string) ($school['email'] ?? '')) ?></p>
             </td>
+            <td class="marksheet-pdf-photo"><img src="<?= h($photo) ?>" width="70" height="88" style="width:16mm;height:20mm" alt=""></td>
             <td class="marksheet-pdf-qr"><?php if ($marksheetQr !== ''): ?><img src="<?= h($marksheetQr) ?>" width="68" height="68" style="width:15mm;height:15mm" alt="মার্কশিট যাচাইয়ের QR কোড"><?php endif; ?></td>
         </tr>
     </table>
@@ -30,8 +31,7 @@ $isMarksheetPdf = !empty($marksheetPdf);
 
     <table class="marksheet-pdf-meta">
         <tr>
-            <td class="marksheet-pdf-photo" rowspan="3"><img src="<?= h($photo) ?>" width="70" height="88" style="width:16mm;height:20mm" alt=""></td>
-            <td colspan="4" class="marksheet-pdf-meta-nest">
+            <td class="marksheet-pdf-meta-nest">
                 <table class="marksheet-pdf-meta-row is-placement">
                     <tr>
                         <td><span class="ms-label">শ্রেণী</span><br><span class="ms-value"><?= h(classLabel($db, $classId)) ?></span></td>
@@ -43,7 +43,7 @@ $isMarksheetPdf = !empty($marksheetPdf);
             </td>
         </tr>
         <tr>
-            <td colspan="4" class="marksheet-pdf-meta-nest">
+            <td class="marksheet-pdf-meta-nest">
                 <table class="marksheet-pdf-meta-row is-names">
                     <tr>
                         <td><span class="ms-label">নাম</span><br><span class="ms-value"><?= marksheetBilingualHtml(
@@ -63,7 +63,7 @@ $isMarksheetPdf = !empty($marksheetPdf);
             </td>
         </tr>
         <tr>
-            <td colspan="4" class="marksheet-pdf-meta-nest">
+            <td class="marksheet-pdf-meta-nest">
                 <table class="marksheet-pdf-meta-row is-contact">
                     <tr>
                         <td class="is-address"><span class="ms-label">ঠিকানা</span><br><span class="ms-value"><?= h($marksheetAddressDisplay) ?></span></td>

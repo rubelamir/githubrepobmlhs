@@ -44,6 +44,25 @@ $check(str_contains($content, 'marksheet-pdf-grade-scale'), 'web marksheet reuse
 $check(str_contains($content, 'printSchoolMarksheet'), 'web marksheet ships clean print helper');
 $check(str_contains($content, 'marksheetPrintDocumentCss'), 'print helper uses PDF document CSS');
 $check(str_contains($content, 'marksheet-pdf-grade-pill'), 'web marksheet uses PDF grade pill markup');
+$headerPhotoPos = strpos($content, 'marksheet-pdf-photo');
+$qrPos = strpos($content, 'marksheet-pdf-qr');
+$metaPos = strpos($content, 'marksheet-pdf-meta');
+$check(
+    is_int($headerPhotoPos) && is_int($qrPos) && is_int($metaPos)
+    && $headerPhotoPos < $qrPos
+    && $qrPos < $metaPos,
+    'student photo sits beside QR in the header before identity rows'
+);
+$check(
+    substr_count($content, 'marksheet-pdf-photo') === 1,
+    'student photo appears once (header only)'
+);
+$check(
+    str_contains($sheetCss, 'font-size: 10.5pt')
+    && str_contains($sheetCss, 'font-size: 15pt')
+    && str_contains($sheetCss, 'font-size: 9pt'),
+    'shared sheet CSS uses the larger marksheet font sizes'
+);
 $check(!str_contains($content, 'school-marksheet-head'), 'legacy print-only header markup is removed');
 $check(!str_contains($content, 'ms-field'), 'legacy div field markup is removed');
 
