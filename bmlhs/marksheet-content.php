@@ -16,8 +16,10 @@ $isMarksheetPdf = !empty($marksheetPdf);
             <td class="marksheet-pdf-logo"><img src="<?= h($marksheetLogo) ?>" width="68" height="68" style="width:15mm;height:15mm" alt=""></td>
             <td class="marksheet-pdf-school">
                 <h1><?= h((string) $school['school_name_bn']) ?></h1>
-                <p><?= h((string) $school['address']) ?></p>
-                <p>ইআইআইএন: <?= h(bnDigits((string) $school['eiin'])) ?> · মোবাইল: <?= h((string) ($school['mobile'] ?? '')) ?> · ইমেইল: <?= h((string) ($school['email'] ?? '')) ?></p>
+                <p class="marksheet-school-address is-labeled"><?= h((string) $school['address']) ?></p>
+                <p class="marksheet-school-address is-plain"><?= h(schoolPlainAddress((string) ($school['address'] ?? ''))) ?></p>
+                <p class="marksheet-school-meta is-bn">ইআইআইএন: <?= h(bnDigits((string) $school['eiin'])) ?> · মোবাইল: <?= h((string) ($school['mobile'] ?? '')) ?> · ইমেইল: <?= h((string) ($school['email'] ?? '')) ?></p>
+                <p class="marksheet-school-meta is-en">EIIN: <?= h((string) ($school['eiin'] ?? '')) ?> · Mobile: <?= h((string) ($school['mobile'] ?? '')) ?></p>
             </td>
             <td class="marksheet-pdf-photo"><img src="<?= h($photo) ?>" width="70" height="88" style="width:16mm;height:20mm" alt=""></td>
             <td class="marksheet-pdf-qr"><?php if ($marksheetQr !== ''): ?><img src="<?= h($marksheetQr) ?>" width="68" height="68" style="width:15mm;height:15mm" alt="মার্কশিট যাচাইয়ের QR কোড"><?php endif; ?></td>

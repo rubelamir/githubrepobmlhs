@@ -22,6 +22,8 @@ body { font-family: hindsiliguri, "Hind Siliguri", "Noto Sans Bengali", sans-ser
 .marksheet-pdf-school { text-align: center; }
 .marksheet-pdf-school h1 { font-size: 15pt; margin: 0 0 .25mm; color: #0f2f26; line-height: 1.2; }
 .marksheet-pdf-school p { font-size: 8.5pt; margin: 0; color: #5a6f66; line-height: 1.25; }
+.marksheet-school-address.is-plain,
+.marksheet-school-meta.is-en { display: none; }
 .school-marksheet-title { text-align: left; padding: 1.3mm 2mm; margin: 0 0 1.2mm; border: .25mm solid #c9d9d1; border-left: .9mm solid #1a4d3e; background-color: #eef4f1; }
 .school-marksheet-title h2 { font-size: 12pt; margin: 0; color: #0f2f26; line-height: 1.2; }
 .school-marksheet-title span { display: block; margin-top: .25mm; font-size: 9pt; color: #5a6f66; font-weight: bold; line-height: 1.2; }

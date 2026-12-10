@@ -4767,6 +4767,10 @@ html.school-loading body {
   color: var(--school-muted);
   font-size: 1.02rem;
 }
+.school-marksheet .marksheet-school-address.is-plain,
+.school-marksheet .marksheet-school-meta.is-en {
+  display: none;
+}
 .school-marksheet-title {
   display: block;
   text-align: left;
@@ -4919,15 +4923,12 @@ html.school-loading body {
   .school-marksheet .marksheet-pdf-header,
   .school-marksheet .marksheet-pdf-header tbody,
   .school-marksheet .marksheet-pdf-header tr {
-    display: grid;
+    display: flex;
+    flex-wrap: wrap;
     width: 100%;
-    grid-template-columns: auto 1fr;
-    grid-template-areas:
-      "logo school"
-      "photo qr";
-    gap: 0.55rem 0.75rem;
     align-items: center;
-    justify-items: center;
+    justify-content: center;
+    gap: 0.55rem 0.75rem;
   }
   .school-marksheet .marksheet-pdf-header td {
     display: block;
@@ -4935,20 +4936,23 @@ html.school-loading body {
     padding: 0;
     text-align: center;
   }
-  .school-marksheet .marksheet-pdf-logo { grid-area: logo; }
+  .school-marksheet .marksheet-pdf-logo {
+    flex: 0 0 auto;
+    order: 1;
+  }
   .school-marksheet .marksheet-pdf-school {
-    grid-area: school;
-    width: 100%;
+    flex: 1 1 calc(100% - 4.5rem);
+    order: 2;
+    width: auto;
     text-align: left;
   }
-  .school-marksheet .marksheet-pdf-photo {
-    grid-area: photo;
-    justify-self: end;
-  }
+  .school-marksheet .marksheet-pdf-photo,
   .school-marksheet .marksheet-pdf-qr {
-    grid-area: qr;
-    justify-self: start;
+    flex: 0 0 auto;
+    order: 3;
   }
+  .school-marksheet .marksheet-pdf-photo { margin-left: auto; }
+  .school-marksheet .marksheet-pdf-qr { margin-right: auto; }
   .school-marksheet .marksheet-pdf-header .marksheet-pdf-photo img {
     width: 64px;
     height: 80px;
@@ -4959,6 +4963,14 @@ html.school-loading body {
   .school-marksheet .marksheet-pdf-qr img {
     width: 56px;
     height: 56px;
+  }
+  .school-marksheet .marksheet-school-address.is-labeled,
+  .school-marksheet .marksheet-school-meta.is-bn {
+    display: none;
+  }
+  .school-marksheet .marksheet-school-address.is-plain,
+  .school-marksheet .marksheet-school-meta.is-en {
+    display: block;
   }
 
   .school-marksheet .marksheet-pdf-meta-row.is-placement,
