@@ -59,10 +59,22 @@ $science = [
     ['id' => 11, 'subject_name_ban' => 'উচ্চতর গণিত', 'subject_name' => 'Higher Math', 'choice_group' => '', 'is_optional' => 1],
 ];
 $check(count(fourthSubjectCandidates($science)) === 2, 'science biology and higher math are fourth candidates');
+$check(isScienceBiologyHigherMathFourthPair($science), 'science fourth panel is the biology/higher-math pair');
+$scienceLabels = scienceBiologyHigherMathFourthPickLabels($science);
+$check(
+    str_contains($scienceLabels[10] ?? '', 'জীববিজ্ঞান অতিরিক্ত')
+    && str_contains($scienceLabels[11] ?? '', 'উচ্চতর গণিত অতিরিক্ত'),
+    'science picks explain which paper is additional vs compulsory'
+);
 $check(
     subjectIsOptionalForStudent($science[0], 10)
     && !subjectIsOptionalForStudent($science[1], 10),
-    'science student can mark biology as the fourth paper'
+    'biology additional means higher math is compulsory'
+);
+$check(
+    subjectIsOptionalForStudent($science[1], 11)
+    && !subjectIsOptionalForStudent($science[0], 11),
+    'higher math additional means biology is compulsory'
 );
 
 $check(subjectElectiveIdentity($humanities[3]) === 'economics', 'economics identity supports promotion remap');
@@ -71,10 +83,11 @@ $check(subjectElectiveIdentity($humanities[1]) === 'geography', 'geography ident
 $page = (string) file_get_contents(__DIR__ . '/../../dist/pages/subject-choices.php');
 $check(
     str_contains($page, 'fourthSubjectCandidates')
-    && str_contains($page, 'চতুর্থ বিষয় (GPA বোনাস)')
+    && str_contains($page, 'scienceBiologyHigherMathFourthPickLabels')
+    && str_contains($page, 'জীববিজ্ঞান ↔ উচ্চতর গণিত')
     && str_contains($page, 'clearSiblingFourthConflict')
     && str_contains($page, 'oneFourthSubjectRuleBn'),
-    'determination page exposes the per-student fourth panel and one-fourth rule'
+    'determination page exposes science bio/HM pair picks and one-fourth rule'
 );
 
 $completeness = sscElectiveCompleteness(

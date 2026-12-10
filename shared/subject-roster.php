@@ -214,6 +214,61 @@ function fourthSubjectCandidates(array $subjects): array
 }
 
 /**
+ * True when the fourth panel is exactly the science Biology ↔ Higher Math pair.
+ *
+ * @param list<array<string, mixed>> $candidates
+ */
+function isScienceBiologyHigherMathFourthPair(array $candidates): bool
+{
+    if (count($candidates) !== 2) {
+        return false;
+    }
+    $hasBio = false;
+    $hasHm = false;
+    foreach ($candidates as $subject) {
+        if (!is_array($subject)) {
+            return false;
+        }
+        if (subjectIsBiologyPaper($subject)) {
+            $hasBio = true;
+        } elseif (subjectIsHigherMathPaper($subject)) {
+            $hasHm = true;
+        } else {
+            return false;
+        }
+    }
+
+    return $hasBio && $hasHm;
+}
+
+/**
+ * Staff labels for science: picking one as অতিরিক্ত makes the other আবশ্যিক.
+ *
+ * @param list<array<string, mixed>> $candidates
+ * @return array<int, string> subject id => Bangla pick label
+ */
+function scienceBiologyHigherMathFourthPickLabels(array $candidates): array
+{
+    $labels = [];
+    if (!isScienceBiologyHigherMathFourthPair($candidates)) {
+        return $labels;
+    }
+    foreach ($candidates as $subject) {
+        $id = (int) ($subject['id'] ?? 0);
+        if ($id < 1) {
+            continue;
+        }
+        if (subjectIsBiologyPaper($subject)) {
+            $labels[$id] = 'জীববিজ্ঞান অতিরিক্ত (উচ্চতর গণিত আবশ্যিক)';
+        } elseif (subjectIsHigherMathPaper($subject)) {
+            $labels[$id] = 'উচ্চতর গণিত অতিরিক্ত (জীববিজ্ঞান আবশ্যিক)';
+        }
+    }
+
+    return $labels;
+}
+
+/**
  * True when the student picked a roster exclusive optional (কৃষি/গার্হস্থ্য).
  * Those papers are themselves the only allowed চতুর্থ — no second fourth.
  *

@@ -717,19 +717,25 @@ include __DIR__ . '/../includes/layout-head.php';
                       $labels = [];
                       $colors = [];
                       $isFourthGroup = $group === fourthSubjectChoiceGroupName();
+                      $scienceBioHmPair = $isFourthGroup && isScienceBiologyHigherMathFourthPair($groupSubjects);
+                      $sciencePairLabels = $scienceBioHmPair
+                          ? scienceBiologyHigherMathFourthPickLabels($groupSubjects)
+                          : [];
                       foreach ($groupSubjects as $pickIndex => $subject) {
-                          $labels[(int) $subject['id']] = trim((string) ($subject['subject_name_ban'] ?: $subject['subject_name'])) ?: 'বিষয়';
+                          $subjectId = (int) $subject['id'];
+                          $labels[$subjectId] = $sciencePairLabels[$subjectId]
+                              ?? (trim((string) ($subject['subject_name_ban'] ?: $subject['subject_name'])) ?: 'বিষয়');
                           if (subjectIsAgriculturePaper($subject)) {
-                              $colors[(int) $subject['id']] = '#1f8a4c';
+                              $colors[$subjectId] = '#1f8a4c';
                           } elseif (subjectIsHomeSciencePaper($subject)) {
-                              $colors[(int) $subject['id']] = '#c46a2a';
+                              $colors[$subjectId] = '#c46a2a';
                           } elseif (subjectIsBiologyPaper($subject)) {
-                              $colors[(int) $subject['id']] = '#1d6fbf';
+                              $colors[$subjectId] = '#1d6fbf';
                           } elseif (subjectIsHigherMathPaper($subject)) {
-                              $colors[(int) $subject['id']] = '#7a4ea3';
+                              $colors[$subjectId] = '#7a4ea3';
                           } else {
                               $palette = ['#0f766e', '#b4536a', '#334155', '#b45309'];
-                              $colors[(int) $subject['id']] = $palette[$pickIndex % count($palette)];
+                              $colors[$subjectId] = $palette[$pickIndex % count($palette)];
                           }
                       }
                       $counts = [];
@@ -749,9 +755,18 @@ include __DIR__ . '/../includes/layout-head.php';
                       }
                     ?>
                     <section class="choice-panel" data-choice-panel data-group="<?= (int) $groupIndex ?>"<?= $isFourthGroup ? ' data-choice-optional-panel="1"' : '' ?>>
-                      <h4><?= $isFourthGroup ? 'চতুর্থ বিষয় (GPA বোনাস)' : h(implode(' বা ', $labels)) ?></h4>
+                      <h4><?= $isFourthGroup
+                          ? ($scienceBioHmPair ? 'জীববিজ্ঞান ↔ উচ্চতর গণিত (আবশ্যিক / অতিরিক্ত)' : 'চতুর্থ বিষয় (GPA বোনাস)')
+                          : h(implode(' বা ', $labels)) ?></h4>
                       <?php if ($isFourthGroup): ?>
-                        <p class="text-secondary small mb-2"><?= h(oneFourthSubjectRuleBn()) ?> যেটি বেছে নেবেন শুধু সেটি GPA বোনাস পাবে; খালি রাখলে টেমপ্লেট ডিফল্ট। কৃষি/গার্হস্থ্য থাকলে এই প্যানেলের পছন্দ রাখা যায় না।</p>
+                        <p class="text-secondary small mb-2">
+                          <?php if ($scienceBioHmPair): ?>
+                            দুটোই মার্কশিটে থাকবে। জীববিজ্ঞান আবশ্যিক হলে উচ্চতর গণিত অতিরিক্ত; উচ্চতর গণিত আবশ্যিক হলে জীববিজ্ঞান অতিরিক্ত।
+                            খালি রাখলে ডিফল্ট: জীববিজ্ঞান আবশ্যিক + উচ্চতর গণিত অতিরিক্ত। <?= h(oneFourthSubjectRuleBn()) ?>
+                          <?php else: ?>
+                            <?= h(oneFourthSubjectRuleBn()) ?> যেটি বেছে নেবেন শুধু সেটি GPA বোনাস পাবে; খালি রাখলে টেমপ্লেট ডিফল্ট। কৃষি/গার্হস্থ্য থাকলে এই প্যানেলের পছন্দ রাখা যায় না।
+                          <?php endif; ?>
+                        </p>
                       <?php endif; ?>
                       <div class="choice-stats">
                         <?php foreach ($groupSubjects as $subject): ?>
@@ -769,7 +784,7 @@ include __DIR__ . '/../includes/layout-head.php';
                           <?php endif; ?>
                         <?php endforeach; ?>
                         <?php if ($isFourthGroup): ?>
-                          <span class="choice-stat choice-pending">ডিফল্ট <strong data-default-for="<?= (int) $groupIndex ?>"><?= (int) $defaults ?></strong></span>
+                          <span class="choice-stat choice-pending"><?= $scienceBioHmPair ? 'ডিফল্ট (উচ্চতর গণিত অতিরিক্ত)' : 'ডিফল্ট' ?> <strong data-default-for="<?= (int) $groupIndex ?>"><?= (int) $defaults ?></strong></span>
                         <?php else: ?>
                           <span class="choice-stat choice-pending">বাকি <strong data-pending-for="<?= (int) $groupIndex ?>"><?= (int) $pending ?></strong></span>
                         <?php endif; ?>
@@ -795,7 +810,7 @@ include __DIR__ . '/../includes/layout-head.php';
                                 <button type="button" class="choice-pick<?= $selected === $subjectId ? ' is-on' : '' ?>" style="--pick: <?= h($colors[$subjectId]) ?>" data-pick="<?= $subjectId ?>" data-choice-group="<?= (int) $groupIndex ?>" aria-pressed="<?= $selected === $subjectId ? 'true' : 'false' ?>"><?= h($labels[$subjectId]) ?></button>
                               <?php endforeach; ?>
                             <?php else: ?>
-                              <span class="choice-pick<?= $selected > 0 ? ' is-on' : '' ?>"<?= $selected > 0 ? ' style="--pick: ' . h($colors[$selected]) . '"' : '' ?>><?= h($selected > 0 ? $labels[$selected] : ($isFourthGroup ? 'টেমপ্লেট ডিফল্ট' : 'এখনো বাছেনি')) ?></span>
+                              <span class="choice-pick<?= $selected > 0 ? ' is-on' : '' ?>"<?= $selected > 0 ? ' style="--pick: ' . h($colors[$selected]) . '"' : '' ?>><?= h($selected > 0 ? $labels[$selected] : ($isFourthGroup ? ($scienceBioHmPair ? 'ডিফল্ট: উচ্চতর গণিত অতিরিক্ত' : 'টেমপ্লেট ডিফল্ট') : 'এখনো বাছেনি')) ?></span>
                             <?php endif; ?>
                           </span>
                         </div>
