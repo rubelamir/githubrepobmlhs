@@ -2466,6 +2466,37 @@ function studentResultSheet(
     return $sheet;
 }
 
+/**
+ * Result list "রোল বা নাম" filter: digit-only queries match class roll exactly
+ * (Bangla or ASCII digits); otherwise match Bangla/English student names.
+ */
+function classExamResultStudentMatchesSearch(array $student, string $search): bool
+{
+    $search = trim($search);
+    if ($search === '') {
+        return true;
+    }
+
+    $asciiSearch = asciiDigits($search);
+    $searchDigits = preg_replace('/\D+/', '', $asciiSearch) ?? '';
+    if ($searchDigits !== '' && preg_match('/^[\s০-৯0-9]+$/u', $search) === 1) {
+        $rollDigits = preg_replace('/\D+/', '', asciiDigits((string) ($student['cls_roll'] ?? ''))) ?? '';
+        if ($rollDigits === '') {
+            return false;
+        }
+
+        return (string) ((int) $rollDigits) === (string) ((int) $searchDigits);
+    }
+
+    $needle = mb_strtolower($search, 'UTF-8');
+    $haystack = mb_strtolower(
+        trim((string) ($student['name_ban'] ?? '') . ' ' . (string) ($student['name_eng'] ?? '')),
+        'UTF-8'
+    );
+
+    return $needle !== '' && str_contains($haystack, $needle);
+}
+
 function classExamResultSummaries(
     PDO $db,
     int $classId,
@@ -2481,21 +2512,9 @@ function classExamResultSummaries(
     $students = classSectionStudents($db, $classId, $sectionId, $sessionYear);
     $search = trim($search);
     if ($search !== '') {
-        $needle = mb_strtolower($search, 'UTF-8');
         $students = array_values(array_filter(
             $students,
-            static function (array $student) use ($needle): bool {
-                $haystack = mb_strtolower(
-                    trim(
-                        (string) ($student['cls_roll'] ?? '') . ' '
-                        . (string) ($student['name_ban'] ?? '') . ' '
-                        . (string) ($student['name_eng'] ?? '')
-                    ),
-                    'UTF-8'
-                );
-
-                return $needle === '' || str_contains($haystack, $needle);
-            }
+            static fn (array $student): bool => classExamResultStudentMatchesSearch($student, $search)
         ));
     }
 

@@ -149,7 +149,7 @@ function resultGradeClass(string $grade): string
                     </div>
                     <div class="col-md-3">
                         <label class="form-label" for="q">রোল বা নাম</label>
-                        <input class="form-control" id="q" name="q" value="<?= h($search) ?>" placeholder="যেমন: ১২ অথবা রহিম" autocomplete="off">
+                        <input class="form-control" id="q" name="q" value="<?= h($search) ?>" placeholder="যেমন: ৫ / 5 অথবা রহিম / Rahim" autocomplete="off">
                     </div>
                     <div class="col-md-12 col-lg-2 ms-lg-auto">
                         <button class="btn school-result-submit w-100">ফলাফল দেখুন</button>
