@@ -71,15 +71,30 @@ $check(
     && str_contains($css, '.school-marksheet .marksheet-pdf-meta-row.is-placement td'),
     'mobile stacking is screen-only so print keeps PDF columns'
 );
+$check(
+    str_contains($css, 'Do not lock the whole sheet with break-inside:avoid')
+    && str_contains($css, 'page-break-inside: auto'),
+    'print CSS does not blank tall marksheets with break-inside avoid'
+);
 
 $site = (string) file_get_contents($root . '/bmlhs/includes/site.php');
 $check(str_contains($site, 'function enrichStudentForMarksheet'), 'selected students are enriched for marksheet identity');
 
 $result = (string) file_get_contents($root . '/bmlhs/result.php');
 $pdf = (string) file_get_contents($root . '/bmlhs/marksheet-pdf.php');
+$printBridge = (string) file_get_contents($root . '/bmlhs/marksheet-print.php');
 $check(str_contains($result, 'enrichStudentForMarksheet'), 'result page enriches selected student');
+$check(str_contains($result, 'marksheet-print.php'), 'result print button opens the PDF print bridge');
+$check(!str_contains($result, 'onclick="window.print()"'), 'result print no longer uses page window.print');
 $check(str_contains($pdf, 'enrichStudentForMarksheet'), 'PDF marksheet enriches selected student');
 $check(str_contains($pdf, 'SetAutoPageBreak(false'), 'PDF marksheet stays on one page');
+$check(
+    str_contains($pdf, "Destination::INLINE")
+    && str_contains($pdf, "(\$_GET['inline'] ?? '') === '1'"),
+    'PDF endpoint can serve inline for print'
+);
+$check(str_contains($printBridge, 'createObjectURL'), 'print bridge prints the PDF blob');
+$check(str_contains($printBridge, 'marksheet-pdf.php'), 'print bridge loads marksheet-pdf');
 
 if ($failed > 0) {
     fwrite(STDERR, $failed . ' failure(s)' . PHP_EOL);
