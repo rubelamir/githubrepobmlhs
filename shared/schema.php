@@ -251,10 +251,10 @@ function ensureSchoolSchema(PDO $db): void
     ensureContactMessagesTable($db);
     ensureHistoryTimelineTable($db);
     ensureSubjectRosterStorage($db);
-    if (!function_exists('ensureJuniorIctMcqOnlySubjects')) {
+    if (!function_exists('ensureIctMcqOnlySubjects')) {
         require_once __DIR__ . '/ssc-subject-templates.php';
     }
-    ensureJuniorIctMcqOnlySubjects($db);
+    ensureIctMcqOnlySubjects($db);
     dropRetiredSubjectPromotionTables($db);
     ensureStudentRegistrationColumn($db);
     if (!function_exists('ensureAdmissionMobileOtpTable')) {

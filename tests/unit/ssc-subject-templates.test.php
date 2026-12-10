@@ -40,7 +40,12 @@ $scienceByKey = [];
 foreach ($science as $paper) {
     $scienceByKey[$paper['key']] = $paper;
 }
-$check((int) ($scienceByKey['ict']['has_practical'] ?? 0) === 1, 'common ICT paper includes practical');
+$check(
+    (int) ($scienceByKey['ict']['has_mcq'] ?? 0) === 1
+    && (int) ($scienceByKey['ict']['has_cq'] ?? 1) === 0
+    && (int) ($scienceByKey['ict']['has_practical'] ?? 1) === 0,
+    'common ICT paper is MCQ-only'
+);
 $check((int) ($scienceByKey['agriculture']['has_practical'] ?? 0) === 1, 'agriculture paper includes practical');
 $check(
     ($scienceByKey['biology']['role'] ?? '') === 'compulsory'
@@ -71,6 +76,24 @@ $check(
     && (int) ($juniorByKey['ict']['has_cq'] ?? 1) === 0
     && (int) ($juniorByKey['ict']['has_practical'] ?? 1) === 0,
     'junior ICT template is MCQ-only'
+);
+$scienceIct = null;
+foreach (sscSubjectTemplate('science') as $paper) {
+    if (($paper['key'] ?? '') === 'ict') {
+        $scienceIct = $paper;
+        break;
+    }
+}
+$check(
+    is_array($scienceIct)
+    && (int) ($scienceIct['has_mcq'] ?? 0) === 1
+    && (int) ($scienceIct['has_cq'] ?? 1) === 0
+    && (int) ($scienceIct['has_practical'] ?? 1) === 0,
+    'SSC science ICT template is also MCQ-only'
+);
+$check(
+    ictMcqOnlyFullMarks() === 25 && ictMcqOnlyPassMarks() === 8,
+    'ICT MCQ-only uses full 25 / pass 8'
 );
 $check(
     subjectIsInformationTechnologyPaper(['subject_name_ban' => 'তথ্যপ্রযুক্তি', 'subject_name' => 'ICT']),

@@ -114,7 +114,12 @@ $byKey = [];
 foreach ($common as $paper) {
     $byKey[$paper['key']] = $paper;
 }
-$check((int) ($byKey['ict']['has_practical'] ?? 0) === 1, 'science/common ICT template includes practical');
+$check(
+    (int) ($byKey['ict']['has_mcq'] ?? 0) === 1
+    && (int) ($byKey['ict']['has_cq'] ?? 1) === 0
+    && (int) ($byKey['ict']['has_practical'] ?? 1) === 0,
+    'science/common ICT template is MCQ-only'
+);
 $check((int) ($byKey['agriculture']['has_practical'] ?? 0) === 1, 'agriculture template includes practical');
 $check((int) ($byKey['home_science']['has_practical'] ?? 0) === 1, 'home science template includes practical');
 
