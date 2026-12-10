@@ -192,6 +192,10 @@
     var gradeText = hasValue && !invalid && !over
       ? (failedPart ? 'F' : letterGrade(total, gradeFull))
       : '—';
+    // Keep Mark Entry in sync with PHP: component pass can be under the 33% band.
+    if (!failedPart && gradeText === 'F') {
+      gradeText = 'D';
+    }
     var isFail = gradeText === 'F';
     if (totalCell) {
       totalCell.textContent = hasValue && !invalid ? formatMarkDisplay(total) : '—';

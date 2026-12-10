@@ -2273,8 +2273,10 @@ function subjectPaperGrade(array $subject, mixed $mcq, mixed $cq, mixed $practic
     if ($full <= 0) {
         $full = (float) ($subject['full_marks'] ?? 100);
     }
-
-    return letterGrade($total, $full > 0 ? $full : 100);
+    $grade = letterGrade($total, $full > 0 ? $full : 100);
+    // Component pass marks can sit just under the 33% letter band (e.g. MCQ-only 8/25).
+    // Once every required part has passed, never show F.
+    return $grade === 'F' ? 'D' : $grade;
 }
 
 function subjectComponentLimitError(array $subject, mixed $mcq, mixed $cq, mixed $practical, string $roll = ''): ?string
