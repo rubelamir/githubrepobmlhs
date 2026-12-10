@@ -167,6 +167,9 @@ function resultGradeClass(string $grade): string
                 $student = enrichStudentForMarksheet($db, $selected['student']);
                 $sheet = $selected['sheet'];
                 $photo = studentPhotoUrl($student['student_pic'] ?? null);
+                if (preg_match('#^https?://#i', $photo) !== 1) {
+                    $photo = publicAbsoluteUrl(ltrim($photo, '/'));
+                }
                 $stuSection = (int) ($student['sections'] ?? 0);
                 $failedSubjects = array_values(array_filter(
                     $sheet['rows'],
@@ -191,11 +194,11 @@ function resultGradeClass(string $grade): string
                         'sections' => $sectionId,
                         'student_id' => (int) $selected['student']['id'],
                     ])) ?>">PDF ডাউনলোড</a>
-                    <button class="btn btn-success btn-sm" type="button" onclick="window.print()">প্রিন্ট / মার্কশিট</button>
+                    <button class="btn btn-success btn-sm" type="button" onclick="printSchoolMarksheet()">প্রিন্ট / মার্কশিট</button>
                 </div>
             </div>
             <?php
-                $marksheetLogo = schoolLogoUrl($school);
+                $marksheetLogo = publicAbsoluteUrl(ltrim(schoolLogoUrl($school), '/'));
                 include __DIR__ . '/marksheet-content.php';
             ?>
         <?php else: ?>

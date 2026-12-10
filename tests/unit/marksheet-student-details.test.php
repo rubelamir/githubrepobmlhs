@@ -41,7 +41,8 @@ $check(str_contains($content, 'marksheet-pdf-header'), 'web marksheet reuses PDF
 $check(str_contains($content, 'marksheet-pdf-meta'), 'web marksheet reuses PDF identity markup');
 $check(str_contains($content, 'marksheet-pdf-summary'), 'web marksheet reuses PDF summary markup');
 $check(str_contains($content, 'marksheet-pdf-grade-scale'), 'web marksheet reuses PDF grade-scale markup');
-$check(str_contains($content, 'marksheetBrowserPrintCss'), 'web marksheet injects shared browser print CSS');
+$check(str_contains($content, 'printSchoolMarksheet'), 'web marksheet ships clean print helper');
+$check(str_contains($content, 'marksheetPrintDocumentCss'), 'print helper uses PDF document CSS');
 $check(str_contains($content, 'marksheet-pdf-grade-pill'), 'web marksheet uses PDF grade pill markup');
 $check(!str_contains($content, 'school-marksheet-head'), 'legacy print-only header markup is removed');
 $check(!str_contains($content, 'ms-field'), 'legacy div field markup is removed');
@@ -65,23 +66,9 @@ $check(str_contains($content, 'formatMarksheetStudentAddress'), 'marksheet build
 
 $check(
     str_contains($sheetCss, 'function marksheetSheetCss')
-    && str_contains($sheetCss, 'function marksheetBrowserPrintCss')
-    && str_contains($sheetCss, 'Hind Siliguri')
-    && str_contains($sheetCss, 'overflow: visible !important'),
+    && str_contains($sheetCss, 'function marksheetPrintDocumentCss')
+    && str_contains($sheetCss, 'Hind Siliguri'),
     'shared CSS keeps PDF and browser print design identical'
-);
-$check(
-    !str_contains($sheetCss, 'body.school-site * {\n  visibility: hidden')
-    && !str_contains($sheetCss, 'position: absolute;')
-    && str_contains($sheetCss, 'position: static !important'),
-    'browser print avoids blank-page visibility/absolute tricks'
-);
-$browserCss = marksheetBrowserPrintCss();
-$check(
-    str_contains($browserCss, '.school-shell')
-    && str_contains($browserCss, 'overflow: visible !important')
-    && !str_contains($browserCss, 'visibility: hidden'),
-    'browser print keeps shell overflow visible so content paints'
 );
 $check(
     str_contains($css, '@media screen and (max-width: 767px)')
@@ -96,17 +83,22 @@ $check(str_contains($site, 'marksheet-sheet-css.php'), 'site loads shared marksh
 $result = (string) file_get_contents($root . '/bmlhs/result.php');
 $pdf = (string) file_get_contents($root . '/bmlhs/marksheet-pdf.php');
 $check(str_contains($result, 'enrichStudentForMarksheet'), 'result page enriches selected student');
-$check(str_contains($result, 'onclick="window.print()"'), 'result print uses browser window.print');
-$check(!str_contains($result, 'marksheet-print.php'), 'result print no longer routes through PDF bridge');
+$check(str_contains($result, 'printSchoolMarksheet()'), 'result print uses clean PDF-style print helper');
+$check(!str_contains($result, 'onclick="window.print()"'), 'result print no longer prints the full site page');
 $check(str_contains($pdf, 'enrichStudentForMarksheet'), 'PDF marksheet enriches selected student');
 $check(str_contains($pdf, 'SetAutoPageBreak(false'), 'PDF marksheet stays on one page');
 $check(str_contains($pdf, 'marksheetSheetCss()'), 'PDF uses shared marksheet sheet CSS');
-$check(!is_file($root . '/bmlhs/marksheet-print.php'), 'PDF print bridge page is removed');
 
 $sharedCss = marksheetSheetCss();
+$printCss = marksheetPrintDocumentCss();
 $check(str_contains($sharedCss, '.marksheet-pdf-meta-row.is-placement td'), 'shared PDF CSS includes identity row widths');
-$check(str_contains($browserCss, 'marksheet-pdf-meta-row.is-placement td'), 'browser print CSS includes identity row widths');
-$check(str_contains($browserCss, 'fonts/hind-siliguri-700.woff2'), 'browser print loads Hind Siliguri like PDF');
+$check(str_contains($printCss, 'marksheet-pdf-meta-row.is-placement td'), 'print document CSS includes identity row widths');
+$check(str_contains($printCss, 'hind-siliguri-700.woff2'), 'print document loads Hind Siliguri like PDF');
+$check(
+    str_contains($printCss, 'school-marksheet-title')
+    && str_contains($printCss, 'background-color: #eef4f1'),
+    'print document keeps PDF title bar colors'
+);
 
 if ($failed > 0) {
     fwrite(STDERR, $failed . ' failure(s)' . PHP_EOL);
