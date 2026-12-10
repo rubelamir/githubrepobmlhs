@@ -197,8 +197,8 @@ function sscSubjectTemplate(string $groupKey): array
     }
     if ($groupKey === 'science') {
         // Nationwide SSC Science: Physics + Chemistry for all.
-        // Biology + Higher Math both stay on the sheet: one আবশ্যিক, the other অতিরিক্ত/চতুর্থ
-        // (default: Biology compulsory, Higher Math additional).
+        // Science: one of Biology / Higher Math is আবশ্যিক; অতিরিক্ত is the other
+        // or কৃষি/গার্হস্থ্য (default: Biology compulsory, Higher Math additional).
         // Or sole fourth may be Agriculture/Home Science (then Higher Math leaves the sheet).
         return array_merge($common, [
             sscTemplatePaper('physics', 'Physics', 'পদার্থবিজ্ঞান', 'compulsory', '', 0, 1, 1, 1, ['পদার্থ', 'physics']),
@@ -462,9 +462,10 @@ function sscNationwideRulesGuide(string $templateKey): string
         return '৬ষ্ঠ–৮ম (সারা দেশ): আবশ্যিক বিষয় একই থাকে; ধর্ম শিক্ষার্থীর ধর্ম অনুযায়ী। কৃষি শিক্ষা ও গার্হস্থ্য বিজ্ঞানের মধ্যে সাধারণত একটিই নেওয়া হয়—সেটি এখানে পছন্দ হিসেবে বসাতে হয়।';
     }
     if ($templateKey === 'science') {
-        return 'নবম–দশম বিজ্ঞান (সারা দেশ): পদার্থ ও রসায়ন আবশ্যিক। জীববিজ্ঞান ও উচ্চতর গণিত দুটোই থাকে—'
-            . 'যদি জীববিজ্ঞান আবশ্যিক হয় তবে উচ্চতর গণিত অতিরিক্ত; যদি উচ্চতর গণিত আবশ্যিক হয় তবে জীববিজ্ঞান অতিরিক্ত '
-            . '(ডিফল্ট: জীববিজ্ঞান আবশ্যিক + উচ্চতর গণিত অতিরিক্ত)। চতুর্থ একটিই—কৃষি/গার্হস্থ্য নিলে উচ্চতর গণিত থাকে না।';
+        return 'নবম–দশম বিজ্ঞান (সারা দেশ): পদার্থ ও রসায়ন আবশ্যিক। '
+            . 'জীববিজ্ঞান আবশ্যিক হলে অতিরিক্ত: উচ্চতর গণিত অথবা কৃষি/গার্হস্থ্য; '
+            . 'উচ্চতর গণিত আবশ্যিক হলে অতিরিক্ত: জীববিজ্ঞান অথবা কৃষি/গার্হস্থ্য '
+            . '(ডিফল্ট: জীববিজ্ঞান আবশ্যিক + উচ্চতর গণিত অতিরিক্ত)। চতুর্থ একটিই।';
     }
     if ($templateKey === 'humanities') {
         return 'নবম–দশম মানবিক (সারা দেশ): ইতিহাস, ভূগোল, পৌরনীতি ও অর্থনীতি সব থাকে; শিক্ষার্থীপ্রতি একটি চতুর্থ হিসেবে এখানে বেছে নিন (ডিফল্ট টেমপ্লেট: অর্থনীতি)। কৃষি/গার্হস্থ্য আলাদা পছন্দ।';

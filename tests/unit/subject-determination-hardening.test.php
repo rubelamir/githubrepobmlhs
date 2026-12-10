@@ -35,14 +35,21 @@ $check(
         'কৃষি-গার্হস্থ্য' => 20,
         fourthSubjectChoiceGroupName() => 10,
     ]) === 20,
-    'agriculture still wins as the effective fourth for legacy dual picks'
+    'agriculture still wins as the effective fourth for dual science picks'
+);
+$check(
+    !studentFourthPickConflictsWithElective($withAgri, [
+        'কৃষি-গার্হস্থ্য' => 20,
+        fourthSubjectChoiceGroupName() => 10,
+    ]),
+    'science bio/HM pick with agri is not a conflict'
 );
 $check(
     studentFourthPickConflictsWithElective($withAgri, [
         'কৃষি-গার্হস্থ্য' => 20,
-        fourthSubjectChoiceGroupName() => 10,
+        fourthSubjectChoiceGroupName() => 12,
     ]),
-    'conflict helper detects dual fourth picks'
+    'conflict helper still flags non-science fourth picks with agri'
 );
 $check(
     !studentFourthPickConflictsWithElective($withAgri, [
@@ -57,13 +64,24 @@ $check(
 );
 $check(
     subjectIsCurriculumFourthAlternate($science[1])
-    && !subjectIsCurriculumFourthAlternate($science[0])
+    && subjectIsCurriculumFourthAlternate($science[0])
     && !subjectAppliesToStudent($science[1], 'Islam', null, null, ['কৃষি-গার্হস্থ্য' => 20]),
-    'higher math leaves the sheet when agriculture is the fourth'
+    'higher math leaves the sheet when agriculture is the fourth (default Bio আবশ্যিক)'
 );
 $check(
     subjectAppliesToStudent($science[0], 'Islam', null, null, ['কৃষি-গার্হস্থ্য' => 20]),
-    'biology stays on the sheet when agriculture is the fourth'
+    'biology stays on the sheet when agriculture is the fourth by default'
+);
+$check(
+    !subjectAppliesToStudent($science[0], 'Islam', null, null, [
+        'কৃষি-গার্হস্থ্য' => 20,
+        fourthSubjectChoiceGroupName() => 10,
+    ])
+    && subjectAppliesToStudent($science[1], 'Islam', null, null, [
+        'কৃষি-গার্হস্থ্য' => 20,
+        fourthSubjectChoiceGroupName() => 10,
+    ]),
+    'biology leaves and higher math stays when HM is আবশ্যিক with agri additional'
 );
 
 $humanities = [
