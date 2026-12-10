@@ -43,7 +43,7 @@ $pdfFile = ($isAdmitted ? 'student-profile-' : 'admission-form-') . $pdfFile . '
 @media print {
   @page { size: auto; margin: 12mm; }
 }
-.adm-a4-date .adm-a4-applied { margin: 0 0 2px; font-weight: 600; }
+.adm-a4-date .adm-a4-applied { margin: 2.6em 0 2px; font-weight: 600; }
 </style>
 <div class="adm-a4-wrap">
     <div class="no-print"><?php include('admission_navigation.php'); ?></div>

@@ -46,10 +46,11 @@ $check(
     str_contains($sheet, 'admissionAppliedAtLabel')
     && str_contains($sheet, 'admissionDateTimeBn(admissionNowDhaka())')
     && str_contains($sheet, 'adm-a4-applied')
+    && str_contains($sheet, 'margin: 2.6em 0 2px')
     && str_contains($sheet, 'আবেদনের সময়:')
     && str_contains($sheet, 'মুদ্রণ:')
     && strpos($sheet, 'আবেদনের সময়:') < strpos($sheet, 'মুদ্রণ:'),
-    'shared admission sheet prints apply and print times in matching Bangla datetime format'
+    'shared admission sheet leaves ~2 lines above apply time before print date'
 );
 $check(
     str_contains($form, 'admission_applied_at')
