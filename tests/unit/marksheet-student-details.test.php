@@ -122,8 +122,20 @@ $check(
 );
 $check(
     str_contains($css, '@media screen and (max-width: 767px)')
-    && str_contains($css, '.school-marksheet .marksheet-pdf-meta-row.is-placement td'),
-    'mobile stacking is screen-only so print keeps PDF columns'
+    && str_contains($css, 'grid-template-areas:')
+    && str_contains($css, '"logo school"')
+    && str_contains($css, '"photo qr"')
+    && str_contains($css, 'td.is-result')
+    && str_contains($css, 'td.is-gpa'),
+    'mobile screen keeps photo/QR and paired identity/summary rows'
+);
+$check(
+    str_contains($content, 'class="is-result"')
+    && str_contains($content, 'class="is-total"')
+    && str_contains($content, 'class="is-gpa"')
+    && str_contains($content, 'class="is-grade"')
+    && str_contains($content, 'class="is-rank"'),
+    'summary cells expose mobile row grouping classes'
 );
 
 $site = (string) file_get_contents($root . '/bmlhs/includes/site.php');

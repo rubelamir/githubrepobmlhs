@@ -85,11 +85,11 @@ $isMarksheetPdf = !empty($marksheetPdf);
     ?>
     <table class="marksheet-pdf-summary">
         <tr>
-            <td><div class="ms-label">ফলাফল</div><div class="ms-value <?= h($sheetResultClass) ?>"><?= h($sheetResultLabel) ?></div></td>
-            <td><div class="ms-label">মোট নম্বর</div><div class="ms-value"><?= h(bnDigits((string) (int) round((float) $sheet['total']))) ?> / <?= h(bnDigits((string) (int) round((float) $sheet['full_total']))) ?></div></td>
-            <td><div class="ms-label">জিপিএ</div><div class="ms-value"><?= h($sheetGpaLabel) ?></div></td>
-            <td><div class="ms-label">গ্রেড</div><div class="ms-value"><table class="marksheet-pdf-grade-pill"><tr><td class="<?= $sheetIncomplete ? '' : resultGradeClass($sheetLetter) ?>"><?= h($sheetLetter) ?></td></tr></table></div></td>
-            <td><div class="ms-label">মেধাক্রম</div><div class="ms-value"><?= h($sheetRankLabel) ?></div></td>
+            <td class="is-result"><div class="ms-label">ফলাফল</div><div class="ms-value <?= h($sheetResultClass) ?>"><?= h($sheetResultLabel) ?></div></td>
+            <td class="is-total"><div class="ms-label">মোট নম্বর</div><div class="ms-value"><?= h(bnDigits((string) (int) round((float) $sheet['total']))) ?> / <?= h(bnDigits((string) (int) round((float) $sheet['full_total']))) ?></div></td>
+            <td class="is-gpa"><div class="ms-label">জিপিএ</div><div class="ms-value"><?= h($sheetGpaLabel) ?></div></td>
+            <td class="is-grade"><div class="ms-label">গ্রেড</div><div class="ms-value"><table class="marksheet-pdf-grade-pill"><tr><td class="<?= $sheetIncomplete ? '' : resultGradeClass($sheetLetter) ?>"><?= h($sheetLetter) ?></td></tr></table></div></td>
+            <td class="is-rank"><div class="ms-label">মেধাক্রম</div><div class="ms-value"><?= h($sheetRankLabel) ?></div></td>
         </tr>
     </table>
 
