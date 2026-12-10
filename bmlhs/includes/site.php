@@ -354,6 +354,23 @@ function marksheetBilingualHtml(?string $bangla, ?string $english): string
     return $html;
 }
 
+/**
+ * Screen uses an inline pill; print/PDF keep the nested-table pill for mPDF.
+ */
+function marksheetGradePillHtml(string $letter, string $toneClass = ''): string
+{
+    $letter = trim($letter);
+    if ($letter === '') {
+        return '—';
+    }
+    $tone = trim($toneClass);
+    $toneAttr = $tone === '' ? '' : ' ' . h($tone);
+    $safe = h($letter);
+
+    return '<span class="school-grade-pill is-screen' . $toneAttr . '">' . $safe . '</span>'
+        . '<table class="marksheet-pdf-grade-pill is-print"><tr><td class="' . h($tone) . '">' . $safe . '</td></tr></table>';
+}
+
 function publicStudentGenderLabel(string $gender): string
 {
     $labels = [

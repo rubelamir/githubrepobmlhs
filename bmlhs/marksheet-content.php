@@ -90,7 +90,7 @@ $isMarksheetPdf = !empty($marksheetPdf);
             <td class="is-result"><div class="ms-label">ফলাফল</div><div class="ms-value <?= h($sheetResultClass) ?>"><?= h($sheetResultLabel) ?></div></td>
             <td class="is-total"><div class="ms-label">মোট নম্বর</div><div class="ms-value"><?= h(bnDigits((string) (int) round((float) $sheet['total']))) ?> / <?= h(bnDigits((string) (int) round((float) $sheet['full_total']))) ?></div></td>
             <td class="is-gpa"><div class="ms-label">জিপিএ</div><div class="ms-value"><?= h($sheetGpaLabel) ?></div></td>
-            <td class="is-grade"><div class="ms-label">গ্রেড</div><div class="ms-value"><table class="marksheet-pdf-grade-pill"><tr><td class="<?= $sheetIncomplete ? '' : resultGradeClass($sheetLetter) ?>"><?= h($sheetLetter) ?></td></tr></table></div></td>
+            <td class="is-grade"><div class="ms-label">গ্রেড</div><div class="ms-value"><?= $sheetIncomplete ? '—' : marksheetGradePillHtml($sheetLetter, resultGradeClass($sheetLetter)) ?></div></td>
             <td class="is-rank"><div class="ms-label">মেধাক্রম</div><div class="ms-value"><?= h($sheetRankLabel) ?></div></td>
         </tr>
     </table>
@@ -126,7 +126,7 @@ $isMarksheetPdf = !empty($marksheetPdf);
                         <td data-label="CQ"><?= ((int) ($subject['has_cq'] ?? 1) === 1) ? ($paper['cq'] === null || $paper['cq'] === '' ? '—' : h(bnDigits(formatMarkValue($paper['cq'])))) : '—' ?></td>
                         <td data-label="Pr"><?= ((int) ($subject['has_practical'] ?? 0) === 1) ? ($paper['practical'] === null || $paper['practical'] === '' ? '—' : h(bnDigits(formatMarkValue($paper['practical'])))) : '—' ?></td>
                         <td data-label="প্রাপ্ত নম্বর"><?= h(bnDigits((string) (int) round((float) $paper['total']))) ?></td>
-                        <td data-label="গ্রেড"><table class="marksheet-pdf-grade-pill"><tr><td class="<?= resultGradeClass((string) $paper['grade']) ?>"><?= h((string) $paper['grade']) ?></td></tr></table></td>
+                        <td data-label="গ্রেড"><?= marksheetGradePillHtml((string) $paper['grade'], resultGradeClass((string) $paper['grade'])) ?></td>
                         <td data-label="জিপিএ"><?= h(bnDigits(number_format(gradePoint((string) $paper['grade']), 2))) ?></td>
                     </tr>
                 <?php endforeach; ?>

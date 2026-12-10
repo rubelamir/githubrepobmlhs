@@ -47,7 +47,7 @@ $check(str_contains($content, 'marksheet-pdf-summary'), 'web marksheet reuses PD
 $check(str_contains($content, 'marksheet-pdf-grade-scale'), 'web marksheet reuses PDF grade-scale markup');
 $check(str_contains($content, 'printSchoolMarksheet'), 'web marksheet ships clean print helper');
 $check(str_contains($content, 'marksheetPrintDocumentCss'), 'print helper uses PDF document CSS');
-$check(str_contains($content, 'marksheet-pdf-grade-pill'), 'web marksheet uses PDF grade pill markup');
+$check(str_contains($content, 'marksheetGradePillHtml'), 'web marksheet renders shared grade pill helper');
 $headerPhotoPos = strpos($content, 'marksheet-pdf-photo');
 $qrPos = strpos($content, 'marksheet-pdf-qr');
 $metaPos = strpos($content, 'marksheet-pdf-meta');
@@ -130,6 +130,19 @@ $check(
     && str_contains($css, 'td.is-gpa'),
     'mobile screen centers photo/QR and swaps plain English school meta'
 );
+$check(
+    str_contains($content, 'marksheetGradePillHtml')
+    && str_contains($css, 'school-grade-pill.is-screen')
+    && str_contains($css, 'marksheet-pdf-grade-pill.is-print')
+    && str_contains($css, 'tbody > tr > td')
+    && str_contains($sheetCss, 'school-grade-pill.is-screen { display: none; }'),
+    'screen grade pills use spans while print/PDF keep nested table pills'
+);
+$check(
+    marksheetGradePillHtml('A+', 'is-top') === '<span class="school-grade-pill is-screen is-top">A+</span><table class="marksheet-pdf-grade-pill is-print"><tr><td class="is-top">A+</td></tr></table>',
+    'marksheetGradePillHtml emits screen span and print table for A+'
+);
+$check(marksheetGradePillHtml('') === '—', 'empty grade pill stays blank');
 $check(
     str_contains($content, 'marksheet-school-address is-labeled')
     && str_contains($content, 'marksheet-school-address is-plain')
