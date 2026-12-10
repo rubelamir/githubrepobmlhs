@@ -65,6 +65,11 @@ $check(
     && (str_contains($css, 'padding: 0.65mm 0.8mm') || str_contains($css, 'padding: 0.7mm 0.9mm')),
     'print layout stays compact enough for twelve subject rows'
 );
+$check(
+    str_contains($css, '/* Mirror PDF marksheet styling for browser print. */')
+    && str_contains($css, 'background: #e4efe9 !important'),
+    'browser print styles mirror the PDF marksheet look'
+);
 
 $site = (string) file_get_contents($root . '/bmlhs/includes/site.php');
 $check(str_contains($site, 'function enrichStudentForMarksheet'), 'selected students are enriched for marksheet identity');
