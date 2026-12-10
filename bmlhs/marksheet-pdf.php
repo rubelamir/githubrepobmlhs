@@ -142,4 +142,6 @@ $mpdf->WriteHTML($html, \Mpdf\HTMLParserMode::HTML_BODY);
 
 $safeRoll = preg_replace('/[^A-Za-z0-9_-]+/', '-', (string) $student['cls_roll']) ?: (string) $studentId;
 $filename = 'marksheet-' . $safeRoll . '-' . preg_replace('/[^0-9-]+/', '', $sessionYear) . '.pdf';
-$mpdf->Output($filename, \Mpdf\Output\Destination::DOWNLOAD);
+$inline = ($_GET['inline'] ?? '') === '1';
+header('Cache-Control: no-store, max-age=0');
+$mpdf->Output($filename, $inline ? \Mpdf\Output\Destination::INLINE : \Mpdf\Output\Destination::DOWNLOAD);

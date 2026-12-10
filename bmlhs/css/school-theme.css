@@ -4917,8 +4917,9 @@ html.school-loading body {
     background: #fff !important;
     color: #17231c;
     font-size: 8pt;
-    page-break-inside: avoid;
-    break-inside: avoid;
+    /* Do not lock the whole sheet with break-inside:avoid — tall sheets go blank/clipped. */
+    page-break-inside: auto;
+    break-inside: auto;
     print-color-adjust: exact;
     -webkit-print-color-adjust: exact;
   }
