@@ -307,7 +307,7 @@ function formatMarksheetStudentAddress(array $student): string
 
     $parts = [];
     if ($house !== '') {
-        $parts[] = $house . ' বাড়ি';
+        $parts[] = $house;
     }
     if ($village !== '') {
         $parts[] = 'গ্রাম- ' . $village;
