@@ -164,7 +164,7 @@ function resultGradeClass(string $grade): string
             <div class="school-result-empty">এই ফিল্টারে কোনো ফলাফল পাওয়া যায়নি। মার্ক এন্ট্রি হয়েছে কি না যাচাই করুন।</div>
         <?php elseif ($selected !== null): ?>
             <?php
-                $student = $selected['student'];
+                $student = enrichStudentForMarksheet($db, $selected['student']);
                 $sheet = $selected['sheet'];
                 $photo = studentPhotoUrl($student['student_pic'] ?? null);
                 $stuSection = (int) ($student['sections'] ?? 0);
