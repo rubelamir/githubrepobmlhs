@@ -40,8 +40,11 @@ $serial = (string) file_get_contents(__DIR__ . '/../../shared/admission-serial.p
 
 $check(
     str_contains($sheet, 'admissionAppliedAtLabel')
-    && str_contains($sheet, 'adm-a4-applied'),
-    'shared admission sheet prints the apply datetime label'
+    && str_contains($sheet, 'adm-a4-applied')
+    && str_contains($sheet, 'আবেদনের সময়:')
+    && str_contains($sheet, 'মুদ্রণ:')
+    && strpos($sheet, 'আবেদনের সময়:') < strpos($sheet, 'মুদ্রণ:'),
+    'shared admission sheet prints apply time with label on the line before print date'
 );
 $check(
     str_contains($form, 'admission_applied_at')
