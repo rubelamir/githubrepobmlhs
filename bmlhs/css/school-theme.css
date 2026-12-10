@@ -4664,6 +4664,23 @@ html.school-loading body {
 .school-grade-pill.is-top { background: #e8f6ee; color: var(--color-success,#1f7a4d); }
 .school-grade-pill.is-pass { background: #eef4ff; color: #1849a9; }
 .school-grade-pill.is-fail { background: #fde8e6; color: var(--color-danger,#b42318); }
+.school-marksheet .marksheet-pdf-grade-pill {
+  width: 2.6rem;
+  margin: 0 auto;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+.school-marksheet .marksheet-pdf-grade-pill td {
+  padding: 0.15rem 0.35rem;
+  border: 0;
+  border-radius: 0.45rem;
+  text-align: center;
+  font-weight: 700;
+  font-size: 0.85rem;
+}
+.school-marksheet .marksheet-pdf-grade-pill .is-top { background: #e8f6ee; color: var(--color-success,#1f7a4d); }
+.school-marksheet .marksheet-pdf-grade-pill .is-pass { background: #eef4ff; color: #1849a9; }
+.school-marksheet .marksheet-pdf-grade-pill .is-fail { background: #fde8e6; color: var(--color-danger,#b42318); }
 .school-marksheet {
   position: relative;
   padding: 1.2rem 1.3rem 1.4rem;
@@ -4905,7 +4922,7 @@ html.school-loading body {
     box-shadow: none;
   }
   .school-result .container { max-width: none; width: 100%; padding: 0 !important; }
-  /* Same markup + styling as PDF download. */
+  /* Fallback print skin; marksheet-content also injects marksheetBrowserPrintCss(). */
   .school-marksheet {
     width: 100%;
     padding: 2.8mm;

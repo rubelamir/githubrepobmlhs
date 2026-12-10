@@ -191,13 +191,7 @@ function resultGradeClass(string $grade): string
                         'sections' => $sectionId,
                         'student_id' => (int) $selected['student']['id'],
                     ])) ?>">PDF ডাউনলোড</a>
-                    <a class="btn btn-success btn-sm" href="<?= h('marksheet-print.php?' . http_build_query([
-                        'exam' => $examId,
-                        'session_year' => $sessionYear,
-                        'cls' => $classId,
-                        'sections' => $sectionId,
-                        'student_id' => (int) $selected['student']['id'],
-                    ])) ?>">প্রিন্ট / মার্কশিট</a>
+                    <button class="btn btn-success btn-sm" type="button" onclick="window.print()">প্রিন্ট / মার্কশিট</button>
                 </div>
             </div>
             <?php
