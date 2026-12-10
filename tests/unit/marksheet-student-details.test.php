@@ -32,17 +32,17 @@ $check(
     'bilingual name puts English under Bangla for print/PDF'
 );
 $check(marksheetBilingualHtml('', '') === '—', 'missing bilingual value shows dash');
-$check(
-    str_contains((string) file_get_contents($root . '/bmlhs/css/school-theme.css'), '.school-marksheet-meta .ms-value .marksheet-en-name'),
-    'print CSS keeps English name on its own line'
-);
-$check(
-    str_contains((string) file_get_contents($root . '/bmlhs/marksheet-content.php'), 'ms-field')
-    && str_contains((string) file_get_contents($root . '/bmlhs/css/school-theme.css'), '.school-marksheet::before'),
-    'marksheet uses professional field cells and certificate frame'
-);
 
 $content = (string) file_get_contents($root . '/bmlhs/marksheet-content.php');
+$css = (string) file_get_contents($root . '/bmlhs/css/school-theme.css');
+
+$check(str_contains($content, 'marksheet-pdf-header'), 'web marksheet reuses PDF header markup');
+$check(str_contains($content, 'marksheet-pdf-meta'), 'web marksheet reuses PDF identity markup');
+$check(str_contains($content, 'marksheet-pdf-summary'), 'web marksheet reuses PDF summary markup');
+$check(str_contains($content, 'marksheet-pdf-grade-scale'), 'web marksheet reuses PDF grade-scale markup');
+$check(!str_contains($content, 'school-marksheet-head'), 'legacy print-only header markup is removed');
+$check(!str_contains($content, 'ms-field'), 'legacy div field markup is removed');
+
 $check(str_contains($content, 'is-placement'), 'marksheet keeps class/section/roll/birth on row 1');
 $check(str_contains($content, 'is-names'), 'marksheet keeps student/parent names on row 2');
 $check(str_contains($content, 'is-contact'), 'marksheet keeps address and mobile on row 3');
@@ -59,16 +59,17 @@ $check(str_contains($content, 'মোবাইল'), 'marksheet shows mobile');
 $check(str_contains($content, 'ঠিকানা'), 'marksheet shows address');
 $check(str_contains($content, 'marksheetBilingualHtml'), 'marksheet renders Bangla/English names');
 $check(str_contains($content, 'formatMarksheetStudentAddress'), 'marksheet builds address from student fields');
-$css = (string) file_get_contents($root . '/bmlhs/css/school-theme.css');
+
 $check(
-    str_contains($css, '.school-marksheet-id-row.is-placement')
-    && (str_contains($css, 'padding: 0.65mm 0.8mm') || str_contains($css, 'padding: 0.7mm 0.9mm')),
-    'print layout stays compact enough for twelve subject rows'
+    str_contains($css, 'Same markup + styling as PDF download.')
+    && str_contains($css, 'display: table-cell !important')
+    && str_contains($css, 'background: #e4efe9 !important'),
+    'print CSS forces the same PDF table layout'
 );
 $check(
-    str_contains($css, '/* Mirror PDF marksheet styling for browser print. */')
-    && str_contains($css, 'background: #e4efe9 !important'),
-    'browser print styles mirror the PDF marksheet look'
+    str_contains($css, '@media screen and (max-width: 767px)')
+    && str_contains($css, '.school-marksheet .marksheet-pdf-meta-row.is-placement td'),
+    'mobile stacking is screen-only so print keeps PDF columns'
 );
 
 $site = (string) file_get_contents($root . '/bmlhs/includes/site.php');

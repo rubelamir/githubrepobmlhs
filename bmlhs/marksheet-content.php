@@ -8,9 +8,9 @@ $marksheetMobileDisplay = publicHasDisplayValue($marksheetMobile) ? bnDigits($ma
 $marksheetAddressDisplay = $marksheetAddress !== '' ? $marksheetAddress : '—';
 $marksheetBirthDisplay = $marksheetBirth !== '' ? $marksheetBirth : '—';
 $marksheetSectionDisplay = $marksheetHasSection ? $marksheetSectionLabel : '—';
+$isMarksheetPdf = !empty($marksheetPdf);
 ?>
 <article class="school-marksheet school-detailed-marksheet" id="printDiv">
-    <?php if (!empty($marksheetPdf)): ?>
     <table class="marksheet-pdf-header">
         <tr>
             <td class="marksheet-pdf-logo"><img src="<?= h($marksheetLogo) ?>" width="68" height="68" style="width:15mm;height:15mm" alt=""></td>
@@ -22,26 +22,12 @@ $marksheetSectionDisplay = $marksheetHasSection ? $marksheetSectionLabel : '—'
             <td class="marksheet-pdf-qr"><?php if ($marksheetQr !== ''): ?><img src="<?= h($marksheetQr) ?>" width="68" height="68" style="width:15mm;height:15mm" alt="মার্কশিট যাচাইয়ের QR কোড"><?php endif; ?></td>
         </tr>
     </table>
-    <?php else: ?>
-    <header class="school-marksheet-head">
-        <img src="<?= h($marksheetLogo) ?>" alt="">
-        <div>
-            <h1><?= h((string) $school['school_name_bn']) ?></h1>
-            <p><?= h((string) $school['address']) ?></p>
-            <p>ইআইআইএন: <?= h(bnDigits((string) $school['eiin'])) ?> · মোবাইল: <?= h((string) ($school['mobile'] ?? '')) ?> · ইমেইল: <?= h((string) ($school['email'] ?? '')) ?></p>
-        </div>
-        <?php if ($marksheetQr !== ''): ?>
-        <img class="school-marksheet-qr" src="<?= h($marksheetQr) ?>" alt="মার্কশিট যাচাইয়ের QR কোড">
-        <?php endif; ?>
-    </header>
-    <?php endif; ?>
 
     <div class="school-marksheet-title">
         <h2>একাডেমিক ট্রান্সক্রিপ্ট</h2>
         <span><?= h((string) $examName) ?> · শিক্ষাবর্ষ <?= h(bnDigits($sessionYear)) ?></span>
     </div>
 
-    <?php if (!empty($marksheetPdf)): ?>
     <table class="marksheet-pdf-meta">
         <tr>
             <td class="marksheet-pdf-photo" rowspan="3"><img src="<?= h($photo) ?>" width="70" height="88" style="width:16mm;height:20mm" alt=""></td>
@@ -87,69 +73,6 @@ $marksheetSectionDisplay = $marksheetHasSection ? $marksheetSectionLabel : '—'
             </td>
         </tr>
     </table>
-    <?php else: ?>
-    <div class="school-marksheet-meta">
-        <div class="school-marksheet-photo-wrap">
-            <img class="school-marksheet-photo" src="<?= h($photo) ?>" alt="">
-            <?php if ($marksheetQr !== ''): ?>
-            <img class="school-marksheet-qr-mobile" src="<?= h($marksheetQr) ?>" alt="মার্কশিট যাচাইয়ের QR কোড">
-            <?php endif; ?>
-        </div>
-        <div class="school-marksheet-identity">
-            <div class="school-marksheet-id-row is-placement">
-                <div class="ms-field">
-                    <span class="ms-label">শ্রেণী</span>
-                    <span class="ms-value"><?= h(classLabel($db, $classId)) ?></span>
-                </div>
-                <div class="ms-field">
-                    <span class="ms-label">শাখা</span>
-                    <span class="ms-value"><?= h($marksheetSectionDisplay) ?></span>
-                </div>
-                <div class="ms-field">
-                    <span class="ms-label">রোল</span>
-                    <span class="ms-value"><?= h(bnDigits((string) $student['cls_roll'])) ?></span>
-                </div>
-                <div class="ms-field">
-                    <span class="ms-label">জন্ম তারিখ</span>
-                    <span class="ms-value"><?= h($marksheetBirthDisplay) ?></span>
-                </div>
-            </div>
-            <div class="school-marksheet-id-row is-names">
-                <div class="ms-field">
-                    <span class="ms-label">নাম</span>
-                    <span class="ms-value"><?= marksheetBilingualHtml(
-                        (string) ($student['name_ban'] ?? ''),
-                        (string) ($student['name_eng'] ?? '')
-                    ) ?></span>
-                </div>
-                <div class="ms-field">
-                    <span class="ms-label">পিতার নাম</span>
-                    <span class="ms-value"><?= marksheetBilingualHtml(
-                        (string) ($student['fname_ban'] ?? ''),
-                        (string) ($student['fname_eng'] ?? '')
-                    ) ?></span>
-                </div>
-                <div class="ms-field">
-                    <span class="ms-label">মাতার নাম</span>
-                    <span class="ms-value"><?= marksheetBilingualHtml(
-                        (string) ($student['mname_ban'] ?? ''),
-                        (string) ($student['mname_eng'] ?? '')
-                    ) ?></span>
-                </div>
-            </div>
-            <div class="school-marksheet-id-row is-contact">
-                <div class="ms-field is-address">
-                    <span class="ms-label">ঠিকানা</span>
-                    <span class="ms-value"><?= h($marksheetAddressDisplay) ?></span>
-                </div>
-                <div class="ms-field is-mobile">
-                    <span class="ms-label">মোবাইল</span>
-                    <span class="ms-value"><?= h($marksheetMobileDisplay) ?></span>
-                </div>
-            </div>
-        </div>
-    </div>
-    <?php endif; ?>
 
     <?php
       $sheetIncomplete = !empty($sheet['incomplete']);
@@ -160,25 +83,15 @@ $marksheetSectionDisplay = $marksheetHasSection ? $marksheetSectionLabel : '—'
       $sheetRank = $selected['rank'] ?? null;
       $sheetRankLabel = $sheetRank === null || $sheetRank === '' ? '—' : bnDigits((string) (int) $sheetRank);
     ?>
-    <?php if (!empty($marksheetPdf)): ?>
     <table class="marksheet-pdf-summary">
         <tr>
             <td><span>ফলাফল</span><br><strong class="<?= h($sheetResultClass) ?>"><?= h($sheetResultLabel) ?></strong></td>
             <td><span>মোট নম্বর</span><br><strong><?= h(bnDigits((string) (int) round((float) $sheet['total']))) ?> / <?= h(bnDigits((string) (int) round((float) $sheet['full_total']))) ?></strong></td>
             <td><span>জিপিএ</span><br><strong><?= h($sheetGpaLabel) ?></strong></td>
-            <td><span>গ্রেড</span><br><table class="marksheet-pdf-grade-pill"><tr><td class="<?= $sheetIncomplete ? '' : resultGradeClass($sheetLetter) ?>"><?= h($sheetLetter) ?></td></tr></table></td>
+            <td><span>গ্রেড</span><br><?php if ($isMarksheetPdf): ?><table class="marksheet-pdf-grade-pill"><tr><td class="<?= $sheetIncomplete ? '' : resultGradeClass($sheetLetter) ?>"><?= h($sheetLetter) ?></td></tr></table><?php else: ?><span class="school-grade-pill <?= $sheetIncomplete ? '' : resultGradeClass($sheetLetter) ?>"><?= h($sheetLetter) ?></span><?php endif; ?></td>
             <td><span>মেধাক্রম</span><br><strong><?= h($sheetRankLabel) ?></strong></td>
         </tr>
     </table>
-    <?php else: ?>
-    <div class="school-marksheet-summary">
-        <div><span>ফলাফল</span><strong class="<?= h($sheetResultClass) ?>"><?= h($sheetResultLabel) ?></strong></div>
-        <div><span>মোট নম্বর</span><strong><?= h(bnDigits((string) (int) round((float) $sheet['total']))) ?> / <?= h(bnDigits((string) (int) round((float) $sheet['full_total']))) ?></strong></div>
-        <div><span>জিপিএ</span><strong><?= h($sheetGpaLabel) ?></strong></div>
-        <div><span>গ্রেড</span><strong><span class="school-grade-pill <?= $sheetIncomplete ? '' : resultGradeClass($sheetLetter) ?>"><?= h($sheetLetter) ?></span></strong></div>
-        <div><span>মেধাক্রম</span><strong><?= h($sheetRankLabel) ?></strong></div>
-    </div>
-    <?php endif; ?>
 
     <div class="table-responsive school-marksheet-table-wrap">
         <table class="table school-result-table school-marksheet-table mb-0">
@@ -211,7 +124,7 @@ $marksheetSectionDisplay = $marksheetHasSection ? $marksheetSectionLabel : '—'
                         <td data-label="CQ"><?= ((int) ($subject['has_cq'] ?? 1) === 1) ? ($paper['cq'] === null || $paper['cq'] === '' ? '—' : h(bnDigits(formatMarkValue($paper['cq'])))) : '—' ?></td>
                         <td data-label="Pr"><?= ((int) ($subject['has_practical'] ?? 0) === 1) ? ($paper['practical'] === null || $paper['practical'] === '' ? '—' : h(bnDigits(formatMarkValue($paper['practical'])))) : '—' ?></td>
                         <td data-label="প্রাপ্ত নম্বর"><?= h(bnDigits((string) (int) round((float) $paper['total']))) ?></td>
-                        <td data-label="গ্রেড"><?php if (!empty($marksheetPdf)): ?><table class="marksheet-pdf-grade-pill"><tr><td class="<?= resultGradeClass((string) $paper['grade']) ?>"><?= h((string) $paper['grade']) ?></td></tr></table><?php else: ?><span class="school-grade-pill <?= resultGradeClass((string) $paper['grade']) ?>"><?= h((string) $paper['grade']) ?></span><?php endif; ?></td>
+                        <td data-label="গ্রেড"><?php if ($isMarksheetPdf): ?><table class="marksheet-pdf-grade-pill"><tr><td class="<?= resultGradeClass((string) $paper['grade']) ?>"><?= h((string) $paper['grade']) ?></td></tr></table><?php else: ?><span class="school-grade-pill <?= resultGradeClass((string) $paper['grade']) ?>"><?= h((string) $paper['grade']) ?></span><?php endif; ?></td>
                         <td data-label="জিপি"><?= h(bnDigits(number_format(gradePoint((string) $paper['grade']), 2))) ?></td>
                     </tr>
                 <?php endforeach; ?>
@@ -227,7 +140,6 @@ $marksheetSectionDisplay = $marksheetHasSection ? $marksheetSectionLabel : '—'
         </table>
     </div>
 
-    <?php if (!empty($marksheetPdf)): ?>
     <table class="marksheet-pdf-grade-scale">
         <tr>
             <th>গ্রেডিং স্কেল</th>
@@ -240,18 +152,6 @@ $marksheetSectionDisplay = $marksheetHasSection ? $marksheetSectionLabel : '—'
             <td>F ০–৩২ (০.০০)</td>
         </tr>
     </table>
-    <?php else: ?>
-    <div class="school-grade-scale">
-        <strong>গ্রেডিং স্কেল</strong>
-        <span>A+ ৮০–১০০ (৫.০০)</span>
-        <span>A ৭০–৭৯ (৪.০০)</span>
-        <span>A− ৬০–৬৯ (৩.৫০)</span>
-        <span>B ৫০–৫৯ (৩.০০)</span>
-        <span>C ৪০–৪৯ (২.০০)</span>
-        <span>D ৩৩–৩৯ (১.০০)</span>
-        <span>F ০–৩২ (০.০০)</span>
-    </div>
-    <?php endif; ?>
 
     <?php if ($failedSubjects !== []): ?>
         <p class="school-marksheet-failed"><strong>অনুত্তীর্ণ বিষয়:</strong>
