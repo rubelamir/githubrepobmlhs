@@ -7779,16 +7779,68 @@ body.school-site {
 
 /* Mobile screen view of the result list and marksheet (print and PDF untouched). */
 @media screen and (max-width: 767px) {
-  .school-marksheet { padding: 0.8rem 0.65rem 1rem; }
-  .school-marksheet .marksheet-pdf-school h1 { font-size: 1.1rem; }
-  .school-marksheet .marksheet-pdf-school p { font-size: 0.78rem; overflow-wrap: anywhere; }
+  .school-marksheet {
+    padding: 0.8rem 0.65rem 1rem;
+    overflow: visible;
+  }
+  .school-marksheet .marksheet-pdf-school h1 {
+    font-size: 1.1rem;
+    color: #0a221b;
+  }
+  .school-marksheet .marksheet-pdf-school p {
+    font-size: 0.8rem;
+    overflow-wrap: anywhere;
+    color: #33443a;
+  }
   .school-marksheet-title { padding: 0.5rem 0.65rem; }
-  .school-marksheet-title h2 { font-size: 1.05rem; }
-  .school-marksheet .ms-label { font-size: 0.66rem; }
-  .school-marksheet .ms-value { font-size: 0.84rem; overflow-wrap: anywhere; }
+  .school-marksheet-title h2 {
+    font-size: 1.05rem;
+    color: #0a221b;
+  }
+  .school-marksheet-title span {
+    font-size: 0.9rem;
+    color: #2f433c;
+  }
+  .school-marksheet .ms-label {
+    font-size: 0.72rem;
+    color: #2f433c;
+  }
+  .school-marksheet .ms-value {
+    font-size: 0.92rem;
+    color: #0f241c;
+    overflow-wrap: anywhere;
+  }
+  .school-marksheet .ms-value .marksheet-en-name { color: #33443a; }
+  .school-marksheet .marksheet-pdf-summary .ms-value.is-pass { color: #0f5c36; }
+  .school-marksheet .school-grade-pill.is-top { color: #0f5c36; background: #dff3e7; }
   .school-marksheet .marksheet-pdf-meta-row.is-placement td,
   .school-marksheet .marksheet-pdf-summary td {
     min-height: 3.1rem;
+  }
+  .school-marksheet .marksheet-pdf-grade-scale,
+  .school-marksheet .marksheet-pdf-grade-scale tbody,
+  .school-marksheet .marksheet-pdf-grade-scale tr {
+    display: flex;
+    flex-wrap: wrap;
+    width: 100%;
+    align-items: center;
+    gap: 0.2rem 0.35rem;
+  }
+  .school-marksheet .marksheet-pdf-grade-scale th,
+  .school-marksheet .marksheet-pdf-grade-scale td {
+    display: block;
+    width: auto;
+    white-space: normal;
+    text-align: left;
+    padding: 0.28rem 0.4rem;
+    color: #1c3229;
+    font-size: 0.78rem;
+    line-height: 1.35;
+  }
+  .school-marksheet .marksheet-pdf-grade-scale th {
+    flex: 1 0 100%;
+    color: #0a221b;
+    font-size: 0.82rem;
   }
   .school-site .school-marksheet .table-responsive table.school-marksheet-table { min-width: 0; }
   .school-marksheet .table-responsive { overflow-x: visible; }
