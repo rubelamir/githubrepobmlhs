@@ -266,6 +266,92 @@ function publicStudentProfile(PDO $db, int $id): ?array
     return $rows[0] ?? null;
 }
 
+/**
+ * Merge full student identity fields into a result-roster row for marksheets.
+ * Keeps exam placement fields (roll/section/session) from the roster context.
+ */
+function enrichStudentForMarksheet(PDO $db, array $student): array
+{
+    $id = (int) ($student['id'] ?? 0);
+    if ($id < 1) {
+        return $student;
+    }
+    $profile = publicStudentProfile($db, $id);
+    if ($profile === null) {
+        return $student;
+    }
+
+    $merged = array_merge($profile, $student);
+    foreach (['cls_roll', 'sections', 'placement_source', 'session_year'] as $key) {
+        if (array_key_exists($key, $student) && $student[$key] !== null && $student[$key] !== '') {
+            $merged[$key] = $student[$key];
+        }
+    }
+    if (!publicHasDisplayValue((string) ($merged['student_pic'] ?? ''))
+        && publicHasDisplayValue((string) ($profile['student_pic'] ?? ''))
+    ) {
+        $merged['student_pic'] = $profile['student_pic'];
+    }
+
+    return $merged;
+}
+
+function formatMarksheetStudentAddress(array $student): string
+{
+    $house = trim((string) ($student['house_name'] ?? ''));
+    $village = trim((string) ($student['village'] ?? ''));
+    $postOffice = trim((string) ($student['post_office'] ?? ''));
+    $upazila = trim((string) ($student['upazilla_bn'] ?? $student['upazilla'] ?? ''));
+    $district = trim((string) ($student['district_bn'] ?? $student['district'] ?? ''));
+
+    $parts = [];
+    if ($house !== '') {
+        $parts[] = $house . ' বাড়ি';
+    }
+    if ($village !== '') {
+        $parts[] = 'গ্রাম- ' . $village;
+    }
+    if ($postOffice !== '') {
+        $parts[] = 'ডাকঘর- ' . $postOffice;
+    }
+    if ($upazila !== '') {
+        $parts[] = 'উপজেলা- ' . $upazila;
+    }
+    if ($district !== '') {
+        $parts[] = 'জেলা- ' . $district;
+    }
+
+    return implode(', ', $parts);
+}
+
+function formatMarksheetBirthDateBn($value): string
+{
+    $formatted = publicStaffDate($value !== null ? (string) $value : null);
+    if ($formatted === '') {
+        return '';
+    }
+
+    return bnDigits($formatted);
+}
+
+function marksheetBilingualHtml(?string $bangla, ?string $english): string
+{
+    $bn = trim((string) $bangla);
+    $en = trim((string) $english);
+    if ($bn === '' && $en === '') {
+        return '—';
+    }
+    if ($bn === '') {
+        return h($en);
+    }
+    $html = h($bn);
+    if ($en !== '' && mb_strtolower($en, 'UTF-8') !== mb_strtolower($bn, 'UTF-8')) {
+        $html .= '<small>' . h($en) . '</small>';
+    }
+
+    return $html;
+}
+
 function publicStudentGenderLabel(string $gender): string
 {
     $labels = [
