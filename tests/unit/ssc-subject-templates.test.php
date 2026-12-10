@@ -99,6 +99,33 @@ $check(
     subjectIsInformationTechnologyPaper(['subject_name_ban' => 'তথ্যপ্রযুক্তি', 'subject_name' => 'ICT']),
     'তথ্যপ্রযুক্তি is detected as ICT'
 );
+$normalizedIct = normalizeInformationTechnologySubject([
+    'subject_name_ban' => 'তথ্যপ্রযুক্তি',
+    'subject_name' => 'ICT',
+    'has_mcq' => 1,
+    'has_cq' => 1,
+    'has_practical' => 1,
+    'full_marks' => 100,
+    'pass_marks' => 33,
+]);
+$check(
+    (int) $normalizedIct['has_cq'] === 0
+    && (int) $normalizedIct['has_practical'] === 0
+    && (int) $normalizedIct['full_marks'] === 25
+    && (int) $normalizedIct['pass_marks'] === 8,
+    'normalizeInformationTechnologySubject forces MCQ-only 25/8'
+);
+$check(
+    informationTechnologySubjectNeedsPersist([
+        'subject_name_ban' => 'তথ্যপ্রযুক্তি',
+        'has_mcq' => 1,
+        'has_cq' => 1,
+        'has_practical' => 0,
+        'full_marks' => 25,
+        'pass_marks' => 8,
+    ]),
+    'ICT with CQ still flagged for persist heal'
+);
 $juniorStatus = sscCurriculumStatus([], 'junior');
 $check($juniorStatus['label_bn'] === '৬ষ্ঠ–৮ম', 'junior curriculum label is Bangla 6-8');
 
