@@ -786,7 +786,7 @@ fun AdminResultsScreen(
                     heading = listOfNotNull(classData?.optString("name"), exam?.optString("name"), subject?.optString("name"))
                         .filter { !it.isNullOrBlank() }.joinToString(" · ")
                     submissionStatus = data.optString("submission_status")
-                    marksVisible = data.optBoolean("marks_visible")
+                    marksVisible = data.optBooleanValue("marks_visible")
                     val rows = data.optJSONArray("students")
                         ?: throw IllegalStateException("Results response did not include students.")
                     students = rows.toResultStudents()
@@ -832,7 +832,9 @@ fun AdminResultsScreen(
                 Card(Modifier.fillMaxWidth()) {
                     Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                         Text("${row.roll} · ${row.name}", fontWeight = FontWeight.SemiBold)
-                        Text("MCQ ${row.mcq} · CQ ${row.cq} · Practical ${row.practical}")
+                        if (marksVisible) {
+                            Text("MCQ ${row.mcq} · CQ ${row.cq} · Practical ${row.practical}")
+                        }
                         Text("Total ${row.total} · Grade ${row.grade}")
                     }
                 }

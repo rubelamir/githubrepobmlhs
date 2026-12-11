@@ -164,18 +164,32 @@ try {
     }
 
     if ($method === 'GET') {
-        $markMap = marksByStudentForSubject($db, $classId, $sectionId, $sessionYear, $examId, $subjectId);
+        // Match web Mark Entry: include older "Entire class" (section 0) rows and roll fallback.
+        $markMap = marksByStudentForSubject($db, $classId, $sectionId, $sessionYear, $examId, $subjectId, false, true);
+        $subject = stampSubjectsWithClassPassMode($db, $classId, [$subject])[0] ?? $subject;
         $rows = [];
         foreach ($students as $student) {
             $id = (int) $student['id'];
-            $mark = $markMap['id:' . $id] ?? [];
+            $roll = (string) $student['cls_roll'];
+            $mark = $markMap['id:' . $id] ?? $markMap['roll:' . $roll] ?? [];
+            $mcq = $mark['mcq'] ?? null;
+            $cq = $mark['cq'] ?? null;
+            $practical = $mark['practical'] ?? null;
+            $mcqValue = $mcq === null || $mcq === '' ? null : (float) $mcq;
+            $cqValue = $cq === null || $cq === '' ? null : (float) $cq;
+            $practicalValue = $practical === null || $practical === '' ? null : (float) $practical;
+            $hasMarks = $mcqValue !== null || $cqValue !== null || $practicalValue !== null;
             $rows[] = [
                 'student_id' => $id,
-                'roll' => (string) $student['cls_roll'],
+                'roll' => $roll,
                 'name' => trim((string) ($student['name_ban'] ?? '')) ?: (string) ($student['name_eng'] ?? ''),
-                'mcq' => $mark['mcq'] ?? null,
-                'cq' => $mark['cq'] ?? null,
-                'practical' => $mark['practical'] ?? null,
+                'mcq' => $mcqValue,
+                'cq' => $cqValue,
+                'practical' => $practicalValue,
+                'total' => $hasMarks
+                    ? (float) ($mcqValue ?? 0) + (float) ($cqValue ?? 0) + (float) ($practicalValue ?? 0)
+                    : null,
+                'grade' => $hasMarks ? subjectPaperGrade($subject, $mcqValue, $cqValue, $practicalValue) : null,
             ];
         }
         mobileApiJson(['data' => [
