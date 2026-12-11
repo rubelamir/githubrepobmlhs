@@ -147,7 +147,9 @@ try {
     $isOwnerTeacher = canEditClassSubject($subject, $teacher);
     $submission = markSubmissionRow($db, $classId, $sectionId, $sessionYear, $examId, $subjectId);
     $requireFinal = !$isOwnerTeacher;
-    $markMap = marksByStudentForSubject($db, $classId, $sectionId, $sessionYear, $examId, $subjectId, $requireFinal);
+    // Match web Mark Entry so older section-0 rows still appear after Final Submit.
+    $markMap = marksByStudentForSubject($db, $classId, $sectionId, $sessionYear, $examId, $subjectId, $requireFinal, true);
+    $subject = stampSubjectsWithClassPassMode($db, $classId, [$subject])[0] ?? $subject;
 
     $students = classSubjectRoster($db, $classId, $sectionId, $sessionYear, $subject);
     if (count($students) > 400) {

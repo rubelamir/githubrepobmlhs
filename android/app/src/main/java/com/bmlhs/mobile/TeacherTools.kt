@@ -59,6 +59,8 @@ private data class MarkEntry(
     val mcq: String,
     val cq: String,
     val practical: String,
+    val total: String = "",
+    val grade: String = "",
 )
 
 @Composable
@@ -377,6 +379,7 @@ internal fun TeacherTools(api: ApiClient, token: String, summary: JSONObject?, s
                                 if (afterData?.optString("submission_status") != "submitted") {
                                     throw ApiException(502, "সার্ভারে Final Submit অবস্থা যাচাই করা যায়নি। Admin-এর সঙ্গে যাচাই করুন।")
                                 }
+                                marksSubject = afterData.optJSONObject("subject") ?: marksSubject
                                 marksRows = parseMarks(afterData.optJSONArray("students") ?: JSONArray())
                                 submissionStatus = "submitted"
                                 message = "নম্বর live সার্ভারে সংরক্ষণ, যাচাই ও Final Submit হয়েছে।"
@@ -471,19 +474,43 @@ private fun AttendanceCard(entry: AttendanceEntry, onChange: (AttendanceEntry) -
 
 @Composable
 private fun MarkCard(entry: MarkEntry, subject: JSONObject?, enabled: Boolean, onChange: (MarkEntry) -> Unit) {
-    Card(modifier = Modifier.fillMaxWidth()) {
+    val hasMcq = subject.flagEnabled("has_mcq", default = true)
+    val hasCq = subject.flagEnabled("has_cq", default = true)
+    val hasPractical = subject.flagEnabled("has_practical", default = false)
+    val totalText = entry.total.ifBlank {
+        listOf(entry.mcq, entry.cq, entry.practical)
+            .mapNotNull { it.toBigDecimalOrNull() }
+            .fold(null as java.math.BigDecimal?) { sum, value -> (sum ?: java.math.BigDecimal.ZERO) + value }
+            ?.stripTrailingZeros()
+            ?.toPlainString()
+            .orEmpty()
+    }
+    Card(Modifier = Modifier.fillMaxWidth()) {
         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Text("${entry.roll} · ${entry.name}", fontWeight = FontWeight.SemiBold)
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                if (subject?.optBoolean("has_mcq", true) == true) {
-                    MarkField("MCQ", entry.mcq, enabled, Modifier.weight(1f)) { onChange(entry.copy(mcq = it)) }
+            if (enabled) {
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    if (hasMcq) {
+                        MarkField("MCQ", entry.mcq, true, Modifier.weight(1f)) { onChange(entry.copy(mcq = it)) }
+                    }
+                    if (hasCq) {
+                        MarkField("CQ", entry.cq, true, Modifier.weight(1f)) { onChange(entry.copy(cq = it)) }
+                    }
+                    if (hasPractical) {
+                        MarkField("Practical", entry.practical, true, Modifier.weight(1f)) {
+                            onChange(entry.copy(practical = it))
+                        }
+                    }
                 }
-                if (subject?.optBoolean("has_cq", true) == true) {
-                    MarkField("CQ", entry.cq, enabled, Modifier.weight(1f)) { onChange(entry.copy(cq = it)) }
-                }
-                if (subject?.optBoolean("has_practical", false) == true) {
-                    MarkField("Practical", entry.practical, enabled, Modifier.weight(1f)) { onChange(entry.copy(practical = it)) }
-                }
+            } else {
+                // Final-submitted sheets: plain text keeps CQ/MCQ visible on Android.
+                if (hasMcq) Text("MCQ: ${entry.mcq.ifBlank { "—" }}")
+                if (hasCq) Text("CQ: ${entry.cq.ifBlank { "—" }}")
+                if (hasPractical) Text("Practical: ${entry.practical.ifBlank { "—" }}")
+                Text(
+                    "মোট: ${totalText.ifBlank { "—" }} · গ্রেড: ${entry.grade.ifBlank { "—" }}",
+                    fontWeight = FontWeight.SemiBold,
+                )
             }
         }
     }
@@ -541,15 +568,28 @@ private fun parseMarks(rows: JSONArray): List<MarkEntry> =
                 row.optionalMark("mcq"),
                 row.optionalMark("cq"),
                 row.optionalMark("practical"),
+                row.optionalMark("total"),
+                row.optionalMark("grade"),
             )
         }
     }
 
-private fun JSONObject.optionalMark(key: String): String =
-    if (isNull(key)) "" else {
-        val raw = optString(key, "")
-        raw.toBigDecimalOrNull()?.stripTrailingZeros()?.toPlainString() ?: raw
+private fun JSONObject.optionalMark(key: String): String {
+    if (!has(key) || isNull(key)) return ""
+    val value = opt(key) ?: return ""
+    val raw = value.toString()
+    return raw.toBigDecimalOrNull()?.stripTrailingZeros()?.toPlainString() ?: raw
+}
+
+private fun JSONObject?.flagEnabled(key: String, default: Boolean): Boolean {
+    if (this == null || !has(key) || isNull(key)) return default
+    return when (val value = opt(key)) {
+        is Boolean -> value
+        is Number -> value.toInt() != 0
+        is String -> value == "1" || value.equals("true", ignoreCase = true)
+        else -> default
     }
+}
 
 private fun sameMark(left: String, right: String): Boolean {
     val leftValue = left.toBigDecimalOrNull()
