@@ -226,29 +226,43 @@ $pageStyles = <<<'CSS'
 }
 .results-print-heading { display: none; }
 @media screen and (max-width: 767px) {
+  .results-mark-sheet {
+    max-width: 100%;
+    overflow-x: clip;
+  }
   .results-mark-sheet > .card-header {
     gap: .75rem !important;
     padding: .85rem 1rem;
   }
   .results-mark-sheet > .card-header .btn { min-height: 42px; }
+  .results-mark-sheet .card-body {
+    max-width: 100%;
+    overflow-x: clip;
+  }
   .results-mark-sheet .table-responsive {
-    overflow: visible;
-    padding: .35rem 0 .85rem;
+    max-width: 100%;
+    overflow-x: hidden;
+    padding: .45rem .75rem .85rem;
+    box-sizing: border-box;
   }
   .results-mark-sheet table,
   .results-mark-sheet table tbody {
     display: block;
-    width: 100%;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
   }
-  .results-mark-sheet table thead { display: none; }
+  .results-mark-sheet table thead { display: none !important; }
   .results-mark-sheet table tbody tr[data-mark-row] {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    column-gap: .7rem;
+    column-gap: .55rem;
     row-gap: .65rem;
-    width: auto;
-    margin: 0 .75rem .9rem;
-    padding: 0 0 .95rem;
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+    margin: 0 0 .9rem;
+    padding: 0 .75rem .95rem;
     border: 1px solid #d2e0d8;
     border-radius: 1rem;
     background: #fff;
@@ -262,7 +276,9 @@ $pageStyles = <<<'CSS'
   .results-mark-sheet .mark-roll {
     grid-column: 1 / -1;
     display: block;
-    margin: 0 0 .15rem;
+    width: auto;
+    max-width: none;
+    margin: 0 -.75rem .15rem;
     padding: 0;
     border: 0;
     --bs-table-bg-type: transparent;
@@ -275,8 +291,9 @@ $pageStyles = <<<'CSS'
     align-items: center;
     gap: .75rem;
     padding: .9rem 1rem;
+    min-width: 0;
   }
-  .results-mark-sheet .mark-identity-name { display: block; min-width: 0; }
+  .results-mark-sheet .mark-identity-name { display: block; min-width: 0; flex: 1 1 auto; }
   .results-mark-sheet .mark-roll::before { content: none; }
   .results-mark-sheet .mark-roll-badge {
     flex: 0 0 auto;
@@ -304,10 +321,11 @@ $pageStyles = <<<'CSS'
     flex-direction: column;
     gap: .35rem;
     margin: 0;
-    padding: 0 .9rem;
+    padding: 0;
     border: 0;
     background: transparent;
     min-width: 0;
+    max-width: 100%;
   }
   .results-mark-sheet tbody tr[data-mark-row] > td:not(.mark-roll):not(.mark-name)::before {
     content: attr(data-label);
@@ -322,10 +340,16 @@ $pageStyles = <<<'CSS'
     font-weight: 800;
     color: #0f241c;
   }
-  .results-mark-sheet .mark-field { min-width: 0; width: 100%; }
+  .results-mark-sheet .mark-field {
+    min-width: 0 !important;
+    width: 100%;
+    max-width: 100%;
+  }
   .results-mark-sheet .mark-input {
     min-height: 48px;
     width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
     border-radius: .7rem;
     border-color: #c5d6ce;
     font-size: 1.05rem;

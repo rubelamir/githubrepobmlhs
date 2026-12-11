@@ -29,6 +29,14 @@ $check(
     'mobile CSS turns rows into cards with a shared roll/name header'
 );
 $check(
+    str_contains($results, 'width: 100% !important')
+    && str_contains($results, 'min-width: 0 !important')
+    && str_contains($results, 'overflow-x: hidden')
+    && str_contains($results, 'max-width: 100%')
+    && str_contains($results, 'box-sizing: border-box'),
+    'mobile mark cards stay within the viewport without right-side crop'
+);
+$check(
     str_contains($results, 'card-footer.results-save')
     && str_contains($results, 'position: sticky')
     && str_contains($results, 'min-height: 48px'),
