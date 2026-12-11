@@ -954,10 +954,13 @@ include __DIR__ . '/../includes/layout-head.php';
                 $cqPass = $combinedMcqCqPass ? null : ($componentRules['cq']['pass'] ?? null);
                 $practicalPass = $componentRules['practical']['pass'] ?? null;
                 $combinedPassTotal = null;
-                if ($combinedMcqCqPass && is_array($componentRules['mcq'] ?? null) && is_array($componentRules['cq'] ?? null)) {
+                // Junior combined mode also covers CQ-only / MCQ-only papers (e.g. English 1st Paper).
+                if ($combinedMcqCqPass && (is_array($componentRules['mcq'] ?? null) || is_array($componentRules['cq'] ?? null))) {
                     $paperFull = $subjectFullMarks > 0 ? $subjectFullMarks : 100.0;
-                    $mcqCqFull = (float) $componentRules['mcq']['full'] + (float) $componentRules['cq']['full'];
-                    $combinedPassTotal = (float) ($selectedSubject['pass_marks'] ?? 33) * ($mcqCqFull / $paperFull);
+                    $mcqCqFull = (float) ($componentRules['mcq']['full'] ?? 0) + (float) ($componentRules['cq']['full'] ?? 0);
+                    if ($mcqCqFull > 0) {
+                        $combinedPassTotal = (float) ($selectedSubject['pass_marks'] ?? 33) * ($mcqCqFull / $paperFull);
+                    }
                 }
               ?>
               <?php if ($canEditMarks): ?>
