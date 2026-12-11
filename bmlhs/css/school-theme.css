@@ -4905,6 +4905,18 @@ html.school-loading body {
   background: #e4efe9;
   color: #173c31;
 }
+.school-marksheet-table td.is-fail,
+.school-marksheet-table th.is-fail,
+.school-marksheet-table .marksheet-obtained.is-fail,
+.school-marksheet-table .marksheet-grade-cell.is-fail {
+  color: #b42318 !important;
+  font-weight: 800 !important;
+}
+.school-marksheet-table .marksheet-grade-cell.is-fail .school-grade-pill,
+.school-marksheet-table .marksheet-grade-cell.is-fail .marksheet-pdf-grade-pill td {
+  color: #b42318 !important;
+  font-weight: 800 !important;
+}
 .school-subject-note { display: block; color: var(--school-muted); font-size: 0.72rem; font-weight: 400; }
 .school-marksheet .marksheet-pdf-grade-scale {
   width: 100%;
