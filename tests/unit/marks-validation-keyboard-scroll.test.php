@@ -24,12 +24,13 @@ $check(
 
 $check(
     str_contains($js, 'Instant scroll — smooth + repeated corrections caused up/down jank')
-    && str_contains($js, 'visualViewport "scroll" re-fired our correction and caused bounce')
-    && !str_contains($js, "visualViewport.addEventListener('scroll'")
+    && str_contains($js, 'Resize only — visualViewport "scroll" re-fired our correction and caused bounce')
+    && str_contains($js, 'var onViewportResize = function')
+    && !str_contains($js, "visualViewport.addEventListener('scroll', onViewportResize")
     && !str_contains($js, 'syncKeyboardPadding')
     && !str_contains($js, 'ensureMarkVisible(input, form, 280)')
     && !str_contains($js, 'behavior: \'smooth\''),
-    'mark entry no longer double-scrolls or listens to visualViewport scroll'
+    'mark field visibility ignores visualViewport scroll; Save pinning may still listen'
 );
 
 $check(
