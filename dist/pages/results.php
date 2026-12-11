@@ -163,8 +163,6 @@ $pageStyles = <<<'CSS'
   font-size: 16px;
   text-align: center;
   touch-action: manipulation;
-  scroll-margin-top: 5rem;
-  scroll-margin-bottom: 6.5rem;
 }
 .results-mark-sheet .mark-field { position: relative; min-width: 4.5rem; }
 .results-mark-sheet .mark-input.is-invalid {
@@ -380,36 +378,20 @@ $pageStyles = <<<'CSS'
     color: #0f241c !important;
     background-color: #fff !important;
   }
-  /* Chrome mobile: fixed-inside-card still jumps with keyboard/URL bar. Pin via JS to body. */
-  .results-mark-sheet > .card-header .results-save {
-    display: none !important;
-  }
-  .results-mark-sheet .card-footer.results-save,
-  body > #resultsMarkSaveBar.results-save {
-    position: fixed;
-    left: 0;
-    right: 0;
+  .results-mark-sheet .card-footer.results-save {
+    position: sticky;
     bottom: 0;
-    z-index: 1080;
-    margin: 0;
-    width: 100%;
-    max-width: 100vw;
-    box-sizing: border-box;
+    z-index: 6;
     padding: .85rem 1rem calc(.85rem + env(safe-area-inset-bottom, 0px));
-    background: rgba(255, 255, 255, 0.98);
+    background: rgba(255, 255, 255, 0.96);
     border-top: 1px solid #d2e0d8;
-    border-radius: 0;
-    box-shadow: 0 -8px 24px rgba(15, 47, 38, 0.12);
+    box-shadow: 0 -8px 24px rgba(15, 47, 38, 0.08);
     backdrop-filter: blur(8px);
   }
-  .results-mark-sheet .card-footer.results-save .btn,
-  body > #resultsMarkSaveBar.results-save .btn {
+  .results-mark-sheet .card-footer.results-save .btn {
     width: 100%;
     min-height: 48px;
     font-weight: 700;
-  }
-  #resultsMarkForm.results-mark-sheet {
-    padding-bottom: calc(5.75rem + env(safe-area-inset-bottom, 0px));
   }
 }
 @media print {
@@ -420,7 +402,6 @@ $pageStyles = <<<'CSS'
   .results-flash,
   .results-edit-hint,
   .results-save,
-  body > #resultsMarkSaveBar,
   .results-status-card,
   .results-mark-summary { display: none !important; }
   .results-mark-sheet { border: 0 !important; box-shadow: none !important; }
@@ -1199,9 +1180,7 @@ include __DIR__ . '/../includes/layout-head.php';
                   </div>
                 </div>
                 <?php if ($canEditMarks): ?>
-                <div class="card-footer text-end results-save" id="resultsMarkSaveBar">
-                  <button class="btn btn-success" type="submit" form="resultsMarkForm">Save all marks</button>
-                </div>
+                <div class="card-footer text-end results-save"><button class="btn btn-success" type="submit">Save all marks</button></div>
               </form>
                 <?php else: ?>
               </div>

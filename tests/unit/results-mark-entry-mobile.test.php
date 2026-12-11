@@ -42,23 +42,10 @@ $check(
     'mobile mark cards honor the table search hidden state'
 );
 $check(
-    str_contains($results, 'id="resultsMarkSaveBar"')
-    && str_contains($results, 'form="resultsMarkForm"')
-    && str_contains($results, 'position: fixed')
-    && str_contains($results, 'body > #resultsMarkSaveBar.results-save')
-    && str_contains($results, 'Chrome mobile: fixed-inside-card still jumps')
-    && str_contains($results, 'padding-bottom: calc(5.75rem')
+    str_contains($results, 'card-footer.results-save')
+    && str_contains($results, 'position: sticky')
     && str_contains($results, 'min-height: 48px'),
-    'mobile mark entry exposes a body-pinnable fixed Save bar for Chrome'
-);
-
-$js = (string) file_get_contents($root . '/dist/js/marks-validation.js');
-$check(
-    str_contains($js, 'function pinMobileSaveBar')
-    && str_contains($js, 'document.body.appendChild(bar)')
-    && str_contains($js, 'visualViewport')
-    && str_contains($js, 'Gap between layout viewport bottom and visible viewport bottom'),
-    'mark validation pins Save bar to the visual viewport on compact screens'
+    'mobile mark entry keeps sticky full-width save and large inputs'
 );
 $check(
     str_contains($results, 'data-label="MCQ"')
