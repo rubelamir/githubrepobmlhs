@@ -369,61 +369,49 @@
     if (!delta) {
       return;
     }
+    // Instant scroll — smooth + repeated corrections caused up/down jank in the app WebView.
     if (scroller === document.scrollingElement || scroller === document.documentElement || scroller === document.body) {
-      try {
-        window.scrollBy({ top: delta, left: 0, behavior: 'smooth' });
-      } catch (error) {
-        window.scrollBy(0, delta);
-      }
+      window.scrollBy(0, delta);
       return;
     }
-    try {
-      scroller.scrollBy({ top: delta, left: 0, behavior: 'smooth' });
-    } catch (error) {
-      scroller.scrollTop += delta;
-    }
+    scroller.scrollTop += delta;
   }
 
   // Keep the focused mark field above the soft keyboard and sticky Save bar.
-  // Mobile browsers often do this; Android WebView frequently does not after Tab/Enter.
-  function ensureMarkVisible(input, form, delayMs) {
+  // Scroll the minimum needed (no re-centering) to avoid sudden up/down jumps.
+  function revealMarkIfNeeded(input, form) {
+    if (!input || !form || !input.isConnected || document.activeElement !== input) {
+      return;
+    }
+    var rect = input.getBoundingClientRect();
+    var topLimit = stickyTopChromeHeight() + 8;
+    var bottomLimit = visibleViewportBottom() - stickySaveHeight(form) - 12;
+    if (bottomLimit <= topLimit + 40) {
+      return;
+    }
+    var delta = 0;
+    if (rect.bottom > bottomLimit) {
+      delta = rect.bottom - bottomLimit;
+    } else if (rect.top < topLimit) {
+      delta = rect.top - topLimit;
+    }
+    if (Math.abs(delta) < 12) {
+      return;
+    }
+    scrollByAmount(scrollParentFor(input), delta);
+  }
+
+  function scheduleMarkVisible(input, form) {
     if (!input || !form) {
       return;
     }
-    window.setTimeout(function () {
-      if (!input.isConnected || document.activeElement !== input) {
-        return;
-      }
-      var rect = input.getBoundingClientRect();
-      var viewport = window.visualViewport;
-      var topChrome = stickyTopChromeHeight();
-      var topLimit = (viewport ? Math.max(topChrome, viewport.offsetTop + topChrome) : topChrome) + 8;
-      var bottomLimit = visibleViewportBottom() - stickySaveHeight(form) - 16;
-      if (bottomLimit <= topLimit + 48) {
-        bottomLimit = topLimit + 96;
-      }
-      if (rect.bottom <= bottomLimit && rect.top >= topLimit) {
-        return;
-      }
-      var targetMid = (topLimit + bottomLimit) / 2;
-      var delta = (rect.top + rect.height / 2) - targetMid;
-      scrollByAmount(scrollParentFor(input), delta);
-    }, typeof delayMs === 'number' ? delayMs : 80);
-  }
-
-  function syncKeyboardPadding(form) {
-    var viewport = window.visualViewport;
-    if (!viewport) {
-      form.style.removeProperty('--mark-keyboard-pad');
-      return;
+    if (form._markVisibilityTimer) {
+      window.clearTimeout(form._markVisibilityTimer);
     }
-    var obscured = Math.max(0, window.innerHeight - (viewport.height + viewport.offsetTop));
-    var pad = obscured > 40 ? Math.ceil(obscured + stickySaveHeight(form) + 24) : 0;
-    if (pad > 0) {
-      form.style.setProperty('--mark-keyboard-pad', pad + 'px');
-    } else {
-      form.style.removeProperty('--mark-keyboard-pad');
-    }
+    form._markVisibilityTimer = window.setTimeout(function () {
+      form._markVisibilityTimer = 0;
+      revealMarkIfNeeded(input, form);
+    }, 220);
   }
 
   function focusNextMark(form, current) {
@@ -434,7 +422,6 @@
     }
     if (index < inputs.length - 1) {
       inputs[index + 1].focus();
-      ensureMarkVisible(inputs[index + 1], form);
       return;
     }
     var saveButton = form.querySelector('.results-save button[type="submit"], button.results-save[type="submit"]');
@@ -468,10 +455,7 @@
       if (!(input instanceof HTMLInputElement) || !input.classList.contains('mark-input')) {
         return;
       }
-      syncKeyboardPadding(form);
-      // Immediate pass + delayed pass after soft-keyboard / WebView resize settles.
-      ensureMarkVisible(input, form, 80);
-      ensureMarkVisible(input, form, 280);
+      scheduleMarkVisible(input, form);
       window.setTimeout(function () {
         try {
           input.select();
@@ -501,22 +485,21 @@
       event.stopPropagation();
       if (result.firstInvalid) {
         result.firstInvalid.focus();
-        ensureMarkVisible(result.firstInvalid, form);
+        scheduleMarkVisible(result.firstInvalid, form);
       }
     });
 
-    var onViewportChange = function () {
-      syncKeyboardPadding(form);
+    // Resize only — visualViewport "scroll" re-fired our correction and caused bounce.
+    var onViewportResize = function () {
       var active = document.activeElement;
       if (active instanceof HTMLInputElement && active.classList.contains('mark-input') && form.contains(active)) {
-        ensureMarkVisible(active, form);
+        scheduleMarkVisible(active, form);
       }
     };
     if (window.visualViewport) {
-      window.visualViewport.addEventListener('resize', onViewportChange);
-      window.visualViewport.addEventListener('scroll', onViewportChange);
+      window.visualViewport.addEventListener('resize', onViewportResize);
     } else {
-      window.addEventListener('resize', onViewportChange);
+      window.addEventListener('resize', onViewportResize);
     }
 
     Array.prototype.forEach.call(form.querySelectorAll('tr[data-mark-row]'), function (row) {

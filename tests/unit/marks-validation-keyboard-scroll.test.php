@@ -14,34 +14,35 @@ $check = static function (bool $ok, string $message) use (&$failed): void {
 };
 
 $check(
-    str_contains($js, 'function ensureMarkVisible')
-    && str_contains($js, 'function syncKeyboardPadding')
-    && str_contains($js, 'visualViewport')
-    && str_contains($js, 'stickySaveHeight')
-    && str_contains($js, 'Keep the focused mark field above the soft keyboard'),
-    'mark entry scrolls focused inputs above keyboard and sticky Save'
+    str_contains($js, 'function revealMarkIfNeeded')
+    && str_contains($js, 'function scheduleMarkVisible')
+    && str_contains($js, 'Scroll the minimum needed')
+    && str_contains($js, "form.querySelector('.card-footer.results-save')")
+    && str_contains($js, 'function stickyTopChromeHeight'),
+    'mark entry uses calm minimum scroll above sticky Save / keyboard'
 );
 
 $check(
-    str_contains($js, "form.querySelector('.card-footer.results-save')")
-    && str_contains($js, 'Prefer the sticky footer')
-    && str_contains($js, 'function stickyTopChromeHeight')
-    && str_contains($js, 'ensureMarkVisible(input, form, 280)'),
-    'keyboard scroll measures sticky footer (not header Save) and retries after keyboard settles'
+    str_contains($js, 'Instant scroll — smooth + repeated corrections caused up/down jank')
+    && str_contains($js, 'visualViewport "scroll" re-fired our correction and caused bounce')
+    && !str_contains($js, "visualViewport.addEventListener('scroll'")
+    && !str_contains($js, 'syncKeyboardPadding')
+    && !str_contains($js, 'ensureMarkVisible(input, form, 280)')
+    && !str_contains($js, 'behavior: \'smooth\''),
+    'mark entry no longer double-scrolls or listens to visualViewport scroll'
 );
 
 $check(
-    str_contains($js, 'ensureMarkVisible(inputs[index + 1], form)')
-    && str_contains($js, 'ensureMarkVisible(input, form, 80)')
+    str_contains($js, 'scheduleMarkVisible(input, form)')
+    && str_contains($js, 'scheduleMarkVisible(active, form)')
     && str_contains($js, "visualViewport.addEventListener('resize'"),
-    'Tab/Enter focus and viewport resize re-check mark visibility'
+    'focus and viewport resize schedule a single visibility correction'
 );
 
 $check(
     str_contains($results, 'scroll-margin-bottom: 6.5rem')
-    && str_contains($results, '--mark-keyboard-pad')
-    && str_contains($results, 'padding-bottom: var(--mark-keyboard-pad, 0px)'),
-    'mark form reserves scroll margin and keyboard padding for focused fields'
+    && !str_contains($results, '--mark-keyboard-pad'),
+    'mark inputs keep scroll-margin without dynamic keyboard padding jumps'
 );
 
 if ($failed > 0) {
