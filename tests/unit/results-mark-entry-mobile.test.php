@@ -1,0 +1,49 @@
+<?php
+declare(strict_types=1);
+
+$root = dirname(__DIR__, 2);
+$results = (string) file_get_contents($root . '/dist/pages/results.php');
+
+$failed = 0;
+$check = static function (bool $ok, string $message) use (&$failed): void {
+    if (!$ok) {
+        fwrite(STDERR, 'FAIL: ' . $message . PHP_EOL);
+        $failed++;
+    }
+};
+
+$check(
+    str_contains($results, 'class="mark-roll"')
+    && str_contains($results, 'class="mark-name"')
+    && str_contains($results, 'mark-roll-badge')
+    && str_contains($results, 'mark-identity-name')
+    && str_contains($results, 'bnDigits($rollLabel)'),
+    'mark entry rows expose clear roll/name identity markup'
+);
+$check(
+    str_contains($results, '@media screen and (max-width: 767px)')
+    && str_contains($results, 'tr[data-mark-row]')
+    && str_contains($results, 'mark-identity-name { display: block;')
+    && str_contains($results, '.mark-name { display: none !important; }')
+    && str_contains($results, 'linear-gradient(135deg, #12352c 0%, #1a4d3e 100%)'),
+    'mobile CSS turns rows into cards with a shared roll/name header'
+);
+$check(
+    str_contains($results, 'card-footer.results-save')
+    && str_contains($results, 'position: sticky')
+    && str_contains($results, 'min-height: 48px'),
+    'mobile mark entry keeps sticky full-width save and large inputs'
+);
+$check(
+    str_contains($results, 'data-label="MCQ"')
+    && str_contains($results, 'data-label="মোট"')
+    && str_contains($results, 'data-label="গ্রেড"'),
+    'mark component cells carry mobile data labels'
+);
+
+if ($failed > 0) {
+    fwrite(STDERR, $failed . ' failure(s)' . PHP_EOL);
+    exit(1);
+}
+
+echo "PASS\n";

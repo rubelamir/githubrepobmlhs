@@ -198,7 +198,155 @@ $pageStyles = <<<'CSS'
   color: #b42318;
   font-weight: 800;
 }
+.results-mark-sheet .mark-identity {
+  display: contents;
+}
+.results-mark-sheet .mark-identity-name { display: none; }
+.results-mark-sheet .mark-roll-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 2.4rem;
+  padding: .15rem .45rem;
+  border-radius: .5rem;
+  background: #e7f1ec;
+  color: #0f2f26;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+}
+.results-mark-sheet .mark-student-name { font-weight: 700; color: #173c31; }
+.results-mark-sheet .mark-student-name-en {
+  display: block;
+  margin-top: .15rem;
+  font-size: .78rem;
+  font-weight: 500;
+  color: #5a6f66;
+  line-height: 1.25;
+}
 .results-print-heading { display: none; }
+@media screen and (max-width: 767px) {
+  .results-mark-sheet > .card-header {
+    gap: .75rem !important;
+    padding: .85rem 1rem;
+  }
+  .results-mark-sheet > .card-header .btn { min-height: 42px; }
+  .results-mark-sheet .table-responsive {
+    overflow: visible;
+    padding: .35rem 0 .85rem;
+  }
+  .results-mark-sheet table,
+  .results-mark-sheet table tbody {
+    display: block;
+    width: 100%;
+  }
+  .results-mark-sheet table thead { display: none; }
+  .results-mark-sheet table tbody tr[data-mark-row] {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: .7rem;
+    row-gap: .65rem;
+    width: auto;
+    margin: 0 .75rem .9rem;
+    padding: 0 0 .95rem;
+    border: 1px solid #d2e0d8;
+    border-radius: 1rem;
+    background: #fff;
+    box-shadow: 0 10px 28px rgba(15, 47, 38, 0.08);
+    overflow: hidden;
+  }
+  .results-mark-sheet table.table-striped > tbody > tr[data-mark-row] > *:not(.mark-roll) {
+    --bs-table-bg-type: transparent;
+    background: transparent !important;
+  }
+  .results-mark-sheet .mark-roll {
+    grid-column: 1 / -1;
+    display: block;
+    margin: 0 0 .15rem;
+    padding: 0;
+    border: 0;
+    --bs-table-bg-type: transparent;
+    background: linear-gradient(135deg, #12352c 0%, #1a4d3e 100%) !important;
+    color: #fff;
+  }
+  .results-mark-sheet .mark-name { display: none !important; }
+  .results-mark-sheet .mark-identity {
+    display: flex;
+    align-items: center;
+    gap: .75rem;
+    padding: .9rem 1rem;
+  }
+  .results-mark-sheet .mark-identity-name { display: block; min-width: 0; }
+  .results-mark-sheet .mark-roll::before { content: none; }
+  .results-mark-sheet .mark-roll-badge {
+    flex: 0 0 auto;
+    min-width: 3rem;
+    min-height: 3rem;
+    padding: .35rem .55rem;
+    border-radius: .8rem;
+    background: #fff;
+    color: #0a221b;
+    font-size: 1.2rem;
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.12);
+  }
+  .results-mark-sheet .mark-roll .mark-student-name {
+    color: #fff;
+    font-size: 1.08rem;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+  }
+  .results-mark-sheet .mark-roll .mark-student-name-en {
+    color: rgba(255, 255, 255, 0.82);
+    font-size: .78rem;
+  }
+  .results-mark-sheet tbody tr[data-mark-row] > td:not(.mark-roll):not(.mark-name) {
+    display: flex;
+    flex-direction: column;
+    gap: .35rem;
+    margin: 0;
+    padding: 0 .9rem;
+    border: 0;
+    background: transparent;
+    min-width: 0;
+  }
+  .results-mark-sheet tbody tr[data-mark-row] > td:not(.mark-roll):not(.mark-name)::before {
+    content: attr(data-label);
+    color: #2f433c;
+    font-size: .72rem;
+    font-weight: 700;
+    letter-spacing: .01em;
+  }
+  .results-mark-sheet tbody tr[data-mark-row] > td.mark-total,
+  .results-mark-sheet tbody tr[data-mark-row] > td.mark-grade {
+    font-size: 1.05rem;
+    font-weight: 800;
+    color: #0f241c;
+  }
+  .results-mark-sheet .mark-field { min-width: 0; width: 100%; }
+  .results-mark-sheet .mark-input {
+    min-height: 48px;
+    width: 100%;
+    border-radius: .7rem;
+    border-color: #c5d6ce;
+    font-size: 1.05rem;
+    font-weight: 700;
+  }
+  .results-mark-sheet .card-footer.results-save {
+    position: sticky;
+    bottom: 0;
+    z-index: 6;
+    padding: .85rem 1rem calc(.85rem + env(safe-area-inset-bottom, 0px));
+    background: rgba(255, 255, 255, 0.96);
+    border-top: 1px solid #d2e0d8;
+    box-shadow: 0 -8px 24px rgba(15, 47, 38, 0.08);
+    backdrop-filter: blur(8px);
+  }
+  .results-mark-sheet .card-footer.results-save .btn {
+    width: 100%;
+    min-height: 48px;
+    font-weight: 700;
+  }
+}
 @media print {
   @page { margin: 12mm; }
   body { background: #fff !important; }
@@ -233,6 +381,9 @@ $pageStyles = <<<'CSS'
   .results-print-title h3 { font-size: 1.15rem; }
   .results-mark-sheet .mark-input { display: none !important; }
   .results-mark-sheet .print-mark { display: inline !important; }
+  .results-mark-sheet .mark-identity { display: contents; }
+  .results-mark-sheet .mark-identity-name { display: none !important; }
+  .results-mark-sheet .mark-name { display: table-cell !important; }
 }
 CSS;
 
@@ -867,13 +1018,35 @@ include __DIR__ . '/../includes/layout-head.php';
                             $failClass = $grade === 'F' ? ' is-fail' : '';
                             $rollLabel = (string) $student['cls_roll'];
                           ?>
+                          <?php
+                            $nameBn = trim((string) ($student['name_ban'] ?? ''));
+                            $nameEn = trim((string) ($student['name_eng'] ?? ''));
+                            $displayName = $nameBn !== '' ? $nameBn : $nameEn;
+                            $showNameEn = $nameBn !== '' && $nameEn !== ''
+                              && mb_strtolower($nameEn, 'UTF-8') !== mb_strtolower($nameBn, 'UTF-8');
+                          ?>
                           <tr data-mark-row data-roll="<?= h($rollLabel) ?>">
-                            <td><?= h($rollLabel) ?></td>
-                            <td><?= h(trim((string) ($student['name_ban'] ?? '')) !== ''
-                                ? (string) $student['name_ban']
-                                : (string) ($student['name_eng'] ?? '')) ?></td>
+                            <td class="mark-roll" data-label="রোল">
+                              <div class="mark-identity">
+                                <span class="mark-roll-badge"><?= h(bnDigits($rollLabel)) ?></span>
+                                <div class="mark-student-text mark-identity-name">
+                                  <span class="mark-student-name"><?= h($displayName) ?></span>
+                                  <?php if ($showNameEn): ?>
+                                    <span class="mark-student-name-en"><?= h($nameEn) ?></span>
+                                  <?php endif; ?>
+                                </div>
+                              </div>
+                            </td>
+                            <td class="mark-name" data-label="নাম">
+                              <div class="mark-student-text">
+                                <span class="mark-student-name"><?= h($displayName) ?></span>
+                                <?php if ($showNameEn): ?>
+                                  <span class="mark-student-name-en"><?= h($nameEn) ?></span>
+                                <?php endif; ?>
+                              </div>
+                            </td>
                             <?php if ((int) $selectedSubject['has_mcq'] === 1): ?>
-                              <td>
+                              <td data-label="MCQ">
                                 <?php if ($canEditMarks): ?>
                                   <div class="mark-field">
                                     <input
@@ -898,7 +1071,7 @@ include __DIR__ . '/../includes/layout-head.php';
                               </td>
                             <?php endif; ?>
                             <?php if ((int) $selectedSubject['has_cq'] === 1): ?>
-                              <td>
+                              <td data-label="CQ">
                                 <?php if ($canEditMarks): ?>
                                   <div class="mark-field">
                                     <input
@@ -923,7 +1096,7 @@ include __DIR__ . '/../includes/layout-head.php';
                               </td>
                             <?php endif; ?>
                             <?php if ((int) $selectedSubject['has_practical'] === 1): ?>
-                              <td>
+                              <td data-label="Practical">
                                 <?php if ($canEditMarks): ?>
                                   <div class="mark-field">
                                     <input
@@ -947,8 +1120,8 @@ include __DIR__ . '/../includes/layout-head.php';
                                 <?php endif; ?>
                               </td>
                             <?php endif; ?>
-                            <td class="mark-total<?= $failClass ?>"><?= $hasMarks ? h(formatMarkValue($total)) : '—' ?></td>
-                            <td class="mark-grade<?= $failClass ?>"><?= $hasMarks ? h($grade) : '—' ?></td>
+                            <td class="mark-total<?= $failClass ?>" data-label="মোট"><?= $hasMarks ? h(formatMarkValue($total)) : '—' ?></td>
+                            <td class="mark-grade<?= $failClass ?>" data-label="গ্রেড"><?= $hasMarks ? h($grade) : '—' ?></td>
                           </tr>
                         <?php endforeach; ?>
                       </tbody>
