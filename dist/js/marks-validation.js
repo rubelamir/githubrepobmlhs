@@ -310,167 +310,6 @@
     return { ok: invalidRows === 0, firstInvalid: firstInvalid, invalidRows: invalidRows };
   }
 
-  function visibleViewportBottom() {
-    var viewport = window.visualViewport;
-    if (viewport) {
-      return viewport.offsetTop + viewport.height;
-    }
-    return window.innerHeight || document.documentElement.clientHeight || 0;
-  }
-
-  function stickySaveHeight(form) {
-    // Mobile uses a fixed bottom Save bar (.card-footer.results-save).
-    var footer = form.querySelector('.card-footer.results-save');
-    if (!footer) {
-      return 0;
-    }
-    var rect = footer.getBoundingClientRect();
-    var viewportBottom = visibleViewportBottom();
-    if (rect.bottom < 0 || rect.top > viewportBottom) {
-      return 0;
-    }
-    return Math.max(0, Math.min(rect.height || 0, viewportBottom - Math.max(0, rect.top)));
-  }
-
-  function stickyTopChromeHeight() {
-    var header = document.querySelector('.app-header');
-    if (!header) {
-      return 0;
-    }
-    var style = window.getComputedStyle(header);
-    var position = style.position;
-    if (position !== 'fixed' && position !== 'sticky') {
-      return 0;
-    }
-    var rect = header.getBoundingClientRect();
-    if (rect.bottom <= 0) {
-      return 0;
-    }
-    return Math.max(0, rect.bottom);
-  }
-
-  function scrollParentFor(element) {
-    var node = element.parentElement;
-    while (node && node !== document.body && node !== document.documentElement) {
-      var style = window.getComputedStyle(node);
-      var overflowY = style.overflowY || style.overflow;
-      if ((overflowY === 'auto' || overflowY === 'scroll' || overflowY === 'overlay')
-        && node.scrollHeight > node.clientHeight + 1) {
-        return node;
-      }
-      node = node.parentElement;
-    }
-    return document.scrollingElement || document.documentElement;
-  }
-
-  function scrollByAmount(scroller, delta) {
-    if (!delta) {
-      return;
-    }
-    // Instant scroll — smooth + repeated corrections caused up/down jank in the app WebView.
-    if (scroller === document.scrollingElement || scroller === document.documentElement || scroller === document.body) {
-      window.scrollBy(0, delta);
-      return;
-    }
-    scroller.scrollTop += delta;
-  }
-
-  // Keep the focused mark field above the soft keyboard and sticky Save bar.
-  // Scroll the minimum needed (no re-centering) to avoid sudden up/down jumps.
-  function revealMarkIfNeeded(input, form) {
-    if (!input || !form || !input.isConnected || document.activeElement !== input) {
-      return;
-    }
-    var rect = input.getBoundingClientRect();
-    var topLimit = stickyTopChromeHeight() + 8;
-    var bottomLimit = visibleViewportBottom() - stickySaveHeight(form) - 12;
-    if (bottomLimit <= topLimit + 40) {
-      return;
-    }
-    var delta = 0;
-    if (rect.bottom > bottomLimit) {
-      delta = rect.bottom - bottomLimit;
-    } else if (rect.top < topLimit) {
-      delta = rect.top - topLimit;
-    }
-    if (Math.abs(delta) < 12) {
-      return;
-    }
-    scrollByAmount(scrollParentFor(input), delta);
-  }
-
-  function scheduleMarkVisible(input, form) {
-    if (!input || !form) {
-      return;
-    }
-    if (form._markVisibilityTimer) {
-      window.clearTimeout(form._markVisibilityTimer);
-    }
-    form._markVisibilityTimer = window.setTimeout(function () {
-      form._markVisibilityTimer = 0;
-      revealMarkIfNeeded(input, form);
-    }, 220);
-  }
-
-  function isCompactMarkEntry() {
-    return window.matchMedia('(max-width: 767px), ((hover: none) and (pointer: coarse))').matches;
-  }
-
-  // Mobile Chrome hides/moves fixed bars with the keyboard + URL chrome. Keep Save
-  // glued to the visual viewport, outside overflow ancestors.
-  function pinMobileSaveBar(form) {
-    var bar = document.getElementById('resultsMarkSaveBar')
-      || (form ? form.querySelector('.card-footer.results-save') : null);
-    if (!bar) {
-      return;
-    }
-    var button = bar.querySelector('button[type="submit"]');
-    if (button && form && form.id && !button.getAttribute('form')) {
-      button.setAttribute('form', form.id);
-    }
-
-    function placeBar() {
-      if (!isCompactMarkEntry()) {
-        if (bar.parentElement === document.body && form && !form.contains(bar)) {
-          form.appendChild(bar);
-        }
-        bar.style.left = '';
-        bar.style.width = '';
-        bar.style.right = '';
-        bar.style.bottom = '';
-        bar.style.transform = '';
-        return;
-      }
-      if (bar.parentElement !== document.body) {
-        document.body.appendChild(bar);
-      }
-      var viewport = window.visualViewport;
-      if (!viewport) {
-        bar.style.left = '0px';
-        bar.style.right = '0px';
-        bar.style.width = '100%';
-        bar.style.bottom = '0px';
-        bar.style.transform = '';
-        return;
-      }
-      // Gap between layout viewport bottom and visible viewport bottom (keyboard / browser UI).
-      var gap = Math.max(0, window.innerHeight - (viewport.height + viewport.offsetTop));
-      bar.style.left = Math.max(0, viewport.offsetLeft) + 'px';
-      bar.style.width = Math.max(0, viewport.width) + 'px';
-      bar.style.right = 'auto';
-      bar.style.bottom = gap + 'px';
-      bar.style.transform = '';
-    }
-
-    placeBar();
-    if (window.visualViewport) {
-      window.visualViewport.addEventListener('resize', placeBar);
-      window.visualViewport.addEventListener('scroll', placeBar);
-    }
-    window.addEventListener('resize', placeBar);
-    window.addEventListener('orientationchange', placeBar);
-  }
-
   function focusNextMark(form, current) {
     var inputs = Array.prototype.slice.call(form.querySelectorAll('.mark-input'));
     var index = inputs.indexOf(current);
@@ -481,9 +320,7 @@
       inputs[index + 1].focus();
       return;
     }
-    var saveButton = document.querySelector(
-      '#resultsMarkSaveBar button[type="submit"], .results-save button[type="submit"], button.results-save[type="submit"]'
-    );
+    var saveButton = form.querySelector('.results-save button[type="submit"], button.results-save[type="submit"]');
     if (saveButton) {
       saveButton.focus();
     }
@@ -514,7 +351,6 @@
       if (!(input instanceof HTMLInputElement) || !input.classList.contains('mark-input')) {
         return;
       }
-      scheduleMarkVisible(input, form);
       window.setTimeout(function () {
         try {
           input.select();
@@ -543,29 +379,14 @@
       event.preventDefault();
       event.stopPropagation();
       if (result.firstInvalid) {
+        result.firstInvalid.scrollIntoView({ behavior: 'smooth', block: 'center' });
         result.firstInvalid.focus();
-        scheduleMarkVisible(result.firstInvalid, form);
       }
     });
-
-    // Resize only — visualViewport "scroll" re-fired our correction and caused bounce.
-    var onViewportResize = function () {
-      var active = document.activeElement;
-      if (active instanceof HTMLInputElement && active.classList.contains('mark-input') && form.contains(active)) {
-        scheduleMarkVisible(active, form);
-      }
-    };
-    if (window.visualViewport) {
-      window.visualViewport.addEventListener('resize', onViewportResize);
-    } else {
-      window.addEventListener('resize', onViewportResize);
-    }
 
     Array.prototype.forEach.call(form.querySelectorAll('tr[data-mark-row]'), function (row) {
       updateRowTotal(row, fullMarks);
     });
-
-    pinMobileSaveBar(form);
   }
 
   function boot() {
