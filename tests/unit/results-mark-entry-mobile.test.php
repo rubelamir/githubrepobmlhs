@@ -69,6 +69,15 @@ $check(
     && str_contains($results, 'Dark Admin theme sets table cell color to white'),
     'mobile mark cards keep CQ/MCQ readable against dark-theme table colors'
 );
+$check(
+    str_contains($results, 'overflow: visible')
+    && str_contains($results, 'td.mark-total')
+    && str_contains($results, 'grid-column: 1')
+    && str_contains($results, 'grid-column: 2')
+    && str_contains($results, 'grid-column: 1 / -1')
+    && str_contains($results, 'validation errors are not clipped'),
+    'mobile cards keep Total|Grade paired and do not clip mark errors'
+);
 
 if ($failed > 0) {
     fwrite(STDERR, $failed . ' failure(s)' . PHP_EOL);

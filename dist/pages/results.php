@@ -279,7 +279,8 @@ screen and (max-width: 1024px) and (hover: none) and (pointer: coarse) {
     border-radius: 1rem;
     background: #fff;
     box-shadow: 0 10px 28px rgba(15, 47, 38, 0.08);
-    overflow: hidden;
+    /* visible so validation errors are not clipped under the card edge */
+    overflow: visible;
   }
   .results-mark-sheet table tbody tr[data-mark-row][hidden] {
     display: none !important;
@@ -356,11 +357,24 @@ screen and (max-width: 1024px) and (hover: none) and (pointer: coarse) {
     font-weight: 700;
     letter-spacing: .01em;
   }
-  .results-mark-sheet tbody tr[data-mark-row] > td.mark-total,
-  .results-mark-sheet tbody tr[data-mark-row] > td.mark-grade {
+  /* Keep Total | Grade as a paired final row even when component count is odd. */
+  .results-mark-sheet tbody tr[data-mark-row] > td.mark-total {
+    grid-column: 1;
     font-size: 1.05rem;
     font-weight: 800;
     color: #0f241c !important;
+  }
+  .results-mark-sheet tbody tr[data-mark-row] > td.mark-grade {
+    grid-column: 2;
+    font-size: 1.05rem;
+    font-weight: 800;
+    color: #0f241c !important;
+  }
+  /* Single-component papers: MCQ-only / CQ-only / Practical-only spans full width. */
+  .results-mark-sheet tbody tr[data-mark-row]:not(:has(> td[data-label="CQ"])):not(:has(> td[data-label="Practical"])) > td[data-label="MCQ"],
+  .results-mark-sheet tbody tr[data-mark-row]:not(:has(> td[data-label="MCQ"])):not(:has(> td[data-label="Practical"])) > td[data-label="CQ"],
+  .results-mark-sheet tbody tr[data-mark-row]:not(:has(> td[data-label="MCQ"])):not(:has(> td[data-label="CQ"])) > td[data-label="Practical"] {
+    grid-column: 1 / -1;
   }
   .results-mark-sheet tbody tr[data-mark-row] > td.mark-total.is-fail,
   .results-mark-sheet tbody tr[data-mark-row] > td.mark-grade.is-fail,

@@ -323,8 +323,20 @@
     return { ok: invalidRows === 0, firstInvalid: firstInvalid, invalidRows: invalidRows };
   }
 
+  function markInputs(form) {
+    return Array.prototype.slice.call(form.querySelectorAll('.mark-input'));
+  }
+
+  // Keep mobile keyboard action label in sync with Tab/Enter: next until last, then done.
+  function syncEnterKeyHints(form) {
+    var inputs = markInputs(form);
+    inputs.forEach(function (input, index) {
+      input.setAttribute('enterkeyhint', index < inputs.length - 1 ? 'next' : 'done');
+    });
+  }
+
   function focusNextMark(form, current) {
-    var inputs = Array.prototype.slice.call(form.querySelectorAll('.mark-input'));
+    var inputs = markInputs(form);
     var index = inputs.indexOf(current);
     if (index === -1) {
       return;
@@ -391,6 +403,7 @@
     form.setAttribute('data-marks-validation', '1');
     var fullMarks = Number(form.getAttribute('data-full-marks') || '0');
     var fullLabel = form.getAttribute('data-full-label') || String(fullMarks || '');
+    syncEnterKeyHints(form);
 
     form.addEventListener('input', function (event) {
       var input = event.target;
