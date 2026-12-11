@@ -211,15 +211,28 @@
     }
     var isFail = gradeText === 'F';
     if (totalCell) {
-      totalCell.textContent = hasValue && !invalid ? formatMarkDisplay(total) : '—';
+      setMarkCellText(totalCell, hasValue && !invalid ? formatMarkDisplay(total) : '—');
       totalCell.classList.toggle('is-over', over);
       totalCell.classList.toggle('is-fail', isFail);
     }
     if (gradeCell) {
-      gradeCell.textContent = gradeText;
+      setMarkCellText(gradeCell, gradeText);
       gradeCell.classList.toggle('is-fail', isFail);
     }
     return { total: hasValue ? total : null, over: over, invalid: invalid };
+  }
+
+  // Prefer .mark-value so dark-theme contrast + F-red styles stay on the span.
+  function setMarkCellText(cell, text) {
+    if (!cell) {
+      return;
+    }
+    var value = cell.querySelector('.mark-value');
+    if (value) {
+      value.textContent = text;
+      return;
+    }
+    cell.textContent = text;
   }
 
   function validateInput(input, fullMarks, fullLabel) {
@@ -320,10 +333,55 @@
       inputs[index + 1].focus();
       return;
     }
-    var saveButton = form.querySelector('.results-save button[type="submit"], button.results-save[type="submit"]');
+    var saveButton = form.querySelector(
+      '.card-footer.results-save button[type="submit"], .results-save button[type="submit"], button.results-save[type="submit"]'
+    );
     if (saveButton) {
       saveButton.focus();
     }
+  }
+
+  function isCompactMarkEntry() {
+    return window.matchMedia(
+      '(max-width: 767px), ((max-width: 1024px) and (hover: none) and (pointer: coarse))'
+    ).matches;
+  }
+
+  function stickySaveReserve(form) {
+    var bar = form.querySelector('.card-footer.results-save');
+    if (!bar || !isCompactMarkEntry()) {
+      return 0;
+    }
+    var height = bar.getBoundingClientRect().height;
+    return height > 0 ? height + 12 : 96;
+  }
+
+  // Instant scroll only — no smooth, no visualViewport "scroll" listener (those bounced).
+  function revealMarkIfNeeded(input, form) {
+    if (!input || !isCompactMarkEntry()) {
+      return;
+    }
+    var rect = input.getBoundingClientRect();
+    var viewport = window.visualViewport;
+    var viewTop = viewport ? viewport.offsetTop : 0;
+    var viewHeight = viewport ? viewport.height : window.innerHeight;
+    var viewBottom = viewTop + viewHeight;
+    var reserve = stickySaveReserve(form);
+    var topLimit = viewTop + 12;
+    var bottomLimit = viewBottom - reserve - 12;
+    if (rect.top >= topLimit && rect.bottom <= bottomLimit) {
+      return;
+    }
+    var delta = 0;
+    if (rect.top < topLimit) {
+      delta = rect.top - topLimit;
+    } else if (rect.bottom > bottomLimit) {
+      delta = rect.bottom - bottomLimit;
+    }
+    if (delta === 0) {
+      return;
+    }
+    window.scrollBy(0, delta);
   }
 
   function bindMarkForm(form) {
@@ -357,7 +415,9 @@
         } catch (error) {
           // Ignore selection failures in older WebViews.
         }
-      }, 0);
+        // After keyboard/layout settles once; do not re-listen to viewport scroll.
+        revealMarkIfNeeded(input, form);
+      }, 50);
     });
 
     form.addEventListener('keydown', function (event) {
@@ -379,7 +439,7 @@
       event.preventDefault();
       event.stopPropagation();
       if (result.firstInvalid) {
-        result.firstInvalid.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        result.firstInvalid.scrollIntoView({ behavior: 'auto', block: 'center' });
         result.firstInvalid.focus();
       }
     });

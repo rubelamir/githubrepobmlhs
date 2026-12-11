@@ -31,8 +31,15 @@ $check(
 $check(
     str_contains($js, "var isFail = gradeText === 'F'")
     && str_contains($js, "totalCell.classList.toggle('is-fail', isFail)")
-    && str_contains($js, "gradeCell.classList.toggle('is-fail', isFail)"),
-    'live mark entry toggles is-fail on Total and Grade'
+    && str_contains($js, "gradeCell.classList.toggle('is-fail', isFail)")
+    && str_contains($js, 'function setMarkCellText')
+    && str_contains($js, "cell.querySelector('.mark-value')"),
+    'live mark entry toggles is-fail and updates .mark-value without wiping it'
+);
+$check(
+    str_contains($results, '.mark-total.is-fail .mark-value')
+    && str_contains($results, '.mark-grade.is-fail .mark-value'),
+    'F red applies to .mark-value spans inside total/grade cells'
 );
 $check(
     str_contains($pdf, '.results-table td.is-fail')

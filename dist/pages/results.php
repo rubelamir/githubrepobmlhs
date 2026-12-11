@@ -194,7 +194,10 @@ $pageStyles = <<<'CSS'
 .results-mark-summary:not([hidden]) { display: block; }
 .results-mark-sheet .mark-total.is-over,
 .results-mark-sheet .mark-total.is-fail,
-.results-mark-sheet .mark-grade.is-fail {
+.results-mark-sheet .mark-grade.is-fail,
+.results-mark-sheet .mark-total.is-over .mark-value,
+.results-mark-sheet .mark-total.is-fail .mark-value,
+.results-mark-sheet .mark-grade.is-fail .mark-value {
   color: #b42318 !important;
   font-weight: 800 !important;
 }
@@ -225,19 +228,28 @@ $pageStyles = <<<'CSS'
   line-height: 1.25;
 }
 .results-print-heading { display: none; }
-@media screen and (max-width: 767px) {
+/* Card layout for phones + coarse touch tablets (incl. landscape phones). */
+@media screen and (max-width: 767px),
+screen and (max-width: 1024px) and (hover: none) and (pointer: coarse) {
   .results-mark-sheet {
     max-width: 100%;
-    overflow-x: clip;
+    /* Do not clip the sheet itself — overflow here breaks position:sticky Save. */
+    overflow: visible;
   }
   .results-mark-sheet > .card-header {
     gap: .75rem !important;
     padding: .85rem 1rem;
   }
   .results-mark-sheet > .card-header .btn { min-height: 42px; }
+  /* One Save on mobile: keep sticky footer, hide the header duplicate. */
+  .results-mark-sheet > .card-header .results-save {
+    display: none !important;
+  }
   .results-mark-sheet .card-body {
     max-width: 100%;
     overflow-x: clip;
+    /* Beat Bootstrap .p-0 so last cards can clear the sticky Save bar. */
+    padding-bottom: calc(5.75rem + env(safe-area-inset-bottom, 0px)) !important;
   }
   .results-mark-sheet .table-responsive {
     max-width: 100%;
@@ -351,7 +363,9 @@ $pageStyles = <<<'CSS'
     color: #0f241c !important;
   }
   .results-mark-sheet tbody tr[data-mark-row] > td.mark-total.is-fail,
-  .results-mark-sheet tbody tr[data-mark-row] > td.mark-grade.is-fail {
+  .results-mark-sheet tbody tr[data-mark-row] > td.mark-grade.is-fail,
+  .results-mark-sheet tbody tr[data-mark-row] > td.mark-total.is-fail .mark-value,
+  .results-mark-sheet tbody tr[data-mark-row] > td.mark-grade.is-fail .mark-value {
     color: #b42318 !important;
     font-weight: 800 !important;
   }
@@ -381,17 +395,36 @@ $pageStyles = <<<'CSS'
   .results-mark-sheet .card-footer.results-save {
     position: sticky;
     bottom: 0;
-    z-index: 6;
+    z-index: 1080;
+    margin: 0;
     padding: .85rem 1rem calc(.85rem + env(safe-area-inset-bottom, 0px));
-    background: rgba(255, 255, 255, 0.96);
+    background: rgba(255, 255, 255, 0.98);
     border-top: 1px solid #d2e0d8;
-    box-shadow: 0 -8px 24px rgba(15, 47, 38, 0.08);
+    border-radius: 0;
+    box-shadow: 0 -8px 24px rgba(15, 47, 38, 0.12);
     backdrop-filter: blur(8px);
   }
   .results-mark-sheet .card-footer.results-save .btn {
     width: 100%;
     min-height: 48px;
     font-weight: 700;
+  }
+  /* Search empty-state row is not a mark card — keep it readable in block layout. */
+  .results-mark-sheet table tbody tr.sf-no-match {
+    display: block;
+    width: 100%;
+    margin: 0 0 .9rem;
+    padding: 1rem .75rem;
+    border: 1px dashed #c5d6ce;
+    border-radius: 1rem;
+    background: #f7faf8;
+    box-shadow: none;
+  }
+  .results-mark-sheet table tbody tr.sf-no-match > td {
+    display: block;
+    border: 0;
+    background: transparent;
+    color: #5a6f66 !important;
   }
 }
 @media print {

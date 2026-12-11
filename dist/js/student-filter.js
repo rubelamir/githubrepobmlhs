@@ -454,7 +454,8 @@
     var rows = Array.prototype.filter.call(tbody.rows, function (row) {
       return !(row.cells.length === 1 && row.cells[0].colSpan > 1);
     });
-    if (rows.length < 2) return;
+    // Allow search for a single student (common on small sections / filtered marks).
+    if (rows.length < 1) return;
     table.dataset.sfReady = '1';
 
     var placeholder = table.dataset.sfTable || 'তালিকায় খুঁজুন: নাম, রোল, মোবাইল…';
