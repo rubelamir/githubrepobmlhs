@@ -112,7 +112,11 @@ $isMarksheetPdf = !empty($marksheetPdf);
             </thead>
             <tbody>
                 <?php foreach ($sheet['rows'] as $paper): ?>
-                    <?php $subject = $paper['subject']; ?>
+                    <?php
+                      $subject = $paper['subject'];
+                      $paperFail = (string) ($paper['grade'] ?? '') === 'F';
+                      $paperFailClass = $paperFail ? ' is-fail' : '';
+                    ?>
                     <tr>
                         <td data-label="বিষয়">
                             <?= h((string) ($subject['subject_name_ban'] ?: $subject['subject_name'])) ?>
@@ -125,17 +129,18 @@ $isMarksheetPdf = !empty($marksheetPdf);
                         <td data-label="MCQ"><?= $paper['mcq'] === null || $paper['mcq'] === '' ? '—' : h(bnDigits(formatMarkValue($paper['mcq']))) ?></td>
                         <td data-label="CQ"><?= ((int) ($subject['has_cq'] ?? 1) === 1) ? ($paper['cq'] === null || $paper['cq'] === '' ? '—' : h(bnDigits(formatMarkValue($paper['cq'])))) : '—' ?></td>
                         <td data-label="Pr"><?= ((int) ($subject['has_practical'] ?? 0) === 1) ? ($paper['practical'] === null || $paper['practical'] === '' ? '—' : h(bnDigits(formatMarkValue($paper['practical'])))) : '—' ?></td>
-                        <td data-label="প্রাপ্ত নম্বর"><?= h(bnDigits((string) (int) round((float) $paper['total']))) ?></td>
-                        <td data-label="গ্রেড"><?= marksheetGradePillHtml((string) $paper['grade'], resultGradeClass((string) $paper['grade'])) ?></td>
+                        <td class="marksheet-obtained<?= $paperFailClass ?>" data-label="প্রাপ্ত নম্বর"><?= h(bnDigits((string) (int) round((float) $paper['total']))) ?></td>
+                        <td class="marksheet-grade-cell<?= $paperFailClass ?>" data-label="গ্রেড"><?= marksheetGradePillHtml((string) $paper['grade'], resultGradeClass((string) $paper['grade'])) ?></td>
                         <td data-label="জিপিএ"><?= h(bnDigits(number_format(gradePoint((string) $paper['grade']), 2))) ?></td>
                     </tr>
                 <?php endforeach; ?>
             </tbody>
             <tfoot>
+                <?php $sheetFailClass = (string) ($sheet['letter'] ?? '') === 'F' ? ' is-fail' : ''; ?>
                 <tr>
                     <th colspan="6" class="text-end">সর্বমোট</th>
-                    <th data-label="প্রাপ্ত নম্বর"><?= h(bnDigits((string) (int) round((float) $sheet['total']))) ?></th>
-                    <th data-label="গ্রেড"><?= h((string) $sheet['letter']) ?></th>
+                    <th class="marksheet-obtained<?= $sheetFailClass ?>" data-label="প্রাপ্ত নম্বর"><?= h(bnDigits((string) (int) round((float) $sheet['total']))) ?></th>
+                    <th class="marksheet-grade-cell<?= $sheetFailClass ?>" data-label="গ্রেড"><?= h((string) $sheet['letter']) ?></th>
                     <th data-label="জিপিএ"><?= h(bnDigits(number_format((float) $sheet['gpa'], 2))) ?></th>
                 </tr>
             </tfoot>

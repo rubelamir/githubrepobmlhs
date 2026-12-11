@@ -195,8 +195,8 @@ $pageStyles = <<<'CSS'
 .results-mark-sheet .mark-total.is-over,
 .results-mark-sheet .mark-total.is-fail,
 .results-mark-sheet .mark-grade.is-fail {
-  color: #b42318;
-  font-weight: 800;
+  color: #b42318 !important;
+  font-weight: 800 !important;
 }
 .results-mark-sheet .mark-identity {
   display: contents;
@@ -339,6 +339,11 @@ $pageStyles = <<<'CSS'
     font-size: 1.05rem;
     font-weight: 800;
     color: #0f241c;
+  }
+  .results-mark-sheet tbody tr[data-mark-row] > td.mark-total.is-fail,
+  .results-mark-sheet tbody tr[data-mark-row] > td.mark-grade.is-fail {
+    color: #b42318 !important;
+    font-weight: 800 !important;
   }
   .results-mark-sheet .mark-field {
     min-width: 0 !important;
