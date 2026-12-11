@@ -329,13 +329,6 @@ $pageStyles = <<<'CSS'
     background: transparent;
     min-width: 0;
     max-width: 100%;
-    /* Dark Admin theme sets table cell color to white; force readable ink on white cards. */
-    color: #0f241c !important;
-    --bs-table-color: #0f241c;
-    --bs-table-color-type: #0f241c;
-    --bs-table-color-state: #0f241c;
-    font-size: 1.05rem;
-    font-weight: 800;
   }
   .results-mark-sheet tbody tr[data-mark-row] > td:not(.mark-roll):not(.mark-name)::before {
     content: attr(data-label);
@@ -348,7 +341,7 @@ $pageStyles = <<<'CSS'
   .results-mark-sheet tbody tr[data-mark-row] > td.mark-grade {
     font-size: 1.05rem;
     font-weight: 800;
-    color: #0f241c !important;
+    color: #0f241c;
   }
   .results-mark-sheet tbody tr[data-mark-row] > td.mark-total.is-fail,
   .results-mark-sheet tbody tr[data-mark-row] > td.mark-grade.is-fail {
@@ -360,12 +353,6 @@ $pageStyles = <<<'CSS'
     width: 100%;
     max-width: 100%;
   }
-  .results-mark-sheet .mark-value {
-    color: #0f241c;
-    font-size: 1.05rem;
-    font-weight: 800;
-    line-height: 1.2;
-  }
   .results-mark-sheet .mark-input {
     min-height: 48px;
     width: 100%;
@@ -375,8 +362,6 @@ $pageStyles = <<<'CSS'
     border-color: #c5d6ce;
     font-size: 1.05rem;
     font-weight: 700;
-    color: #0f241c !important;
-    background-color: #fff !important;
   }
   .results-mark-sheet .card-footer.results-save {
     position: sticky;
@@ -1117,7 +1102,7 @@ include __DIR__ . '/../includes/layout-head.php';
                                   </div>
                                   <span class="print-mark" style="display:none"><?= $mcq !== '' ? h($mcq) : '—' ?></span>
                                 <?php else: ?>
-                                  <span class="mark-value"><?= $mcq !== '' ? h($mcq) : '—' ?></span>
+                                  <?= $mcq !== '' ? h($mcq) : '—' ?>
                                 <?php endif; ?>
                               </td>
                             <?php endif; ?>
@@ -1142,7 +1127,7 @@ include __DIR__ . '/../includes/layout-head.php';
                                   </div>
                                   <span class="print-mark" style="display:none"><?= $cq !== '' ? h($cq) : '—' ?></span>
                                 <?php else: ?>
-                                  <span class="mark-value"><?= $cq !== '' ? h($cq) : '—' ?></span>
+                                  <?= $cq !== '' ? h($cq) : '—' ?>
                                 <?php endif; ?>
                               </td>
                             <?php endif; ?>
@@ -1167,12 +1152,12 @@ include __DIR__ . '/../includes/layout-head.php';
                                   </div>
                                   <span class="print-mark" style="display:none"><?= $practical !== '' ? h($practical) : '—' ?></span>
                                 <?php else: ?>
-                                  <span class="mark-value"><?= $practical !== '' ? h($practical) : '—' ?></span>
+                                  <?= $practical !== '' ? h($practical) : '—' ?>
                                 <?php endif; ?>
                               </td>
                             <?php endif; ?>
-                            <td class="mark-total<?= $failClass ?>" data-label="মোট"><span class="mark-value"><?= $hasMarks ? h(formatMarkValue($total)) : '—' ?></span></td>
-                            <td class="mark-grade<?= $failClass ?>" data-label="গ্রেড"><span class="mark-value"><?= $hasMarks ? h($grade) : '—' ?></span></td>
+                            <td class="mark-total<?= $failClass ?>" data-label="মোট"><?= $hasMarks ? h(formatMarkValue($total)) : '—' ?></td>
+                            <td class="mark-grade<?= $failClass ?>" data-label="গ্রেড"><?= $hasMarks ? h($grade) : '—' ?></td>
                           </tr>
                         <?php endforeach; ?>
                       </tbody>

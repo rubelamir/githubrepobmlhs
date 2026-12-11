@@ -53,14 +53,6 @@ $check(
     && str_contains($results, 'data-label="গ্রেড"'),
     'mark component cells carry mobile data labels'
 );
-$check(
-    str_contains($results, 'class="mark-value"')
-    && str_contains($results, '--bs-table-color: #0f241c')
-    && str_contains($results, 'color: #0f241c !important')
-    && str_contains($results, 'background-color: #fff !important')
-    && str_contains($results, 'Dark Admin theme sets table cell color to white'),
-    'mobile mark cards keep CQ/MCQ readable against dark-theme table colors'
-);
 
 if ($failed > 0) {
     fwrite(STDERR, $failed . ' failure(s)' . PHP_EOL);
