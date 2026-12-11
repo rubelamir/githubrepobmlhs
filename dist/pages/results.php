@@ -166,9 +166,6 @@ $pageStyles = <<<'CSS'
   scroll-margin-top: 5rem;
   scroll-margin-bottom: 6.5rem;
 }
-#resultsMarkForm {
-  padding-bottom: var(--mark-keyboard-pad, 0px);
-}
 .results-mark-sheet .mark-field { position: relative; min-width: 4.5rem; }
 .results-mark-sheet .mark-input.is-invalid {
   border-color: #b42318 !important;
