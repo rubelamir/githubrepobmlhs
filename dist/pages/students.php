@@ -20,6 +20,9 @@ $statusFilter = trim((string) ($_GET['status'] ?? ''));
 $loadList = (string) ($_GET['load'] ?? '') === '1';
 $scope = ['entire' => [], 'sections' => []];
 if (!$seeAllClasses) {
+    // Class teachers filter by session/class/section/roll only.
+    $search = '';
+    $statusFilter = '';
     $scope = classTeacherScope($db, $panelTeacher, $sessionYear);
     $classes = array_values(array_filter(
         $classes,
@@ -124,7 +127,9 @@ include __DIR__ . '/../includes/layout-head.php';
           <div class="container-fluid d-flex justify-content-between align-items-center flex-wrap gap-2">
             <div>
               <h3 class="mb-0">ছাত্র-ছাত্রী / Students</h3>
-              <p class="text-secondary mb-0">শিক্ষাবর্ষ, শ্রেণী, শাখা, Status, রোল ও সার্চ দিয়ে ফিল্টার করুন।</p>
+              <p class="text-secondary mb-0"><?= $seeAllClasses
+                ? 'শিক্ষাবর্ষ, শ্রেণী, শাখা, Status, রোল ও সার্চ দিয়ে ফিল্টার করুন।'
+                : 'শিক্ষাবর্ষ, শ্রেণী, শাখা ও রোল দিয়ে ফিল্টার করুন।' ?></p>
             </div>
             <div class="d-flex gap-2">
               <a class="btn btn-outline-primary" href="<?= h(publicSiteUrl('online_admission.php')) ?>" target="_blank">Public admission form</a>
@@ -172,6 +177,7 @@ include __DIR__ . '/../includes/layout-head.php';
                       <label class="form-label" for="filterRoll">রোল <span class="text-secondary fw-normal">(ঐচ্ছিক)</span></label>
                       <input class="form-control" type="text" name="cls_roll" id="filterRoll" value="<?= h($rollFilter) ?>" placeholder="যেমন: ১, ৫, ৮-১২">
                     </div>
+                    <?php if ($seeAllClasses): ?>
                     <div class="flex-grow-1" style="min-width: 160px;">
                       <label class="form-label" for="filterStatus">Status <span class="text-secondary fw-normal">(Optional)</span></label>
                       <select class="form-select" name="status" id="filterStatus">
@@ -184,6 +190,7 @@ include __DIR__ . '/../includes/layout-head.php';
                       <label class="form-label" for="filterSearch">Search <span class="text-secondary fw-normal">(Optional)</span></label>
                       <input class="form-control" type="text" name="q" id="filterSearch" value="<?= h($search) ?>" placeholder="Name, roll or mobile">
                     </div>
+                    <?php endif; ?>
                     <div class="flex-shrink-0">
                       <label class="form-label d-none d-sm-block">&nbsp;</label>
                       <button class="btn btn-outline-primary px-4" type="submit">ফিল্টার করুন</button>
