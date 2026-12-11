@@ -15,7 +15,7 @@ function navActive(string $name, string $active): string
 $academicPages = ['students', 'student-form', 'student-import', 'student-profile', 'student-profiles', 'student-details-list', 'admissions', 'admission-tokens', 'attendance', 'student-attendance-report', 'promotions', 'results', 'subject-choices', 'result-publication', 'tabulation-sheet', 'routine', 'exam-routine', 'admit-card', 'id-cards', 'seat-level', 'testimonials', 'ssc-batch-data', 'certificates'];
 $academicOpen = in_array($active, $academicPages, true);
 require_once dirname(__DIR__, 2) . '/shared/Accounting/bootstrap.php';
-$structureOpen = in_array($active, ['classes', 'sections', 'subjects', 'subject-choices', 'exams', 'periods'], true) || accCurrentPage() === 'petty-cash';
+$structureOpen = in_array($active, ['classes', 'sections', 'subjects', 'exams', 'periods'], true) || accCurrentPage() === 'petty-cash';
 $can = static fn (string $module): bool => canAccessModule($module);
 $showPettyCash = false;
 try {
@@ -25,7 +25,8 @@ try {
 } catch (Throwable $exception) {
     error_log('Petty cash menu: ' . $exception->getMessage());
 }
-$showStructure = $showPettyCash || $can('classes') || $can('sections') || $can('subjects') || $can('subject-choices') || $can('exams') || $can('periods');
+// Only modules that still render under Academic structure (subject-choices lives on Subjects).
+$showStructure = $showPettyCash || $can('classes') || $can('sections') || $can('subjects') || $can('exams') || $can('periods');
 $showStudentDetailMenus = canAccessStudentDetailPages();
 $detailsListStandalone = $showStudentDetailMenus && currentPanelRole() === 'teacher';
 $showStudents = $can('student-attendance-report') || $can('admissions') || $can('student-form') || $can('student-list') || $can('students') || $can('attendance') || $can('promotions') || $can('results') || $can('result-publication') || $can('tabulation-sheet') || $can('routine') || $can('exam-routine') || $can('admit-card') || $can('id-cards') || $can('seat-level') || $can('testimonials') || $can('certificates');
