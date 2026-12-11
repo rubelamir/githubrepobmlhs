@@ -43,9 +43,13 @@ $check(
 );
 $check(
     str_contains($results, 'card-footer.results-save')
-    && str_contains($results, 'position: sticky')
+    && str_contains($results, 'position: fixed')
+    && str_contains($results, 'Sticky footer flickered in/out with keyboard+scroll')
+    && str_contains($results, '.card-header .results-save')
+    && str_contains($results, 'display: none !important')
+    && str_contains($results, 'padding-bottom: calc(5.75rem')
     && str_contains($results, 'min-height: 48px'),
-    'mobile mark entry keeps sticky full-width save and large inputs'
+    'mobile mark entry keeps one fixed full-width Save bar without flicker'
 );
 $check(
     str_contains($results, 'data-label="MCQ"')

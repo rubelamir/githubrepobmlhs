@@ -319,15 +319,13 @@
   }
 
   function stickySaveHeight(form) {
-    // Prefer the sticky footer — the header also has button.results-save and would
-    // match first with a broad .results-save selector, under-counting bottom chrome.
+    // Mobile uses a fixed bottom Save bar (.card-footer.results-save).
     var footer = form.querySelector('.card-footer.results-save');
     if (!footer) {
       return 0;
     }
     var rect = footer.getBoundingClientRect();
     var viewportBottom = visibleViewportBottom();
-    // Only reserve space when the sticky footer is actually overlapping the viewport.
     if (rect.bottom < 0 || rect.top > viewportBottom) {
       return 0;
     }
