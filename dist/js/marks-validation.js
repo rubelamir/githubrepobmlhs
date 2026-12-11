@@ -310,6 +310,93 @@
     return { ok: invalidRows === 0, firstInvalid: firstInvalid, invalidRows: invalidRows };
   }
 
+  function visibleViewportBottom() {
+    var viewport = window.visualViewport;
+    if (viewport) {
+      return viewport.offsetTop + viewport.height;
+    }
+    return window.innerHeight || document.documentElement.clientHeight || 0;
+  }
+
+  function stickySaveHeight(form) {
+    var footer = form.querySelector('.card-footer.results-save, .results-save');
+    if (!footer) {
+      return 0;
+    }
+    return Math.max(0, footer.getBoundingClientRect().height || 0);
+  }
+
+  function scrollParentFor(element) {
+    var node = element.parentElement;
+    while (node && node !== document.body && node !== document.documentElement) {
+      var style = window.getComputedStyle(node);
+      var overflowY = style.overflowY || style.overflow;
+      if ((overflowY === 'auto' || overflowY === 'scroll' || overflowY === 'overlay')
+        && node.scrollHeight > node.clientHeight + 1) {
+        return node;
+      }
+      node = node.parentElement;
+    }
+    return document.scrollingElement || document.documentElement;
+  }
+
+  function scrollByAmount(scroller, delta) {
+    if (!delta) {
+      return;
+    }
+    if (scroller === document.scrollingElement || scroller === document.documentElement || scroller === document.body) {
+      try {
+        window.scrollBy({ top: delta, left: 0, behavior: 'smooth' });
+      } catch (error) {
+        window.scrollBy(0, delta);
+      }
+      return;
+    }
+    try {
+      scroller.scrollBy({ top: delta, left: 0, behavior: 'smooth' });
+    } catch (error) {
+      scroller.scrollTop += delta;
+    }
+  }
+
+  // Keep the focused mark field above the soft keyboard and sticky Save bar.
+  // Mobile browsers often do this; Android WebView frequently does not after Tab/Enter.
+  function ensureMarkVisible(input, form) {
+    if (!input || !form) {
+      return;
+    }
+    window.setTimeout(function () {
+      if (!input.isConnected || document.activeElement !== input) {
+        return;
+      }
+      var rect = input.getBoundingClientRect();
+      var viewport = window.visualViewport;
+      var topLimit = viewport ? Math.max(8, viewport.offsetTop + 8) : 8;
+      var bottomLimit = visibleViewportBottom() - stickySaveHeight(form) - 16;
+      if (rect.bottom <= bottomLimit && rect.top >= topLimit) {
+        return;
+      }
+      var targetMid = (topLimit + Math.max(topLimit + 48, bottomLimit)) / 2;
+      var delta = (rect.top + rect.height / 2) - targetMid;
+      scrollByAmount(scrollParentFor(input), delta);
+    }, 80);
+  }
+
+  function syncKeyboardPadding(form) {
+    var viewport = window.visualViewport;
+    if (!viewport) {
+      form.style.removeProperty('--mark-keyboard-pad');
+      return;
+    }
+    var obscured = Math.max(0, window.innerHeight - (viewport.height + viewport.offsetTop));
+    var pad = obscured > 40 ? Math.ceil(obscured + stickySaveHeight(form) + 24) : 0;
+    if (pad > 0) {
+      form.style.setProperty('--mark-keyboard-pad', pad + 'px');
+    } else {
+      form.style.removeProperty('--mark-keyboard-pad');
+    }
+  }
+
   function focusNextMark(form, current) {
     var inputs = Array.prototype.slice.call(form.querySelectorAll('.mark-input'));
     var index = inputs.indexOf(current);
@@ -318,6 +405,7 @@
     }
     if (index < inputs.length - 1) {
       inputs[index + 1].focus();
+      ensureMarkVisible(inputs[index + 1], form);
       return;
     }
     var saveButton = form.querySelector('.results-save button[type="submit"], button.results-save[type="submit"]');
@@ -351,6 +439,8 @@
       if (!(input instanceof HTMLInputElement) || !input.classList.contains('mark-input')) {
         return;
       }
+      syncKeyboardPadding(form);
+      ensureMarkVisible(input, form);
       window.setTimeout(function () {
         try {
           input.select();
@@ -379,10 +469,24 @@
       event.preventDefault();
       event.stopPropagation();
       if (result.firstInvalid) {
-        result.firstInvalid.scrollIntoView({ behavior: 'smooth', block: 'center' });
         result.firstInvalid.focus();
+        ensureMarkVisible(result.firstInvalid, form);
       }
     });
+
+    var onViewportChange = function () {
+      syncKeyboardPadding(form);
+      var active = document.activeElement;
+      if (active instanceof HTMLInputElement && active.classList.contains('mark-input') && form.contains(active)) {
+        ensureMarkVisible(active, form);
+      }
+    };
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener('resize', onViewportChange);
+      window.visualViewport.addEventListener('scroll', onViewportChange);
+    } else {
+      window.addEventListener('resize', onViewportChange);
+    }
 
     Array.prototype.forEach.call(form.querySelectorAll('tr[data-mark-row]'), function (row) {
       updateRowTotal(row, fullMarks);
