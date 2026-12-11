@@ -326,6 +326,9 @@ screen and (max-width: 1024px) and (hover: none) and (pointer: coarse) {
     margin: 0 -.75rem .15rem;
     padding: 0;
     border: 0;
+    /* Match the card's top corners (overflow:visible on the card no longer clips these). */
+    border-radius: 1rem 1rem 0 0;
+    overflow: hidden;
     --bs-table-bg-type: transparent;
     background: linear-gradient(135deg, #12352c 0%, #1a4d3e 100%) !important;
     color: #fff;
