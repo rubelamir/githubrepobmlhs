@@ -269,6 +269,9 @@ $pageStyles = <<<'CSS'
     box-shadow: 0 10px 28px rgba(15, 47, 38, 0.08);
     overflow: hidden;
   }
+  .results-mark-sheet table tbody tr[data-mark-row][hidden] {
+    display: none !important;
+  }
   .results-mark-sheet table.table-striped > tbody > tr[data-mark-row] > *:not(.mark-roll) {
     --bs-table-bg-type: transparent;
     background: transparent !important;
