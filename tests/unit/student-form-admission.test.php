@@ -113,6 +113,24 @@ $check(
     str_contains($formSource, 'if ($hasRegNo):'),
     'registration number is offered on create as well as edit'
 );
+$check(
+    preg_match('/if \(\$fullAdmission\):\s*\?>\s*<option value="others"/s', $formSource) === 1,
+    'unassigned section option is only rendered for full admissions staff'
+);
+$check(
+    str_contains($formSource, "const allowUnassigned = sections?.dataset.scoped !== '1'")
+    && str_contains($formSource, 'if (allowUnassigned)'),
+    'section reload skips unassigned option for scoped class teachers'
+);
+$check(
+    preg_match('/if \(\$fullAdmission\):\s*\?>\s*<div class="col-md-1">\s*<label class="form-label">Status/s', $formSource) === 1,
+    'status select is only shown for full admissions staff'
+);
+$check(
+    str_contains($formSource, "\$values['status'] = (string) studentStatusAdmitted()")
+    && str_contains($formSource, 'Class teachers must choose an assigned section'),
+    'class teachers are forced to Admitted and cannot post unassigned section'
+);
 
 $onlineAdmission = (string) file_get_contents($root . '/bmlhs/admission.php');
 $check(

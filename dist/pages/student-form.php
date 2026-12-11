@@ -97,6 +97,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     try {
         if (!$fullAdmission) {
             $values['session_year'] = $admissionYear;
+            $values['status'] = (string) studentStatusAdmitted();
+            if ($values['sections'] === 'others') {
+                throw new RuntimeException('Class teachers must choose an assigned section; unassigned new applications are only for admissions staff.');
+            }
             if (!classTeacherScopeAllows($scope, (int) $values['cls'], (int) $values['sections'])) {
                 throw new RuntimeException('You can admit students only to the class assigned to you as class teacher.');
             }
@@ -278,9 +282,13 @@ document.addEventListener('DOMContentLoaded', () => {
   const cls = document.getElementById('cls');
   const sections = document.getElementById('sections');
   let selectedSection = sections?.dataset.selected || '';
+  const allowUnassigned = sections?.dataset.scoped !== '1';
   const loadSections = async () => {
-    sections.innerHTML = '<option value="">Select section</option><option value="others">শাখা নির্ধারিত হয় নাই (নতুন আবেদন)</option>';
-    if (selectedSection === 'others') sections.value = 'others';
+    sections.innerHTML = '<option value="">Select section</option>';
+    if (allowUnassigned) {
+      sections.insertAdjacentHTML('beforeend', '<option value="others">শাখা নির্ধারিত হয় নাই (নতুন আবেদন)</option>');
+      if (selectedSection === 'others') sections.value = 'others';
+    }
     if (!cls.value) { syncRoll(); return; }
     const rows = await (await fetch('academic-api.php?type=sections&class_id=' + encodeURIComponent(cls.value) + (sections.dataset.scoped === '1' ? '&for=attendance' : ''))).json();
     rows.forEach((row) => {
@@ -394,15 +402,17 @@ include __DIR__ . '/../includes/layout-head.php';
                     <label class="form-label">Section <span class="text-danger fw-bold">*</span></label>
                     <select class="form-select" name="sections" id="sections" data-selected="<?= h($values['sections']) ?>" data-scoped="<?= $fullAdmission ? '0' : '1' ?>" required>
                       <option value="">Select</option>
+                      <?php if ($fullAdmission): ?>
                       <option value="others" <?= $values['sections'] === 'others' ? 'selected' : '' ?>>শাখা নির্ধারিত হয় নাই (নতুন আবেদন)</option>
+                      <?php endif; ?>
                       <?php foreach ($sections as $section): ?>
                         <option value="<?= (int) $section['id'] ?>" <?= (string) $section['id'] === $values['sections'] ? 'selected' : '' ?>><?= h($section['section_name_ban']) ?></option>
                       <?php endforeach; ?>
                     </select>
                   </div>
                   <div class="col-md-2">
-                    <label class="form-label">Class roll <span class="text-danger fw-bold" id="rollRequiredMark"<?= $values['sections'] === 'others' ? ' style="display:none"' : '' ?>>*</span></label>
-                    <input class="form-control" name="cls_roll" value="<?= h($values['cls_roll']) ?>"<?= $values['sections'] === 'others' ? ' disabled' : ' required' ?>>
+                    <label class="form-label">Class roll <span class="text-danger fw-bold" id="rollRequiredMark"<?= $fullAdmission && $values['sections'] === 'others' ? ' style="display:none"' : '' ?>>*</span></label>
+                    <input class="form-control" name="cls_roll" value="<?= h($values['cls_roll']) ?>"<?= $fullAdmission && $values['sections'] === 'others' ? ' disabled' : ' required' ?>>
                   </div>
                   <?php if ($hasRegNo): ?>
                   <div class="col-md-3">
@@ -410,6 +420,7 @@ include __DIR__ . '/../includes/layout-head.php';
                     <input class="form-control" name="reg_no" value="<?= h($values['reg_no']) ?>" maxlength="255">
                   </div>
                   <?php endif; ?>
+                  <?php if ($fullAdmission): ?>
                   <div class="col-md-1">
                     <label class="form-label">Status <span class="text-danger fw-bold">*</span></label>
                     <select class="form-select" name="status" required>
@@ -418,6 +429,7 @@ include __DIR__ . '/../includes/layout-head.php';
                       <option value="2" <?= $values['status'] === '2' ? 'selected' : '' ?>>Rejected</option>
                     </select>
                   </div>
+                  <?php endif; ?>
 
                   <div class="col-12"><h2 class="h6 text-primary mt-2">Student information</h2></div>
                   <div class="col-md-6"><label class="form-label">Name (Bangla) <span class="text-danger fw-bold">*</span></label><input class="form-control" name="name_ban" value="<?= h($values['name_ban']) ?>" required></div>
