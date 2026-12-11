@@ -380,20 +380,30 @@ $pageStyles = <<<'CSS'
     color: #0f241c !important;
     background-color: #fff !important;
   }
+  /* Sticky footer flickered in/out with keyboard+scroll; keep one fixed Save bar. */
+  .results-mark-sheet > .card-header .results-save {
+    display: none !important;
+  }
   .results-mark-sheet .card-footer.results-save {
-    position: sticky;
+    position: fixed;
+    left: 0;
+    right: 0;
     bottom: 0;
-    z-index: 6;
+    z-index: 30;
+    margin: 0;
     padding: .85rem 1rem calc(.85rem + env(safe-area-inset-bottom, 0px));
-    background: rgba(255, 255, 255, 0.96);
+    background: rgba(255, 255, 255, 0.98);
     border-top: 1px solid #d2e0d8;
-    box-shadow: 0 -8px 24px rgba(15, 47, 38, 0.08);
+    box-shadow: 0 -8px 24px rgba(15, 47, 38, 0.12);
     backdrop-filter: blur(8px);
   }
   .results-mark-sheet .card-footer.results-save .btn {
     width: 100%;
     min-height: 48px;
     font-weight: 700;
+  }
+  #resultsMarkForm.results-mark-sheet {
+    padding-bottom: calc(5.75rem + env(safe-area-inset-bottom, 0px));
   }
 }
 @media print {
