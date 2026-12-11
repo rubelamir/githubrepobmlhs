@@ -41,7 +41,7 @@ $selectedExamIsPublished = in_array(
     array_map(static fn (array $exam): int => (int) $exam['id'], $exams),
     true
 );
-if ($selectedExamIsPublished && $classId > 0 && $sessionYear !== '') {
+if ($selectedExamIsPublished && $classId > 0 && $sectionId > 0 && $sessionYear !== '') {
     $summaries = classExamResultSummaries($db, $classId, $sectionId, $sessionYear, $examId, $search);
     if ($studentId > 0) {
         foreach ($summaries as $row) {
@@ -138,8 +138,8 @@ function resultGradeClass(string $grade): string
                     </div>
                     <div class="col-md-2">
                         <label class="form-label" for="sections">শাখা / বিভাগ</label>
-                        <select class="form-select" id="sections" name="sections">
-                            <option value="0">সকল শাখা</option>
+                        <select class="form-select" id="sections" name="sections" required>
+                            <option value="">নির্বাচন করুন</option>
                             <?php foreach ($sections as $section): ?>
                                 <option value="<?= (int) $section['id'] ?>" <?= $sectionId === (int) $section['id'] ? 'selected' : '' ?>>
                                     <?= h((string) ($section['section_name_ban'] ?: $section['section_name'])) ?>
@@ -158,8 +158,8 @@ function resultGradeClass(string $grade): string
             </div>
         </form>
 
-        <?php if ($examId < 1 || $classId < 1): ?>
-            <div class="school-result-empty">পরীক্ষা ও শ্রেণী নির্বাচন করে ফলাফল দেখুন।</div>
+        <?php if ($examId < 1 || $classId < 1 || $sectionId < 1): ?>
+            <div class="school-result-empty">পরীক্ষা, শ্রেণী ও শাখা নির্বাচন করে ফলাফল দেখুন।</div>
         <?php elseif ($summaries === []): ?>
             <div class="school-result-empty">এই ফিল্টারে কোনো ফলাফল পাওয়া যায়নি। মার্ক এন্ট্রি হয়েছে কি না যাচাই করুন।</div>
         <?php elseif ($selected !== null): ?>
@@ -265,7 +265,7 @@ $(document).ready(function () {
   $('#cls').on('change', function () {
     var cls = $(this).val();
     if (!cls) {
-      $('#sections').html('<option value="0">সকল শাখা</option>');
+      $('#sections').html('<option value="">নির্বাচন করুন</option>');
       return;
     }
     $.ajax({
@@ -277,7 +277,7 @@ $(document).ready(function () {
         $(data).filter('option').each(function () {
           if ($(this).attr('value')) extra += this.outerHTML;
         });
-        $('#sections').html('<option value="0">সকল শাখা</option>' + extra);
+        $('#sections').html('<option value="">নির্বাচন করুন</option>' + extra);
       }
     });
   });
