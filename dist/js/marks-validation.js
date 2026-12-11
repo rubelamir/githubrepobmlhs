@@ -127,12 +127,14 @@
     var hasMcqCq = false;
     var invalid = false;
     var failedPart = false;
+    var appliedPassRule = false;
     Array.prototype.forEach.call(inputs, function (input) {
       var number = parseNumber(input.value);
       var component = input.getAttribute('data-component');
       var pass = passMark(form, component);
       if (number === null) {
         if (!combined && pass !== null && hasValue) {
+          appliedPassRule = true;
           failedPart = true;
         }
         return;
@@ -147,25 +149,35 @@
         hasMcqCq = true;
         mcqCqTotal += number;
       }
-      if (!combined && pass !== null && number < pass) {
-        failedPart = true;
+      if (!combined && pass !== null) {
+        appliedPassRule = true;
+        if (number < pass) {
+          failedPart = true;
+        }
       }
-      if (combined && component === 'Practical' && pass !== null && number < pass) {
-        failedPart = true;
+      if (combined && component === 'Practical' && pass !== null) {
+        appliedPassRule = true;
+        if (number < pass) {
+          failedPart = true;
+        }
       }
     });
     if (hasValue && !combined) {
       Array.prototype.forEach.call(inputs, function (input) {
         var pass = passMark(form, input.getAttribute('data-component'));
         if (pass !== null && parseNumber(input.value) === null) {
+          appliedPassRule = true;
           failedPart = true;
         }
       });
     }
     if (combined && hasMcqCq) {
       var totalPass = combinedPassTotal(form);
-      if (totalPass !== null && mcqCqTotal + 1e-9 < totalPass) {
-        failedPart = true;
+      if (totalPass !== null) {
+        appliedPassRule = true;
+        if (mcqCqTotal + 1e-9 < totalPass) {
+          failedPart = true;
+        }
       }
     }
     var gradeFull = 0;
@@ -192,8 +204,9 @@
     var gradeText = hasValue && !invalid && !over
       ? (failedPart ? 'F' : letterGrade(total, gradeFull))
       : '—';
-    // Keep Mark Entry in sync with PHP: component pass can be under the 33% band.
-    if (!failedPart && gradeText === 'F') {
+    // Keep Mark Entry in sync with PHP: component pass can be under the 33% band
+    // (e.g. ICT 8/25). Never lift F→D when no pass rule was applied.
+    if (!failedPart && appliedPassRule && gradeText === 'F') {
       gradeText = 'D';
     }
     var isFail = gradeText === 'F';

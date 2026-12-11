@@ -78,6 +78,16 @@ assertSameValue('40+20+20 is A+', subjectPaperGrade($practical, 20, 40, 20), 'A+
 assertSameValue('cq-only 32 is F', subjectPaperGrade($cqOnly, null, 32, null), 'F');
 assertSameValue('cq-only 80 is A+', subjectPaperGrade($cqOnly, null, 80, null), 'A+');
 
+$juniorCqOnly = $cqOnly + [
+    'combined_mcq_cq_pass' => true,
+    'class_name' => 'Six',
+    'class_name_ban' => 'ষষ্ঠ',
+];
+assertSameValue('junior cq-only 32 stays F', subjectPaperGrade($juniorCqOnly, null, 32, null), 'F');
+assertSameValue('junior cq-only 33 is D', subjectPaperGrade($juniorCqOnly, null, 33, null), 'D');
+assertSameValue('junior cq-only 25 stays F', subjectPaperGrade($juniorCqOnly, null, 25, null), 'F');
+assertSameValue('junior cq-only pass summary stays paper pass', subjectPassSummary($juniorCqOnly), 'CQ 33/100');
+
 $mcqOnly = ['has_mcq' => 1, 'has_cq' => 0, 'has_practical' => 0, 'full_marks' => 25, 'pass_marks' => 8];
 assertSameValue('mcq-only rules keep paper pass', subjectComponentRules($mcqOnly)['mcq'], ['full' => 25.0, 'pass' => 8.0]);
 assertSameValue('mcq-only 7 fails', subjectPaperGrade($mcqOnly, 7, null, null), 'F');
