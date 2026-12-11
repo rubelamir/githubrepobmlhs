@@ -481,7 +481,9 @@
       inputs[index + 1].focus();
       return;
     }
-    var saveButton = form.querySelector('.results-save button[type="submit"], button.results-save[type="submit"]');
+    var saveButton = document.querySelector(
+      '#resultsMarkSaveBar button[type="submit"], .results-save button[type="submit"], button.results-save[type="submit"]'
+    );
     if (saveButton) {
       saveButton.focus();
     }
