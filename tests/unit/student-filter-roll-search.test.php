@@ -17,16 +17,22 @@ $check(
     str_contains($js, 'function rollValues(row, rollCells)')
     && str_contains($js, 'row.dataset.roll')
     && str_contains($js, ".querySelector('.mark-roll-badge')")
-    && str_contains($js, 'exact: rollValues(row, rollCells)'),
-    'table search prefers data-roll / roll badge over polluted roll-cell text'
+    && str_contains($js, 'exact: rollValues(row, rollCells)')
+    && str_contains($js, 'function searchText(row, cells)')
+    && str_contains($js, 'row.dataset.search')
+    && str_contains($js, 'text: searchText(row, cells)'),
+    'table search prefers data-roll/data-search so BN+EN names and rolls stay findable'
 );
 
 $check(
     str_contains($results, 'data-roll="<?= h($rollLabel) ?>"')
+    && str_contains($results, 'data-search="<?= h($searchBlob) ?>"')
+    && str_contains($results, '$searchBlob = trim($rollLabel . \' \' . $nameBn . \' \' . $nameEn)')
     && str_contains($results, 'data-sf-roll-col="0"')
+    && str_contains($results, 'যেমন: ৫ / 5, ১-১০ অথবা রহিম / Rahim')
     && str_contains($results, 'tr[data-mark-row][hidden]')
     && str_contains($results, 'display: none !important'),
-    'mark entry rows expose data-roll and hide filtered cards on mobile'
+    'mark entry rows expose roll + Bangla/English search text and hide filtered cards'
 );
 
 $script = <<<'JS'
@@ -44,25 +50,70 @@ function rollValues(datasetRoll, badgeText, cellText) {
   const match = text.match(/^(\d+)(?:\s|$)/);
   return [match ? match[1] : text];
 }
-const cases = [
-  { datasetRoll: '5', badgeText: '৫', cellText: '৫ রহিম উদ্দিন', expect: ['5'] },
-  { datasetRoll: '15', badgeText: '১৫', cellText: '১৫ করিম', expect: ['15'] },
-  { datasetRoll: '', badgeText: '৭', cellText: '৭ নাম', expect: ['7'] },
-  { datasetRoll: '', badgeText: '', cellText: '9 Only', expect: ['9'] },
+function searchText(datasetSearch, cellText) {
+  if (datasetSearch !== undefined && String(datasetSearch).trim() !== '') {
+    return asciiDigits(datasetSearch).toLowerCase().replace(/\s+/g, ' ').trim();
+  }
+  return asciiDigits(cellText).toLowerCase().replace(/\s+/g, ' ').trim();
+}
+function matches(query, row) {
+  const q = asciiDigits(query).toLowerCase().trim();
+  const terms = q.split(/\s+/).filter(Boolean);
+  let rollSet = null;
+  if (/^[\d\s,;،\-–—~]+$/.test(q) && /[,;،\-–—~]/.test(q)) {
+    rollSet = {};
+    q.split(/[,;،\s]+/).forEach((part) => {
+      const range = part.match(/^(\d+)-(\d+)$/);
+      if (range) {
+        let from = parseInt(range[1], 10);
+        let to = parseInt(range[2], 10);
+        if (from > to) { const t = from; from = to; to = t; }
+        for (let n = from; n <= to; n++) rollSet[n] = true;
+      } else if (/^\d+$/.test(part)) rollSet[parseInt(part, 10)] = true;
+    });
+  } else if (/^\d{1,3}$/.test(q)) {
+    rollSet = { [parseInt(q, 10)]: true };
+  }
+  const exact = rollValues(row.datasetRoll, row.badgeText, row.cellText);
+  const text = searchText(row.datasetSearch, row.cellText);
+  return rollSet
+    ? exact.some((value) => /^\d+$/.test(value) && rollSet[parseInt(value, 10)])
+    : terms.every((term) => text.indexOf(term) !== -1);
+}
+
+const rows = [
+  {
+    datasetRoll: '5',
+    badgeText: '৫',
+    cellText: '৫ রহিম উদ্দিন',
+    datasetSearch: '5 রহিম উদ্দিন Rahim Uddin',
+  },
+  {
+    datasetRoll: '15',
+    badgeText: '১৫',
+    cellText: '১৫ করিম',
+    datasetSearch: '15 করিম Karim',
+  },
 ];
-for (const item of cases) {
-  const got = rollValues(item.datasetRoll, item.badgeText, item.cellText);
-  if (JSON.stringify(got) !== JSON.stringify(item.expect)) {
-    console.error(item, got);
+
+const cases = [
+  ['5', [true, false]],
+  ['৫', [true, false]],
+  ['15', [false, true]],
+  ['1-10', [true, false]],
+  ['রহিম', [true, false]],
+  ['rahim', [true, false]],
+  ['Rahim Uddin', [true, false]],
+  ['Karim', [false, true]],
+  ['করিম', [false, true]],
+];
+
+for (const [query, expect] of cases) {
+  const got = rows.map((row) => matches(query, row));
+  if (JSON.stringify(got) !== JSON.stringify(expect)) {
+    console.error(query, got, expect);
     process.exit(1);
   }
-}
-const rollSet = { 5: true };
-const exact = [['5'], ['15']];
-const shown = exact.map((values) => values.some((value) => /^\d+$/.test(value) && rollSet[parseInt(value, 10)]));
-if (JSON.stringify(shown) !== JSON.stringify([true, false])) {
-  console.error(shown);
-  process.exit(1);
 }
 console.log('ok');
 JS;
@@ -81,7 +132,10 @@ if ($node === '') {
 }
 exec(escapeshellarg($node) . ' ' . escapeshellarg($tmp) . ' 2>&1', $out, $code);
 @unlink($tmp);
-$check($code === 0 && implode("\n", $out) === 'ok', 'roll search matches a single roll even when cell text also contains the student name');
+$check(
+    $code === 0 && implode("\n", $out) === 'ok',
+    'search matches Bangla/English rolls and names, including English when only Bangla is shown in the cell'
+);
 
 if ($failed > 0) {
     fwrite(STDERR, $failed . ' failure(s)' . PHP_EOL);

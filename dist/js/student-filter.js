@@ -489,6 +489,14 @@
       });
     }
 
+    // Prefer data-search so Bangla + English names stay searchable even when one is visually hidden.
+    function searchText(row, cells) {
+      if (row.dataset.search !== undefined && String(row.dataset.search).trim() !== '') {
+        return asciiDigits(row.dataset.search).toLowerCase().replace(/\s+/g, ' ').trim();
+      }
+      return asciiDigits(cells.map(function (cell) { return cell.textContent; }).join(' ')).toLowerCase().replace(/\s+/g, ' ').trim();
+    }
+
     var index = rows.map(function (row) {
       var cells = cols.length
         ? cols.map(function (c) { return row.cells[c]; }).filter(Boolean)
@@ -496,7 +504,7 @@
       // Numeric queries match the roll cell exactly so "5" does not also hit roll 15 or a mobile number.
       var rollCells = rollCol !== null && row.cells[rollCol] ? [row.cells[rollCol]] : cells;
       return {
-        text: asciiDigits(cells.map(function (cell) { return cell.textContent; }).join(' ')).toLowerCase().replace(/\s+/g, ' '),
+        text: searchText(row, cells),
         exact: rollValues(row, rollCells)
       };
     });

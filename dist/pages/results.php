@@ -1023,7 +1023,7 @@ include __DIR__ . '/../includes/layout-head.php';
                 </div>
                 <div class="card-body p-0">
                   <div class="table-responsive">
-                    <table class="table table-sm table-striped align-middle mb-0" data-sf-table="রোল (যেমন ৫ বা ১-১০) বা নাম দিয়ে খুঁজুন…" data-sf-cols="0,1" data-sf-roll-col="0">
+                    <table class="table table-sm table-striped align-middle mb-0" data-sf-table="যেমন: ৫ / 5, ১-১০ অথবা রহিম / Rahim" data-sf-cols="0,1" data-sf-roll-col="0">
                       <thead>
                         <tr>
                           <th style="width:4rem">Roll</th>
@@ -1056,8 +1056,9 @@ include __DIR__ . '/../includes/layout-head.php';
                             $displayName = $nameBn !== '' ? $nameBn : $nameEn;
                             $showNameEn = $nameBn !== '' && $nameEn !== ''
                               && mb_strtolower($nameEn, 'UTF-8') !== mb_strtolower($nameBn, 'UTF-8');
+                            $searchBlob = trim($rollLabel . ' ' . $nameBn . ' ' . $nameEn);
                           ?>
-                          <tr data-mark-row data-roll="<?= h($rollLabel) ?>">
+                          <tr data-mark-row data-roll="<?= h($rollLabel) ?>" data-search="<?= h($searchBlob) ?>">
                             <td class="mark-roll" data-label="রোল">
                               <div class="mark-identity">
                                 <span class="mark-roll-badge"><?= h(bnDigits($rollLabel)) ?></span>
