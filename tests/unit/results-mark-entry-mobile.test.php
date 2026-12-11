@@ -37,6 +37,11 @@ $check(
     'mobile mark cards stay within the viewport without right-side crop'
 );
 $check(
+    str_contains($results, 'tr[data-mark-row][hidden]')
+    && str_contains($results, 'display: none !important'),
+    'mobile mark cards honor the table search hidden state'
+);
+$check(
     str_contains($results, 'card-footer.results-save')
     && str_contains($results, 'position: sticky')
     && str_contains($results, 'min-height: 48px'),

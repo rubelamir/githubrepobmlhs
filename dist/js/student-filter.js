@@ -473,6 +473,30 @@
 
     var rollCol = table.dataset.sfRollCol !== undefined && table.dataset.sfRollCol !== '' ? Number(table.dataset.sfRollCol) : null;
     var cols = (table.dataset.sfCols || '').split(',').filter(function (c) { return c.trim() !== ''; }).map(Number);
+
+    // Mark-entry mobile cards put the name inside the roll cell; prefer data-roll / badge text.
+    function rollValues(row, rollCells) {
+      if (row.dataset.roll !== undefined && String(row.dataset.roll).trim() !== '') {
+        return [asciiDigits(row.dataset.roll).trim().toLowerCase()];
+      }
+      return rollCells.map(function (cell) {
+        var badge = cell.querySelector('.mark-roll-badge');
+        if (badge) return asciiDigits(badge.textContent).trim().toLowerCase();
+        var text = asciiDigits(cell.textContent).trim().toLowerCase().replace(/\s+/g, ' ');
+        if (/^\d+$/.test(text)) return text;
+        var match = text.match(/^(\d+)(?:\s|$)/);
+        return match ? match[1] : text;
+      });
+    }
+
+    // Prefer data-search so Bangla + English names stay searchable even when one is visually hidden.
+    function searchText(row, cells) {
+      if (row.dataset.search !== undefined && String(row.dataset.search).trim() !== '') {
+        return asciiDigits(row.dataset.search).toLowerCase().replace(/\s+/g, ' ').trim();
+      }
+      return asciiDigits(cells.map(function (cell) { return cell.textContent; }).join(' ')).toLowerCase().replace(/\s+/g, ' ').trim();
+    }
+
     var index = rows.map(function (row) {
       var cells = cols.length
         ? cols.map(function (c) { return row.cells[c]; }).filter(Boolean)
@@ -480,8 +504,8 @@
       // Numeric queries match the roll cell exactly so "5" does not also hit roll 15 or a mobile number.
       var rollCells = rollCol !== null && row.cells[rollCol] ? [row.cells[rollCol]] : cells;
       return {
-        text: asciiDigits(cells.map(function (cell) { return cell.textContent; }).join(' ')).toLowerCase().replace(/\s+/g, ' '),
-        exact: rollCells.map(function (cell) { return asciiDigits(cell.textContent).trim().toLowerCase(); })
+        text: searchText(row, cells),
+        exact: rollValues(row, rollCells)
       };
     });
 
