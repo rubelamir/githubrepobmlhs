@@ -27,8 +27,10 @@ $check(
     && str_contains($results, 'tr[data-mark-row]')
     && str_contains($results, 'mark-identity-name { display: block;')
     && str_contains($results, '.mark-name { display: none !important; }')
-    && str_contains($results, 'linear-gradient(135deg, #12352c 0%, #1a4d3e 100%)'),
-    'mobile CSS turns rows into cards with a shared roll/name header'
+    && str_contains($results, 'linear-gradient(135deg, #12352c 0%, #1a4d3e 100%)')
+    && str_contains($results, 'border-radius: 1rem 1rem 0 0')
+    && str_contains($results, 'Match the card\'s top corners'),
+    'mobile CSS turns rows into cards with rounded green headers'
 );
 $check(
     str_contains($results, 'width: 100% !important')
