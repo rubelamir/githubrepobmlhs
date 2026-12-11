@@ -84,6 +84,11 @@ $check(
     && !str_contains($sidebar, 'pages/subject-choices.php'),
     'the sidebar does not list subject determination (link lives on Subjects)'
 );
+$check(
+    str_contains($sidebar, '$showStructure')
+    && !preg_match('/\$showStructure\s*=[^;]*subject-choices/', $sidebar),
+    'Academic structure menu ignores subject-choices so teachers without Classes/Subjects do not see an empty group'
+);
 $bioPair = pairBiologyHigherMathSubjects([
     ['id' => 1, 'subject_name_ban' => 'জীববিজ্ঞান', 'subject_name' => 'Biology', 'choice_group' => ''],
     ['id' => 2, 'subject_name_ban' => 'উচ্চতর গণিত', 'subject_name' => 'Higher Mathematics', 'choice_group' => ''],
