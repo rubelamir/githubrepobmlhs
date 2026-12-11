@@ -51,9 +51,10 @@ $check(
     && str_contains($results, 'position: sticky')
     && str_contains($results, 'min-height: 48px')
     && str_contains($results, 'card-header .results-save')
+    && str_contains($results, '#resultsMarkForm.results-mark-sheet .card-body')
     && str_contains($results, 'padding-bottom: calc(5.75rem')
     && str_contains($results, 'z-index: 1080'),
-    'mobile mark entry keeps sticky Save, hides header Save, pads last cards'
+    'mobile mark entry keeps sticky Save, hides header Save, pads editable last cards'
 );
 $check(
     str_contains($results, 'data-label="MCQ"')

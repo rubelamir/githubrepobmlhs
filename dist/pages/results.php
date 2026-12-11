@@ -248,6 +248,9 @@ screen and (max-width: 1024px) and (hover: none) and (pointer: coarse) {
   .results-mark-sheet .card-body {
     max-width: 100%;
     overflow-x: clip;
+  }
+  /* Only editable sheets need Save clearance — view-only final sheets stay tight. */
+  #resultsMarkForm.results-mark-sheet .card-body {
     /* Beat Bootstrap .p-0 so last cards can clear the sticky Save bar. */
     padding-bottom: calc(5.75rem + env(safe-area-inset-bottom, 0px)) !important;
   }
@@ -1204,7 +1207,7 @@ include __DIR__ . '/../includes/layout-head.php';
                                       value="<?= h($practical) ?>"
                                       inputmode="decimal"
                                       autocomplete="off"
-                                      enterkeyhint="done"
+                                      enterkeyhint="next"
                                       maxlength="6"
                                       data-component="Practical"
                                       data-max="<?= $practicalFull === null ? '' : h((string) $practicalFull) ?>"
