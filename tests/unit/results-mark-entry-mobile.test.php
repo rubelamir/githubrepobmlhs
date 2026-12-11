@@ -79,6 +79,13 @@ $check(
     && str_contains($results, 'validation errors are not clipped'),
     'mobile cards keep Total|Grade paired and do not clip mark errors'
 );
+$check(
+    str_contains($results, '.results-mark-sheet .sf-table-search')
+    && str_contains($results, 'max-width: none')
+    && str_contains($results, 'flex: 1 1 calc(50%')
+    && str_contains($results, '#resultsMarkSummary:not([hidden])'),
+    'mobile mark sheet search and header actions use full-width touch targets'
+);
 
 if ($failed > 0) {
     fwrite(STDERR, $failed . ' failure(s)' . PHP_EOL);

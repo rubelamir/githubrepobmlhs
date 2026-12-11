@@ -245,6 +245,32 @@ screen and (max-width: 1024px) and (hover: none) and (pointer: coarse) {
   .results-mark-sheet > .card-header .results-save {
     display: none !important;
   }
+  .results-mark-sheet > .card-header .d-flex.gap-2 {
+    width: 100%;
+  }
+  .results-mark-sheet > .card-header .d-flex.gap-2 > .btn {
+    flex: 1 1 calc(50% - .35rem);
+  }
+  .results-mark-sheet .sf-table-tools {
+    width: 100%;
+    padding: .55rem .75rem .35rem;
+    border-bottom: 0;
+  }
+  .results-mark-sheet .sf-table-search {
+    flex: 1 1 100%;
+    max-width: none;
+  }
+  .results-mark-sheet .sf-table-search .form-control {
+    min-height: 44px;
+    font-size: 16px;
+  }
+  .results-mark-sheet .mark-error:not([hidden]) {
+    margin-top: .35rem;
+    font-size: .78rem;
+  }
+  .results-mark-sheet #resultsMarkSummary:not([hidden]) {
+    margin: .65rem .75rem 0;
+  }
   .results-mark-sheet .card-body {
     max-width: 100%;
     overflow-x: clip;
