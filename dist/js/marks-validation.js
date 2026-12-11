@@ -412,6 +412,65 @@
     }, 220);
   }
 
+  function isCompactMarkEntry() {
+    return window.matchMedia('(max-width: 767px), ((hover: none) and (pointer: coarse))').matches;
+  }
+
+  // Mobile Chrome hides/moves fixed bars with the keyboard + URL chrome. Keep Save
+  // glued to the visual viewport, outside overflow ancestors.
+  function pinMobileSaveBar(form) {
+    var bar = document.getElementById('resultsMarkSaveBar')
+      || (form ? form.querySelector('.card-footer.results-save') : null);
+    if (!bar) {
+      return;
+    }
+    var button = bar.querySelector('button[type="submit"]');
+    if (button && form && form.id && !button.getAttribute('form')) {
+      button.setAttribute('form', form.id);
+    }
+
+    function placeBar() {
+      if (!isCompactMarkEntry()) {
+        if (bar.parentElement === document.body && form && !form.contains(bar)) {
+          form.appendChild(bar);
+        }
+        bar.style.left = '';
+        bar.style.width = '';
+        bar.style.right = '';
+        bar.style.bottom = '';
+        bar.style.transform = '';
+        return;
+      }
+      if (bar.parentElement !== document.body) {
+        document.body.appendChild(bar);
+      }
+      var viewport = window.visualViewport;
+      if (!viewport) {
+        bar.style.left = '0px';
+        bar.style.right = '0px';
+        bar.style.width = '100%';
+        bar.style.bottom = '0px';
+        bar.style.transform = '';
+        return;
+      }
+      // Gap between layout viewport bottom and visible viewport bottom (keyboard / browser UI).
+      var gap = Math.max(0, window.innerHeight - (viewport.height + viewport.offsetTop));
+      bar.style.left = Math.max(0, viewport.offsetLeft) + 'px';
+      bar.style.width = Math.max(0, viewport.width) + 'px';
+      bar.style.right = 'auto';
+      bar.style.bottom = gap + 'px';
+      bar.style.transform = '';
+    }
+
+    placeBar();
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener('resize', placeBar);
+      window.visualViewport.addEventListener('scroll', placeBar);
+    }
+    window.addEventListener('resize', placeBar);
+    window.addEventListener('orientationchange', placeBar);
+  }
+
   function focusNextMark(form, current) {
     var inputs = Array.prototype.slice.call(form.querySelectorAll('.mark-input'));
     var index = inputs.indexOf(current);
@@ -503,6 +562,8 @@
     Array.prototype.forEach.call(form.querySelectorAll('tr[data-mark-row]'), function (row) {
       updateRowTotal(row, fullMarks);
     });
+
+    pinMobileSaveBar(form);
   }
 
   function boot() {
