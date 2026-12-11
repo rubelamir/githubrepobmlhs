@@ -347,7 +347,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         writeAuditLog($db, 'promote', 'student', null, $count . ' students promoted to class ' . $toClass . ', session ' . $toSession);
         $promoteMessage = $count . ' student(s) promoted.';
         if ($count > 0) {
-            $promoteMessage .= ' বিষয় পছন্দ নতুন শ্রেণী/শাখায় মিলানো হয়েছে; বাকি থাকলে Academic structure → বিষয় নির্ধারণ দেখুন।';
+            $promoteMessage .= ' বিষয় পছন্দ নতুন শ্রেণী/শাখায় মিলানো হয়েছে; বাকি থাকলে Subjects → বিষয় নির্ধারণ দেখুন।';
         }
         redirectWithMessage(
             'promotions.php?source_mode=active&from_class=' . $toClass . '&from_session=' . urlencode($toSession),

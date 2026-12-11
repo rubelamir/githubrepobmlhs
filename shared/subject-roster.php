@@ -1147,7 +1147,7 @@ function subjectChoiceLifecycleNotice(int $remapped, int $dropped): string
         $parts[] = $count($dropped) . 'টি পছন্দ নতুন তালিকায় না থাকায় মুছেছে—প্রয়োজনে বিষয় নির্ধারণ আবার করুন';
     }
     if ($parts === []) {
-        return 'নতুন শ্রেণী/শাখায় বিষয় নির্ধারণ প্রয়োজন হলে Academic structure → বিষয় নির্ধারণ দেখুন।';
+        return 'নতুন শ্রেণী/শাখায় বিষয় নির্ধারণ প্রয়োজন হলে Subjects পেইজের বিষয় নির্ধারণ লিংক দেখুন।';
     }
 
     return implode('। ', $parts) . '।';
