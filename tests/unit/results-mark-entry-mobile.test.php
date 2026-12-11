@@ -51,9 +51,10 @@ $check(
     && str_contains($results, 'position: sticky')
     && str_contains($results, 'min-height: 48px')
     && str_contains($results, 'card-header .results-save')
+    && str_contains($results, '#resultsMarkForm.results-mark-sheet .card-body')
     && str_contains($results, 'padding-bottom: calc(5.75rem')
     && str_contains($results, 'z-index: 1080'),
-    'mobile mark entry keeps sticky Save, hides header Save, pads last cards'
+    'mobile mark entry keeps sticky Save, hides header Save, pads editable last cards'
 );
 $check(
     str_contains($results, 'data-label="MCQ"')
@@ -77,6 +78,13 @@ $check(
     && str_contains($results, 'grid-column: 1 / -1')
     && str_contains($results, 'validation errors are not clipped'),
     'mobile cards keep Total|Grade paired and do not clip mark errors'
+);
+$check(
+    str_contains($results, '.results-mark-sheet .sf-table-search')
+    && str_contains($results, 'max-width: none')
+    && str_contains($results, 'flex: 1 1 calc(50%')
+    && str_contains($results, '#resultsMarkSummary:not([hidden])'),
+    'mobile mark sheet search and header actions use full-width touch targets'
 );
 
 if ($failed > 0) {
