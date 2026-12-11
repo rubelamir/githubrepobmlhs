@@ -319,11 +319,36 @@
   }
 
   function stickySaveHeight(form) {
-    var footer = form.querySelector('.card-footer.results-save, .results-save');
+    // Prefer the sticky footer — the header also has button.results-save and would
+    // match first with a broad .results-save selector, under-counting bottom chrome.
+    var footer = form.querySelector('.card-footer.results-save');
     if (!footer) {
       return 0;
     }
-    return Math.max(0, footer.getBoundingClientRect().height || 0);
+    var rect = footer.getBoundingClientRect();
+    var viewportBottom = visibleViewportBottom();
+    // Only reserve space when the sticky footer is actually overlapping the viewport.
+    if (rect.bottom < 0 || rect.top > viewportBottom) {
+      return 0;
+    }
+    return Math.max(0, Math.min(rect.height || 0, viewportBottom - Math.max(0, rect.top)));
+  }
+
+  function stickyTopChromeHeight() {
+    var header = document.querySelector('.app-header');
+    if (!header) {
+      return 0;
+    }
+    var style = window.getComputedStyle(header);
+    var position = style.position;
+    if (position !== 'fixed' && position !== 'sticky') {
+      return 0;
+    }
+    var rect = header.getBoundingClientRect();
+    if (rect.bottom <= 0) {
+      return 0;
+    }
+    return Math.max(0, rect.bottom);
   }
 
   function scrollParentFor(element) {
@@ -361,7 +386,7 @@
 
   // Keep the focused mark field above the soft keyboard and sticky Save bar.
   // Mobile browsers often do this; Android WebView frequently does not after Tab/Enter.
-  function ensureMarkVisible(input, form) {
+  function ensureMarkVisible(input, form, delayMs) {
     if (!input || !form) {
       return;
     }
@@ -371,15 +396,19 @@
       }
       var rect = input.getBoundingClientRect();
       var viewport = window.visualViewport;
-      var topLimit = viewport ? Math.max(8, viewport.offsetTop + 8) : 8;
+      var topChrome = stickyTopChromeHeight();
+      var topLimit = (viewport ? Math.max(topChrome, viewport.offsetTop + topChrome) : topChrome) + 8;
       var bottomLimit = visibleViewportBottom() - stickySaveHeight(form) - 16;
+      if (bottomLimit <= topLimit + 48) {
+        bottomLimit = topLimit + 96;
+      }
       if (rect.bottom <= bottomLimit && rect.top >= topLimit) {
         return;
       }
-      var targetMid = (topLimit + Math.max(topLimit + 48, bottomLimit)) / 2;
+      var targetMid = (topLimit + bottomLimit) / 2;
       var delta = (rect.top + rect.height / 2) - targetMid;
       scrollByAmount(scrollParentFor(input), delta);
-    }, 80);
+    }, typeof delayMs === 'number' ? delayMs : 80);
   }
 
   function syncKeyboardPadding(form) {
@@ -440,7 +469,9 @@
         return;
       }
       syncKeyboardPadding(form);
-      ensureMarkVisible(input, form);
+      // Immediate pass + delayed pass after soft-keyboard / WebView resize settles.
+      ensureMarkVisible(input, form, 80);
+      ensureMarkVisible(input, form, 280);
       window.setTimeout(function () {
         try {
           input.select();

@@ -23,8 +23,16 @@ $check(
 );
 
 $check(
+    str_contains($js, "form.querySelector('.card-footer.results-save')")
+    && str_contains($js, 'Prefer the sticky footer')
+    && str_contains($js, 'function stickyTopChromeHeight')
+    && str_contains($js, 'ensureMarkVisible(input, form, 280)'),
+    'keyboard scroll measures sticky footer (not header Save) and retries after keyboard settles'
+);
+
+$check(
     str_contains($js, 'ensureMarkVisible(inputs[index + 1], form)')
-    && str_contains($js, 'ensureMarkVisible(input, form)')
+    && str_contains($js, 'ensureMarkVisible(input, form, 80)')
     && str_contains($js, "visualViewport.addEventListener('resize'"),
     'Tab/Enter focus and viewport resize re-check mark visibility'
 );
