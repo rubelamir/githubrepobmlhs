@@ -32,6 +32,13 @@ $check(
     'mark entry does not use the old syncKeyboardPadding helper'
 );
 
+$check(
+    str_contains($js, 'function syncEnterKeyHints')
+    && str_contains($js, "enterkeyhint', index < inputs.length - 1 ? 'next' : 'done'")
+    && str_contains($js, 'syncEnterKeyHints(form)'),
+    'enterkeyhint stays next until the last mark input, then done'
+);
+
 if ($failed > 0) {
     fwrite(STDERR, $failed . ' failure(s)' . PHP_EOL);
     exit(1);
