@@ -335,6 +335,25 @@ function formatMarksheetBirthDateBn($value): string
     return bnDigits($formatted);
 }
 
+function formatMarksheetRegNo($value): string
+{
+    $reg = trim((string) $value);
+    if ($reg === '' || !publicHasDisplayValue($reg)) {
+        return '';
+    }
+
+    return bnDigits($reg);
+}
+
+function formatMarksheetScholarshipLabel($value): string
+{
+    return match (trim((string) $value)) {
+        'scholarship' => 'বৃত্তি প্রাপ্ত',
+        'stipend' => 'উপবৃত্তি প্রাপ্ত',
+        default => 'প্রযোজ্য নহে',
+    };
+}
+
 function marksheetBilingualHtml(?string $bangla, ?string $english): string
 {
     $bn = trim((string) $bangla);

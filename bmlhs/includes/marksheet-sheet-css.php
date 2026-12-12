@@ -33,6 +33,8 @@ body { font-family: hindsiliguri, "Hind Siliguri", "Noto Sans Bengali", sans-ser
 .marksheet-pdf-meta-row { width: 100%; border-collapse: separate; border-spacing: .5mm; }
 .marksheet-pdf-meta-row td { padding: .55mm .9mm; vertical-align: top; border: .2mm solid #e0ebe5; background-color: #fff; line-height: 1.2; }
 .marksheet-pdf-meta-row.is-placement td { width: 25%; }
+.marksheet-pdf-meta-row.is-records .is-reg { width: 58%; }
+.marksheet-pdf-meta-row.is-records .is-stipend { width: 42%; }
 .marksheet-pdf-meta-row.is-names td { width: 33%; }
 .marksheet-pdf-meta-row.is-contact .is-address { width: 78%; }
 .marksheet-pdf-meta-row.is-contact .is-mobile { width: 22%; }

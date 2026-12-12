@@ -4827,6 +4827,8 @@ html.school-loading body {
   line-height: 1.25;
 }
 .school-marksheet .marksheet-pdf-meta-row.is-placement td { width: 25%; }
+.school-marksheet .marksheet-pdf-meta-row.is-records .is-reg { width: 58%; }
+.school-marksheet .marksheet-pdf-meta-row.is-records .is-stipend { width: 42%; }
 .school-marksheet .marksheet-pdf-meta-row.is-names td { width: 33.33%; }
 .school-marksheet .marksheet-pdf-meta-row.is-contact .is-address { width: 78%; }
 .school-marksheet .marksheet-pdf-meta-row.is-contact .is-mobile { width: 22%; }
@@ -4996,6 +4998,9 @@ html.school-loading body {
   .school-marksheet .marksheet-pdf-meta-row.is-placement,
   .school-marksheet .marksheet-pdf-meta-row.is-placement tbody,
   .school-marksheet .marksheet-pdf-meta-row.is-placement tr,
+  .school-marksheet .marksheet-pdf-meta-row.is-records,
+  .school-marksheet .marksheet-pdf-meta-row.is-records tbody,
+  .school-marksheet .marksheet-pdf-meta-row.is-records tr,
   .school-marksheet .marksheet-pdf-summary,
   .school-marksheet .marksheet-pdf-summary tbody,
   .school-marksheet .marksheet-pdf-summary tr {
@@ -5004,7 +5009,8 @@ html.school-loading body {
     width: 100%;
     gap: 0.4rem;
   }
-  .school-marksheet .marksheet-pdf-meta-row.is-placement td {
+  .school-marksheet .marksheet-pdf-meta-row.is-placement td,
+  .school-marksheet .marksheet-pdf-meta-row.is-records td {
     display: block;
     width: calc(50% - 0.2rem) !important;
     box-sizing: border-box;
@@ -5162,6 +5168,8 @@ html.school-loading body {
     line-height: 1.2;
   }
   .school-marksheet .marksheet-pdf-meta-row.is-placement td { width: 25% !important; }
+  .school-marksheet .marksheet-pdf-meta-row.is-records .is-reg { width: 58% !important; }
+  .school-marksheet .marksheet-pdf-meta-row.is-records .is-stipend { width: 42% !important; }
   .school-marksheet .marksheet-pdf-meta-row.is-names td { width: 33% !important; }
   .school-marksheet .marksheet-pdf-meta-row.is-contact .is-address { width: 78% !important; }
   .school-marksheet .marksheet-pdf-meta-row.is-contact .is-mobile { width: 22% !important; }
@@ -7826,6 +7834,7 @@ body.school-site {
   .school-marksheet .marksheet-pdf-summary .ms-value.is-pass { color: #0f5c36; }
   .school-marksheet .school-grade-pill.is-top { color: #0f5c36; background: #dff3e7; }
   .school-marksheet .marksheet-pdf-meta-row.is-placement td,
+  .school-marksheet .marksheet-pdf-meta-row.is-records td,
   .school-marksheet .marksheet-pdf-summary td {
     min-height: 3.1rem;
   }
