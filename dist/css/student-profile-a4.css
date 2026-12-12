@@ -369,7 +369,8 @@
     text-align: center;
   }
   .adm-a4-photo,
-  .adm-a4-id { justify-self: start; }
+  .adm-a4-id { justify-self: center; }
+  .adm-a4-id { justify-content: center; }
   .adm-a4-fields th { white-space: normal; }
 }
 

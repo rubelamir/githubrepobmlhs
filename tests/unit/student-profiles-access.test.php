@@ -43,10 +43,13 @@ $profileCss = file_get_contents(__DIR__ . '/../../dist/css/student-profile-a4.cs
 $check(is_string($profileCss)
     && str_contains($profileCss, '@media screen and (max-width: 767px)')
     && str_contains($profileCss, '.adm-a4-logo { justify-self: center; }')
+    && str_contains($profileCss, '.adm-a4-photo,')
+    && str_contains($profileCss, '.adm-a4-id { justify-self: center; }')
+    && str_contains($profileCss, '.adm-a4-id { justify-content: center; }')
     && str_contains($profileCss, 'text-align: center;')
     && str_contains($profileCss, '.adm-a4-pdf-sheet .adm-a4-brand')
     && str_contains($profileCss, 'text-align: left !important'),
-    'mobile profile sheets center the school pad and PDF sheets keep left alignment');
+    'mobile profile sheets center the school pad, QR, and photo, and PDF sheets keep left alignment');
 
 $sidebar = file_get_contents(__DIR__ . '/../../dist/includes/sidebar.php');
 $check(is_string($sidebar)
