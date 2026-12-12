@@ -50,6 +50,22 @@ $check(
     $serialAt !== false && $mobileClose !== false && $serialAt > $mobileClose,
     'serial badge rule comes after the closed mobile search grid query'
 );
+$check(
+    str_contains($css, "@media screen and (max-width: 767px) {\n  .adm-a4-sheet { padding: 12px; box-shadow: none; }\n  .adm-a4-head,\n  .adm-a4-grid,\n  .adm-a4-signs { grid-template-columns: 1fr; }\n  .adm-a4-logo { justify-self: center; }\n  .adm-a4-brand {\n    width: 100%;\n    text-align: center;\n  }\n  .adm-a4-photo,\n  .adm-a4-id { justify-self: center; }\n  .adm-a4-id { justify-content: center; }"),
+    'admission pad header is centered on mobile screens'
+);
+$check(
+    str_contains($min, '.adm-a4-logo{justify-self:center}')
+    && str_contains($min, '.adm-a4-brand{width:100%;text-align:center}')
+    && str_contains($min, '.adm-a4-id{justify-content:center}'),
+    'minified stylesheet centers the admission pad header on mobile'
+);
+$check(
+    str_contains($css, "grid-template-columns: 16mm minmax(0, 1fr) auto;")
+    && str_contains($css, '.adm-a4-id {')
+    && str_contains($css, 'justify-self: end;'),
+    'desktop admission pad header stays logo, name, then QR and photo'
+);
 
 if ($failed > 0) {
     exit(1);
