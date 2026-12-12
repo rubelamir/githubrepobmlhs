@@ -31,6 +31,13 @@ $check(
 $check(formatMarksheetStudentAddress([]) === '', 'empty address stays blank');
 $check(formatMarksheetBirthDateBn('2012-03-05') === '০৫-০৩-২০১২', 'birth date uses Bangla digits');
 $check(formatMarksheetBirthDateBn('0000-00-00') === '', 'invalid birth date is blank');
+$check(formatMarksheetRegNo('12345') === '১২৩৪৫', 'registration number uses Bangla digits');
+$check(formatMarksheetRegNo('১২৩৪৫') === '১২৩৪৫', 'Bangla registration number stays readable');
+$check(formatMarksheetRegNo('  ') === '', 'blank registration number stays blank');
+$check(formatMarksheetScholarshipLabel('scholarship') === 'বৃত্তি প্রাপ্ত', 'scholarship flag shows বৃত্তি প্রাপ্ত');
+$check(formatMarksheetScholarshipLabel('stipend') === 'উপবৃত্তি প্রাপ্ত', 'stipend flag shows উপবৃত্তি প্রাপ্ত');
+$check(formatMarksheetScholarshipLabel('not_applicable') === 'প্রযোজ্য নহে', 'students without a stipend show প্রযোজ্য নহে');
+$check(formatMarksheetScholarshipLabel('') === 'প্রযোজ্য নহে', 'blank stipend flag shows প্রযোজ্য নহে');
 $check(
     marksheetBilingualHtml('রহিম', 'Rahim') === 'রহিম<div class="marksheet-en-name">Rahim</div>',
     'bilingual name puts English under Bangla without <br>'
@@ -98,17 +105,29 @@ $check(!str_contains($content, 'school-marksheet-head'), 'legacy print-only head
 $check(!str_contains($content, 'ms-field'), 'legacy div field markup is removed');
 
 $check(str_contains($content, 'is-placement'), 'marksheet keeps class/section/roll/birth on row 1');
-$check(str_contains($content, 'is-names'), 'marksheet keeps student/parent names on row 2');
-$check(str_contains($content, 'is-contact'), 'marksheet keeps address and mobile on row 3');
+$check(str_contains($content, 'is-records'), 'marksheet keeps registration and stipend after the birth date');
+$check(str_contains($content, 'is-names'), 'marksheet keeps student/parent names after registration');
+$check(str_contains($content, 'is-contact'), 'marksheet keeps address and mobile on the contact row');
 $placementPos = strpos($content, 'is-placement');
+$recordsPos = strpos($content, 'is-records');
 $namesPos = strpos($content, 'is-names');
 $contactPos = strpos($content, 'is-contact');
+$birthPos = strpos($content, 'জন্ম তারিখ');
+$regPos = strpos($content, 'রেজিঃ নং');
+$stipendPos = strpos($content, 'বৃত্তি / উপবৃত্তি');
 $check(
-    is_int($placementPos) && is_int($namesPos) && is_int($contactPos)
-    && $placementPos < $namesPos && $namesPos < $contactPos,
+    is_int($placementPos) && is_int($recordsPos) && is_int($namesPos) && is_int($contactPos)
+    && $placementPos < $recordsPos && $recordsPos < $namesPos && $namesPos < $contactPos,
     'marksheet identity rows stay in the requested order'
 );
+$check(
+    is_int($birthPos) && is_int($regPos) && is_int($stipendPos)
+    && $birthPos < $regPos && $regPos < $stipendPos,
+    'registration and stipend follow the birth date'
+);
 $check(str_contains($content, 'জন্ম তারিখ'), 'marksheet shows birth date');
+$check(str_contains($content, 'formatMarksheetRegNo'), 'marksheet formats the registration number');
+$check(str_contains($content, 'formatMarksheetScholarshipLabel'), 'marksheet formats stipend status');
 $check(str_contains($content, 'মোবাইল'), 'marksheet shows mobile');
 $check(str_contains($content, 'ঠিকানা'), 'marksheet shows address');
 $check(str_contains($content, 'marksheetBilingualHtml'), 'marksheet renders Bangla/English names');
@@ -197,7 +216,13 @@ $check(str_contains($pdf, 'marksheetSheetCss()'), 'PDF uses shared marksheet she
 $sharedCss = marksheetSheetCss();
 $printCss = marksheetPrintDocumentCss();
 $check(str_contains($sharedCss, '.marksheet-pdf-meta-row.is-placement td'), 'shared PDF CSS includes identity row widths');
+$check(str_contains($sharedCss, '.marksheet-pdf-meta-row.is-records .is-reg'), 'shared PDF CSS includes registration row widths');
 $check(str_contains($printCss, 'marksheet-pdf-meta-row.is-placement td'), 'print document CSS includes identity row widths');
+$check(str_contains($printCss, 'marksheet-pdf-meta-row.is-records .is-reg'), 'print document CSS includes registration row widths');
+$check(
+    str_contains($css, 'marksheet-pdf-meta-row.is-records td'),
+    'mobile marksheet lays registration and stipend side by side'
+);
 $check(str_contains($printCss, 'hind-siliguri-700.woff2'), 'print document loads Hind Siliguri like PDF');
 $check(
     str_contains($printCss, 'school-marksheet-title')

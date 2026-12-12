@@ -1,12 +1,15 @@
 <?php
 $marksheetAddress = formatMarksheetStudentAddress($student);
 $marksheetBirth = formatMarksheetBirthDateBn($student['birth_date'] ?? null);
+$marksheetReg = formatMarksheetRegNo($student['reg_no'] ?? '');
+$marksheetScholarship = formatMarksheetScholarshipLabel($student['scholarship_stipend_info'] ?? '');
 $marksheetMobile = trim((string) ($student['mobile'] ?? ''));
 $marksheetSectionLabel = $stuSection > 0 ? sectionLabel($db, $stuSection) : '';
 $marksheetHasSection = $stuSection > 0 && publicHasDisplayValue($marksheetSectionLabel);
 $marksheetMobileDisplay = publicHasDisplayValue($marksheetMobile) ? bnDigits($marksheetMobile) : '—';
 $marksheetAddressDisplay = $marksheetAddress !== '' ? $marksheetAddress : '—';
 $marksheetBirthDisplay = $marksheetBirth !== '' ? $marksheetBirth : '—';
+$marksheetRegDisplay = $marksheetReg !== '' ? $marksheetReg : '—';
 $marksheetSectionDisplay = $marksheetHasSection ? $marksheetSectionLabel : '—';
 $isMarksheetPdf = !empty($marksheetPdf);
 ?>
@@ -40,6 +43,16 @@ $isMarksheetPdf = !empty($marksheetPdf);
                         <td><div class="ms-label">শাখা</div><div class="ms-value"><?= h($marksheetSectionDisplay) ?></div></td>
                         <td><div class="ms-label">রোল</div><div class="ms-value"><?= h(bnDigits((string) $student['cls_roll'])) ?></div></td>
                         <td><div class="ms-label">জন্ম তারিখ</div><div class="ms-value"><?= h($marksheetBirthDisplay) ?></div></td>
+                    </tr>
+                </table>
+            </td>
+        </tr>
+        <tr>
+            <td class="marksheet-pdf-meta-nest">
+                <table class="marksheet-pdf-meta-row is-records">
+                    <tr>
+                        <td class="is-reg"><div class="ms-label">রেজিঃ নং</div><div class="ms-value"><?= h($marksheetRegDisplay) ?></div></td>
+                        <td class="is-stipend"><div class="ms-label">বৃত্তি / উপবৃত্তি</div><div class="ms-value"><?= h($marksheetScholarship) ?></div></td>
                     </tr>
                 </table>
             </td>
