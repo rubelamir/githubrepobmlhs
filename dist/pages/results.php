@@ -205,6 +205,7 @@ $pageStyles = <<<'CSS'
   display: contents;
 }
 .results-mark-sheet .mark-identity-name { display: none; }
+.results-mark-sheet .mark-photo { display: none; }
 .results-mark-sheet .mark-roll-badge {
   display: inline-flex;
   align-items: center;
@@ -355,6 +356,16 @@ screen and (max-width: 1024px) and (hover: none) and (pointer: coarse) {
     color: #0a221b;
     font-size: 1.2rem;
     box-shadow: 0 6px 16px rgba(0, 0, 0, 0.12);
+  }
+  .results-mark-sheet .mark-photo {
+    display: block;
+    flex: 0 0 auto;
+    width: 2.5rem;
+    height: 3.15rem;
+    object-fit: cover;
+    border-radius: .4rem;
+    border: 1px solid rgba(255, 255, 255, 0.4);
+    background: #fff;
   }
   .results-mark-sheet .mark-roll .mark-student-name {
     color: #fff;
@@ -511,6 +522,7 @@ screen and (max-width: 1024px) and (hover: none) and (pointer: coarse) {
   .results-mark-sheet .print-mark { display: inline !important; }
   .results-mark-sheet .mark-identity { display: contents; }
   .results-mark-sheet .mark-identity-name { display: none !important; }
+  .results-mark-sheet .mark-photo { display: none !important; }
   .results-mark-sheet .mark-name { display: table-cell !important; }
 }
 CSS;
@@ -1161,6 +1173,7 @@ include __DIR__ . '/../includes/layout-head.php';
                             <td class="mark-roll" data-label="রোল">
                               <div class="mark-identity">
                                 <span class="mark-roll-badge"><?= h(bnDigits($rollLabel)) ?></span>
+                                <img class="mark-photo" src="<?= h(studentPhotoUrl((string) ($student['student_pic'] ?? ''))) ?>" width="40" height="50" alt="" loading="lazy" decoding="async">
                                 <div class="mark-student-text mark-identity-name">
                                   <span class="mark-student-name"><?= h($displayName) ?></span>
                                   <?php if ($showNameEn): ?>

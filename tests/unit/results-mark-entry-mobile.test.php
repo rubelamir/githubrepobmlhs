@@ -17,8 +17,19 @@ $check(
     && str_contains($results, 'class="mark-name"')
     && str_contains($results, 'mark-roll-badge')
     && str_contains($results, 'mark-identity-name')
+    && str_contains($results, 'class="mark-photo"')
+    && str_contains($results, 'studentPhotoUrl')
     && str_contains($results, 'bnDigits($rollLabel)'),
     'mark entry rows expose clear roll/name identity markup'
+);
+$check(
+    str_contains($results, '.results-mark-sheet .mark-photo { display: none; }')
+    && str_contains($results, '.results-mark-sheet .mark-photo {
+    display: block;')
+    && str_contains($results, 'width: 2.5rem')
+    && str_contains($results, 'height: 3.15rem')
+    && str_contains($results, '.results-mark-sheet .mark-photo { display: none !important; }'),
+    'student photos stay hidden on desktop/print and show small on mobile cards'
 );
 $check(
     str_contains($results, '@media screen and (max-width: 767px)')
