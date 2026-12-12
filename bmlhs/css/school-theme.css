@@ -4084,8 +4084,14 @@ html.school-loading body {
   .adm-a4-head,
   .adm-a4-grid,
   .adm-a4-signs { grid-template-columns: 1fr; }
+  .adm-a4-logo { justify-self: center; }
+  .adm-a4-brand {
+    width: 100%;
+    text-align: center;
+  }
   .adm-a4-photo,
-  .adm-a4-id { justify-self: start; }
+  .adm-a4-id { justify-self: center; }
+  .adm-a4-id { justify-content: center; }
   .adm-a4-fields th { white-space: normal; }
 }
 
