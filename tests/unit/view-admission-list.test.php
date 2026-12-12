@@ -32,6 +32,11 @@ $check(
     && str_contains($source, 'view_admission_pdf.php'),
     'list page offers print and PDF download'
 );
+$check(
+    str_contains($source, '<th class="text-nowrap">ক্রম</th>')
+    && !str_contains($source, 'সিরিয়াল'),
+    'applicant list column is labeled ক্রম'
+);
 
 $online = (string) file_get_contents($root . '/bmlhs/online_admission.php');
 $check(
