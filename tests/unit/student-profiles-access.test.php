@@ -39,6 +39,15 @@ $check(is_string($list)
 $sheet = file_get_contents(__DIR__ . '/../../dist/pages/student-profile.php');
 $check(is_string($sheet) && !str_contains($sheet, 'panelMayViewStudentRecord'), 'one profile is not limited to the assigned class');
 
+$profileCss = file_get_contents(__DIR__ . '/../../dist/css/student-profile-a4.css');
+$check(is_string($profileCss)
+    && str_contains($profileCss, '@media screen and (max-width: 767px)')
+    && str_contains($profileCss, '.adm-a4-logo { justify-self: center; }')
+    && str_contains($profileCss, 'text-align: center;')
+    && str_contains($profileCss, '.adm-a4-pdf-sheet .adm-a4-brand')
+    && str_contains($profileCss, 'text-align: left !important'),
+    'mobile profile sheets center the school pad and PDF sheets keep left alignment');
+
 $sidebar = file_get_contents(__DIR__ . '/../../dist/includes/sidebar.php');
 $check(is_string($sidebar)
     && str_contains($sidebar, 'if (!$detailsListStandalone): ?><li class="nav-item"><a href="<?= $basePath ?>pages/student-profiles.php"')

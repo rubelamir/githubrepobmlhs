@@ -91,6 +91,7 @@
 .adm-a4-pdf-sheet .adm-a4-brand {
   flex: 1 1 auto !important;
   min-width: 0 !important;
+  text-align: left !important;
 }
 .adm-a4-pdf-sheet .adm-a4-id {
   display: flex !important;
@@ -362,6 +363,11 @@
   .adm-a4-head,
   .adm-a4-grid,
   .adm-a4-signs { grid-template-columns: 1fr; }
+  .adm-a4-logo { justify-self: center; }
+  .adm-a4-brand {
+    width: 100%;
+    text-align: center;
+  }
   .adm-a4-photo,
   .adm-a4-id { justify-self: start; }
   .adm-a4-fields th { white-space: normal; }
