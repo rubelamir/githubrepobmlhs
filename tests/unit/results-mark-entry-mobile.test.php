@@ -59,6 +59,12 @@ $check(
     'mobile mark entry keeps sticky Save, hides header Save, pads editable last cards'
 );
 $check(
+    str_contains($results, 'results-csv-panel')
+    && str_contains($results, 'CSV import/export is desktop-only')
+    && str_contains($results, '.results-csv-panel { display: none !important; }'),
+    'mobile mark entry hides the CSV Import / Export panel'
+);
+$check(
     str_contains($results, 'data-label="MCQ"')
     && str_contains($results, 'data-label="মোট"')
     && str_contains($results, 'data-label="গ্রেড"'),

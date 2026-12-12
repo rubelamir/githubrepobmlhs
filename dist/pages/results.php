@@ -231,6 +231,8 @@ $pageStyles = <<<'CSS'
 /* Card layout for phones + coarse touch tablets (incl. landscape phones). */
 @media screen and (max-width: 767px),
 screen and (max-width: 1024px) and (hover: none) and (pointer: coarse) {
+  /* CSV import/export is desktop-only on phones and coarse touch tablets. */
+  .results-csv-panel { display: none !important; }
   .results-mark-sheet {
     max-width: 100%;
     /* Do not clip the sheet itself — overflow here breaks position:sticky Save. */
@@ -928,7 +930,7 @@ include __DIR__ . '/../includes/layout-head.php';
               </div>
             <?php endif; ?>
             <?php if ($selectedSubject && $examId > 0 && $students !== [] && ($seeAll || $isOwnerTeacher)): ?>
-              <div class="card stat-card mb-3 results-filters">
+              <div class="card stat-card mb-3 results-filters results-csv-panel">
                 <div class="card-body d-flex flex-wrap align-items-end justify-content-between gap-3">
                   <div>
                     <h4 class="h6 mb-1">CSV থেকে নম্বর Import / Export</h4>
