@@ -327,7 +327,7 @@ screen and (max-width: 1024px) and (hover: none) and (pointer: coarse) {
     width: auto;
     max-width: none;
     margin: 0 -.75rem .15rem;
-    padding: 0;
+    padding: 0 !important;
     border: 0;
     /* Match the card's top corners (overflow:visible on the card no longer clips these). */
     border-radius: 1rem 1rem 0 0;
@@ -342,7 +342,7 @@ screen and (max-width: 1024px) and (hover: none) and (pointer: coarse) {
     align-items: center;
     gap: .45rem;
     /* Tighter left inset so the roll sits closer to the card edge and the name gets the freed width. */
-    padding: .75rem .55rem .75rem .4rem;
+    padding: .7rem .5rem .7rem .15rem;
     min-width: 0;
   }
   .results-mark-sheet .mark-identity-name { display: block; min-width: 0; flex: 1 1 auto; }

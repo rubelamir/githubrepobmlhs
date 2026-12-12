@@ -32,7 +32,8 @@ $check(
     'student photos stay hidden on desktop/print and show small on mobile cards'
 );
 $check(
-    str_contains($results, 'padding: .75rem .55rem .75rem .4rem')
+    str_contains($results, 'padding: .7rem .5rem .7rem .15rem')
+    && str_contains($results, 'padding: 0 !important')
     && str_contains($results, 'gap: .45rem')
     && str_contains($results, 'Tighter left inset so the roll sits closer'),
     'mobile card header uses a tighter gap before the roll so names have more room'
