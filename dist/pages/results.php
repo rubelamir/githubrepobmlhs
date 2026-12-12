@@ -340,8 +340,9 @@ screen and (max-width: 1024px) and (hover: none) and (pointer: coarse) {
   .results-mark-sheet .mark-identity {
     display: flex;
     align-items: center;
-    gap: .75rem;
-    padding: .9rem 1rem;
+    gap: .45rem;
+    /* Tighter left inset so the roll sits closer to the card edge and the name gets the freed width. */
+    padding: .75rem .55rem .75rem .4rem;
     min-width: 0;
   }
   .results-mark-sheet .mark-identity-name { display: block; min-width: 0; flex: 1 1 auto; }
