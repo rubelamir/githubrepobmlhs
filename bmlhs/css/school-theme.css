@@ -8178,6 +8178,7 @@ html[data-bs-theme="dark"] .school-about-stats {
   .school-ssr-grid {
     grid-template-columns: 1fr;
   }
+}
 /* Dark: search suggestion chips (class/section) used a fixed light fill. */
 html[data-bs-theme="dark"] .school-suggest-chip {
   background: var(--color-surface-alt, var(--color-surface));
