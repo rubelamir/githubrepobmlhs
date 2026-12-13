@@ -3,6 +3,20 @@
 
 RewriteEngine On
 
+# Send public HTTP requests to HTTPS before later [L] rules stop this pass.
+# localhost stays on HTTP for local development. Certificate checks under
+# /.well-known/ stay on HTTP. POST and other writes use 308 so the method
+# and body are kept.
+RewriteCond %{HTTPS} off
+RewriteCond %{HTTP_HOST} !^(localhost|127\.0\.0\.1)(:[0-9]+)?$ [NC]
+RewriteCond %{REQUEST_URI} !^/\.well-known(?:/|$) [NC]
+RewriteCond %{REQUEST_METHOD} !^(GET|HEAD)$ [NC]
+RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [R=308,L]
+RewriteCond %{HTTPS} off
+RewriteCond %{HTTP_HOST} !^(localhost|127\.0\.0\.1)(:[0-9]+)?$ [NC]
+RewriteCond %{REQUEST_URI} !^/\.well-known(?:/|$) [NC]
+RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [R=301,L]
+
 # Admin panel, shared PHP, caches, and tooling stay on their own paths.
 # Internal folders are never served over HTTP.
 RewriteRule ^(shared|android|docs|tests|scripts|src|\.cursor|\.github)(/|$) - [F,L]
