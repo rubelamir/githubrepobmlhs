@@ -245,7 +245,7 @@ function sscCommonTemplatePapers(): array
         sscTemplatePaper('math', 'Mathematics', 'গণিত', 'compulsory', '', 0, 1, 1, 0, ['গণিত', 'mathematics', 'general math']),
         // School policy: classes 6–10 ICT is MCQ-only, full marks 25.
         sscTemplatePaper('ict', 'ICT', 'তথ্যপ্রযুক্তি', 'compulsory', '', 0, 1, 0, 0, ['আইসিটি', 'ict', 'তথ্য ও যোগাযোগ', 'তথ্যপ্রযুক্তি']),
-        sscTemplatePaper('bgs', 'Bangladesh and Global Studies', 'বাংলাদেশ ও বিশ্বপরিচয়', 'compulsory', '', 0, 1, 1, 0, ['বাংলাদেশ ও বিশ্ব', 'bangladesh and global', 'bgs']),
+        sscTemplatePaper('physical_education', 'Physical Education, Health and Sports', 'শারীরিক শিক্ষা, স্বাস্থ্য ও খেলাধুলা', 'compulsory', '', 0, 0, 1, 0, ['শারীরিক শিক্ষা', 'physical education', 'physical edu']),
         sscTemplatePaper('islam', 'Islam and Moral Education', 'ইসলাম শিক্ষা', 'religion', '', 0, 1, 1, 0, ['ইসলাম শিক্ষা', 'islam and moral', 'islamic studies']),
         sscTemplatePaper('hindu', 'Hindu Religion and Moral Education', 'হিন্দু ধর্ম শিক্ষা', 'religion', '', 0, 1, 1, 0, ['হিন্দু ধর্ম', 'hindu religion']),
         sscTemplatePaper('buddhist', 'Buddhist Religion and Moral Education', 'বৌদ্ধ ধর্ম শিক্ষা', 'religion', '', 0, 1, 1, 0, ['বৌদ্ধ ধর্ম', 'buddhist religion']),
@@ -293,8 +293,8 @@ function sscSubjectTemplate(string $groupKey): array
     $common = sscCommonTemplatePapers();
     if ($groupKey === 'junior') {
         return array_merge($common, [
+            sscTemplatePaper('bgs', 'Bangladesh and Global Studies', 'বাংলাদেশ ও বিশ্বপরিচয়', 'compulsory', '', 0, 1, 1, 0, ['বাংলাদেশ ও বিশ্ব', 'bangladesh and global', 'bgs']),
             sscTemplatePaper('general_science', 'General Science', 'সাধারণ বিজ্ঞান', 'compulsory', '', 0, 1, 1, 0, ['সাধারণ বিজ্ঞান', 'general science']),
-            sscTemplatePaper('physical_education', 'Physical Education and Health', 'শারীরিক শিক্ষা ও স্বাস্থ্য', 'compulsory', '', 0, 0, 1, 0, ['শারীরিক শিক্ষা', 'physical education', 'physical edu']),
             sscTemplatePaper('arts_crafts', 'Arts and Crafts', 'চারু ও কারুকলা', 'compulsory', '', 0, 0, 1, 0, ['চারু ও কারু', 'arts and crafts', 'fine arts']),
         ]);
     }
@@ -304,21 +304,29 @@ function sscSubjectTemplate(string $groupKey): array
         // or কৃষি/গার্হস্থ্য (default: Biology compulsory, Higher Math additional).
         // Or sole fourth may be Agriculture/Home Science (then Higher Math leaves the sheet).
         return array_merge($common, [
+            sscTemplatePaper('bgs', 'Bangladesh and Global Studies', 'বাংলাদেশ ও বিশ্বপরিচয়', 'compulsory', '', 0, 1, 1, 0, ['বাংলাদেশ ও বিশ্ব', 'bangladesh and global', 'bgs']),
             sscTemplatePaper('physics', 'Physics', 'পদার্থবিজ্ঞান', 'compulsory', '', 0, 1, 1, 1, ['পদার্থ', 'physics']),
             sscTemplatePaper('chemistry', 'Chemistry', 'রসায়ন', 'compulsory', '', 0, 1, 1, 1, ['রসায়ন', 'chemistry']),
             sscTemplatePaper('biology', 'Biology', 'জীববিজ্ঞান', 'compulsory', '', 0, 1, 1, 1, ['জীববিজ্ঞান', 'biology']),
             sscTemplatePaper('higher_math', 'Higher Mathematics', 'উচ্চতর গণিত', 'optional_fourth', '', 1, 1, 1, 0, ['উচ্চতর গণিত', 'higher mathematics', 'higher math']),
+            sscTemplatePaper('computer', 'Computer Studies', 'কম্পিউটার শিক্ষা', 'optional_fourth', '', 1, 1, 1, 1, ['কম্পিউটার', 'computer studies', 'computer science']),
+            sscTemplatePaper('arts_crafts', 'Arts and Crafts', 'চারু ও কারুকলা', 'optional_fourth', '', 1, 0, 1, 0, ['চারু ও কারু', 'arts and crafts', 'fine arts']),
+            sscTemplatePaper('music', 'Music', 'সঙ্গীত', 'optional_fourth', '', 1, 0, 1, 0, ['সঙ্গীত', 'music']),
         ]);
     }
     if ($groupKey === 'humanities') {
         // Nationwide SSC Humanities: General Science + three social-science papers;
         // one social-science paper is usually চতুর্থ (default: Economics).
         return array_merge($common, [
+            sscTemplatePaper('bgs', 'Bangladesh and Global Studies', 'বাংলাদেশ ও বিশ্বপরিচয়', 'compulsory', '', 0, 1, 1, 0, ['বাংলাদেশ ও বিশ্ব', 'bangladesh and global', 'bgs']),
             sscTemplatePaper('general_science', 'General Science', 'সাধারণ বিজ্ঞান', 'compulsory', '', 0, 1, 1, 0, ['সাধারণ বিজ্ঞান', 'general science']),
             sscTemplatePaper('history', 'History of Bangladesh and World Civilization', 'বাংলাদেশের ইতিহাস ও বিশ্বসভ্যতা', 'compulsory', '', 0, 1, 1, 0, ['ইতিহাস', 'history']),
             sscTemplatePaper('geography', 'Geography and Environment', 'ভূগোল ও পরিবেশ', 'compulsory', '', 0, 1, 1, 0, ['ভূগোল', 'geography']),
             sscTemplatePaper('civics', 'Civics and Citizenship', 'পৌরনীতি ও নাগরিকতা', 'compulsory', '', 0, 1, 1, 0, ['পৌরনীতি', 'civics']),
             sscTemplatePaper('economics', 'Economics', 'অর্থনীতি', 'optional_fourth', '', 1, 1, 1, 0, ['অর্থনীতি', 'economics']),
+            sscTemplatePaper('computer', 'Computer Studies', 'কম্পিউটার শিক্ষা', 'optional_fourth', '', 1, 1, 1, 1, ['কম্পিউটার', 'computer studies', 'computer science']),
+            sscTemplatePaper('arts_crafts', 'Arts and Crafts', 'চারু ও কারুকলা', 'optional_fourth', '', 1, 0, 1, 0, ['চারু ও কারু', 'arts and crafts', 'fine arts']),
+            sscTemplatePaper('music', 'Music', 'সঙ্গীত', 'optional_fourth', '', 1, 0, 1, 0, ['সঙ্গীত', 'music']),
         ]);
     }
     if ($groupKey === 'business') {
@@ -328,6 +336,11 @@ function sscSubjectTemplate(string $groupKey): array
             sscTemplatePaper('accounting', 'Accounting', 'হিসাববিজ্ঞান', 'compulsory', '', 0, 1, 1, 0, ['হিসাববিজ্ঞান', 'accounting']),
             sscTemplatePaper('finance', 'Finance and Banking', 'ফিন্যান্স ও ব্যাংকিং', 'compulsory', '', 0, 1, 1, 0, ['ফিন্যান্স', 'finance', 'ব্যাংকিং', 'banking']),
             sscTemplatePaper('entrepreneurship', 'Business Entrepreneurship', 'ব্যবসায় উদ্যোগ', 'compulsory', '', 0, 1, 1, 0, ['ব্যবসায় উদ্যোগ', 'entrepreneurship', 'business enterprise']),
+            sscTemplatePaper('geography', 'Geography and Environment', 'ভূগোল ও পরিবেশ', 'optional_fourth', '', 1, 1, 1, 0, ['ভূগোল', 'geography']),
+            sscTemplatePaper('bgs', 'Bangladesh and Global Studies', 'বাংলাদেশ ও বিশ্বপরিচয়', 'optional_fourth', '', 1, 1, 1, 0, ['বাংলাদেশ ও বিশ্ব', 'bangladesh and global', 'bgs']),
+            sscTemplatePaper('computer', 'Computer Studies', 'কম্পিউটার শিক্ষা', 'optional_fourth', '', 1, 1, 1, 1, ['কম্পিউটার', 'computer studies', 'computer science']),
+            sscTemplatePaper('arts_crafts', 'Arts and Crafts', 'চারু ও কারুকলা', 'optional_fourth', '', 1, 0, 1, 0, ['চারু ও কারু', 'arts and crafts', 'fine arts']),
+            sscTemplatePaper('music', 'Music', 'সঙ্গীত', 'optional_fourth', '', 1, 0, 1, 0, ['সঙ্গীত', 'music']),
         ]);
     }
 
@@ -355,6 +368,16 @@ function sscSubjectMatchesTemplate(array $subject, array $paper): bool
     }
     // General Mathematics must not swallow Higher Mathematics.
     if (($paper['key'] ?? '') === 'math' && subjectIsHigherMathPaper($subject)) {
+        return false;
+    }
+    if (($paper['key'] ?? '') === 'computer' && subjectIsInformationTechnologyPaper($subject)) {
+        return false;
+    }
+    if (
+        ($paper['key'] ?? '') === 'ict'
+        && function_exists('subjectIsComputerStudiesPaper')
+        && subjectIsComputerStudiesPaper($subject)
+    ) {
         return false;
     }
     foreach ($paper['match'] as $needle) {
@@ -444,7 +467,7 @@ function sscCurriculumStatus(array $subjects, string $groupKey): array
  * @param array<int, array<string, int>> $choiceMap
  * @return array{students: int, groups: int, pending: int, complete: int, percent: int}
  */
-function sscElectiveCompleteness(array $students, array $groups, array $choiceMap): array
+function sscElectiveCompleteness(array $students, array $groups, array $choiceMap, array $subjects = []): array
 {
     $requiredGroups = [];
     foreach ($groups as $group => $groupSubjects) {
@@ -456,7 +479,8 @@ function sscElectiveCompleteness(array $students, array $groups, array $choiceMa
     }
     $studentCount = count($students);
     $groupCount = count($requiredGroups);
-    if ($studentCount === 0 || $groupCount === 0) {
+    $businessStream = secondaryRosterStream($subjects) === 'business';
+    if ($studentCount === 0 || ($groupCount === 0 && !$businessStream)) {
         return [
             'students' => $studentCount,
             'groups' => $groupCount,
@@ -480,12 +504,13 @@ function sscElectiveCompleteness(array $students, array $groups, array $choiceMa
                 $missing++;
             }
         }
+        $missing += sscStudentSecondaryChoicePending($groups, $subjects ?? [], $choiceMap[$studentId] ?? []);
         $pending += $missing;
         if ($missing === 0) {
             $completeStudents++;
         }
     }
-    $totalSlots = $studentCount * $groupCount;
+    $totalSlots = $businessStream ? $studentCount : $studentCount * $groupCount;
     $filled = $totalSlots - $pending;
 
     return [
@@ -507,19 +532,63 @@ function sscElectiveCompleteness(array $students, array $groups, array $choiceMa
  */
 function sscRequiredChoiceGroups(array $groups, array $subjects): array
 {
-    if (!isScienceBiologyHigherMathFourthPair(fourthSubjectCandidates($subjects))) {
+    $stream = secondaryRosterStream($subjects);
+    if ($stream === '') {
         return $groups;
     }
     $required = [];
     foreach ($groups as $name => $groupSubjects) {
-        $first = $groupSubjects[0] ?? null;
-        if (is_array($first) && (subjectIsAgriculturePaper($first) || subjectIsHomeSciencePaper($first))) {
+        if (subjectChoiceGroup((string) $name) === fourthSubjectChoiceGroupName()) {
+            $required[$name] = $groupSubjects;
+            continue;
+        }
+        if ($stream === 'science' || $stream === 'humanities') {
+            continue;
+        }
+        if ($stream === 'business') {
             continue;
         }
         $required[$name] = $groupSubjects;
     }
 
     return $required;
+}
+
+/**
+ * A class 9/10 student is complete when the stream's single additional choice is settled.
+ * Science and humanities have a default additional paper. Business needs one explicit additional paper.
+ *
+ * @param array<string, list<array<string, mixed>>> $groups
+ * @param list<array<string, mixed>> $subjects
+ * @param array<string, int> $studentChoices
+ */
+function sscStudentSecondaryChoicePending(array $groups, array $subjects, array $studentChoices): int
+{
+    $stream = secondaryRosterStream($subjects);
+    if ($stream !== 'business') {
+        return 0;
+    }
+    $fourth = (int) ($studentChoices[fourthSubjectChoiceGroupName()] ?? 0);
+    foreach ($groups as $name => $groupSubjects) {
+        $chosen = (int) ($studentChoices[$name] ?? 0);
+        if ($chosen < 1) {
+            continue;
+        }
+        foreach ($groupSubjects as $subject) {
+            if ((int) ($subject['id'] ?? 0) === $chosen && subjectIsSecondaryAdditionalPaper($subject, $subjects)) {
+                return 0;
+            }
+        }
+    }
+    if ($fourth > 0) {
+        foreach ($subjects as $subject) {
+            if ((int) ($subject['id'] ?? 0) === $fourth && subjectIsSecondaryAdditionalPaper($subject, $subjects)) {
+                return 0;
+            }
+        }
+    }
+
+    return 1;
 }
 
 /**
@@ -561,7 +630,7 @@ function sscClassDeterminationCompletenessReport(
             array_map(static fn (array $student): int => (int) ($student['id'] ?? 0), $students),
             $sessionYear
         );
-        $completeness = sscElectiveCompleteness($students, sscRequiredChoiceGroups($groups, $subjects), $choiceMap);
+        $completeness = sscElectiveCompleteness($students, sscRequiredChoiceGroups($groups, $subjects), $choiceMap, $subjects);
         $label = trim((string) ($section['section_name_ban'] ?? ''));
         if ($label === '') {
             $label = trim((string) ($section['section_name'] ?? ''));
@@ -590,16 +659,19 @@ function sscNationwideRulesGuide(string $templateKey): string
         return '৬ষ্ঠ–৮ম (সারা দেশ): আবশ্যিক বিষয় একই থাকে; ধর্ম শিক্ষার্থীর ধর্ম অনুযায়ী। কৃষি শিক্ষা ও গার্হস্থ্য বিজ্ঞানের মধ্যে সাধারণত একটিই নেওয়া হয়—সেটি এখানে পছন্দ হিসেবে বসাতে হয়।';
     }
     if ($templateKey === 'science') {
-        return 'নবম–দশম বিজ্ঞান (সারা দেশ): পদার্থ ও রসায়ন আবশ্যিক। '
-            . 'জীববিজ্ঞান আবশ্যিক হলে অতিরিক্ত: উচ্চতর গণিত অথবা কৃষি/গার্হস্থ্য; '
-            . 'উচ্চতর গণিত আবশ্যিক হলে অতিরিক্ত: জীববিজ্ঞান অথবা কৃষি/গার্হস্থ্য '
-            . '(ডিফল্ট: জীববিজ্ঞান আবশ্যিক + উচ্চতর গণিত অতিরিক্ত)। চতুর্থ একটিই।';
+        return 'নবম–দশম বিজ্ঞান: জীববিজ্ঞান অথবা উচ্চতর গণিত আবশ্যিক। '
+            . 'অতিরিক্ত একটিই: অন্যটি, কম্পিউটার শিক্ষা, কৃষি, গার্হস্থ্য, চারু ও কারুকলা, অথবা সঙ্গীত। '
+            . 'আবশ্যিক হিসেবে নেওয়া জীববিজ্ঞান বা উচ্চতর গণিত অতিরিক্ত হয় না। '
+            . 'ডিফল্ট: জীববিজ্ঞান আবশ্যিক, উচ্চতর গণিত অতিরিক্ত।';
     }
     if ($templateKey === 'humanities') {
-        return 'নবম–দশম মানবিক (সারা দেশ): ইতিহাস, ভূগোল, পৌরনীতি ও অর্থনীতি সব থাকে; শিক্ষার্থীপ্রতি একটি চতুর্থ হিসেবে এখানে বেছে নিন (ডিফল্ট টেমপ্লেট: অর্থনীতি)। কৃষি/গার্হস্থ্য আলাদা পছন্দ।';
+        return 'নবম–দশম মানবিক: ইতিহাস ও ভূগোল আবশ্যিক। পৌরনীতি অথবা অর্থনীতি গ্রুপ বিষয়। '
+            . 'অতিরিক্ত একটিই: অন্য গ্রুপ বিষয়, চারু ও কারুকলা, কম্পিউটার শিক্ষা, কৃষি, গার্হস্থ্য, অথবা সঙ্গীত। '
+            . 'গ্রুপ বিষয় অতিরিক্ত হয় না। ডিফল্ট: পৌরনীতি গ্রুপ, অর্থনীতি অতিরিক্ত।';
     }
     if ($templateKey === 'business') {
-        return 'নবম–দশম ব্যবসায় শিক্ষা (সারা দেশ): হিসাববিজ্ঞান, ফিন্যান্স ও ব্যাংকিং, ব্যবসায় উদ্যোগ আবশ্যিক; চতুর্থ হিসেবে সাধারণত কৃষি বা গার্হস্থ্য—শিক্ষার্থীপ্রতি একটি।';
+        return 'নবম–দশম ব্যবসায় শিক্ষা: সাধারণ বিজ্ঞান, ব্যবসায় উদ্যোগ, হিসাববিজ্ঞান ও ফিন্যান্স আবশ্যিক। '
+            . 'অতিরিক্ত একটিই: ভূগোল, বাংলাদেশ ও বিশ্বপরিচয়, কম্পিউটার শিক্ষা, কৃষি, গার্হস্থ্য, চারু ও কারুকলা, অথবা সঙ্গীত।';
     }
 
     return 'বাংলাদেশের মাধ্যমিক নিয়ম: ধর্ম বিষয় ধর্ম অনুযায়ী; কৃষি ও গার্হস্থ্য একে অপরের বিকল্প (একজন একটি); চতুর্থ বিষয় GPA-তে বোনাস (পয়েন্ট − ২.০০)।';

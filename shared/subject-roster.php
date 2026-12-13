@@ -154,6 +154,152 @@ function subjectIsEconomicsPaper(array $subject): bool
     return str_contains($name, 'অর্থনীতি') || str_contains($name, 'economics');
 }
 
+function subjectIsComputerStudiesPaper(array $subject): bool
+{
+    if (subjectIsInformationTechnologyPaper($subject)) {
+        return false;
+    }
+    $name = subjectNameHaystack($subject);
+
+    return str_contains($name, 'কম্পিউটার')
+        || str_contains($name, 'computer studies')
+        || str_contains($name, 'computer science');
+}
+
+function subjectIsArtsCraftsPaper(array $subject): bool
+{
+    $name = subjectNameHaystack($subject);
+
+    return str_contains($name, 'চারু')
+        || str_contains($name, 'কারুকলা')
+        || str_contains($name, 'arts and crafts')
+        || str_contains($name, 'fine arts');
+}
+
+function subjectIsMusicPaper(array $subject): bool
+{
+    $name = subjectNameHaystack($subject);
+
+    return str_contains($name, 'সঙ্গীত') || str_contains($name, 'music');
+}
+
+function subjectIsBangladeshGlobalStudiesPaper(array $subject): bool
+{
+    $name = subjectNameHaystack($subject);
+
+    return str_contains($name, 'বাংলাদেশ ও বিশ্ব')
+        || str_contains($name, 'bangladesh and global')
+        || preg_match('/\bbgs\b/u', $name) === 1;
+}
+
+function subjectIsAccountingPaper(array $subject): bool
+{
+    $name = subjectNameHaystack($subject);
+
+    return str_contains($name, 'হিসাব') || str_contains($name, 'accounting');
+}
+
+function subjectIsFinancePaper(array $subject): bool
+{
+    $name = subjectNameHaystack($subject);
+
+    return str_contains($name, 'ফিন্যান্স')
+        || str_contains($name, 'ব্যাংকিং')
+        || str_contains($name, 'finance')
+        || str_contains($name, 'banking');
+}
+
+function subjectIsEntrepreneurshipPaper(array $subject): bool
+{
+    $name = subjectNameHaystack($subject);
+
+    return str_contains($name, 'উদ্যোগ')
+        || str_contains($name, 'entrepreneur')
+        || str_contains($name, 'business enterprise');
+}
+
+/** Reserved choice group for a class 9/10 additional paper that is not কৃষি/গার্হস্থ্য. */
+function secondaryAdditionalChoiceGroupName(): string
+{
+    return 'অতিরিক্ত বিষয়';
+}
+
+/**
+ * Class 9/10 stream inferred from the section roster.
+ *
+ * @param list<array<string, mixed>> $subjects
+ */
+function secondaryRosterStream(array $subjects): string
+{
+    $hasBio = false;
+    $hasHm = false;
+    $hasHistory = false;
+    $hasCivics = false;
+    $hasEconomics = false;
+    $hasBusiness = false;
+    foreach ($subjects as $subject) {
+        if (!is_array($subject)) {
+            continue;
+        }
+        $hasBio = $hasBio || subjectIsBiologyPaper($subject);
+        $hasHm = $hasHm || subjectIsHigherMathPaper($subject);
+        $hasHistory = $hasHistory || subjectIsHistoryPaper($subject);
+        $hasCivics = $hasCivics || subjectIsCivicsPaper($subject);
+        $hasEconomics = $hasEconomics || subjectIsEconomicsPaper($subject);
+        $hasBusiness = $hasBusiness
+            || subjectIsAccountingPaper($subject)
+            || subjectIsFinancePaper($subject)
+            || subjectIsEntrepreneurshipPaper($subject);
+    }
+    if ($hasBio && $hasHm) {
+        return 'science';
+    }
+    if ($hasHistory && $hasCivics && $hasEconomics) {
+        return 'humanities';
+    }
+    if ($hasBusiness) {
+        return 'business';
+    }
+
+    return '';
+}
+
+function subjectIsSharedAdditionalPaper(array $subject): bool
+{
+    return subjectIsComputerStudiesPaper($subject)
+        || subjectIsArtsCraftsPaper($subject)
+        || subjectIsMusicPaper($subject)
+        || subjectIsAgriculturePaper($subject)
+        || subjectIsHomeSciencePaper($subject);
+}
+
+/**
+ * Papers the class 9/10 sheet offers as the single additional subject.
+ *
+ * @param list<array<string, mixed>> $subjects
+ */
+function subjectIsSecondaryAdditionalPaper(array $subject, array $subjects): bool
+{
+    $stream = secondaryRosterStream($subjects);
+    if ($stream === 'science') {
+        return subjectIsBiologyPaper($subject)
+            || subjectIsHigherMathPaper($subject)
+            || subjectIsSharedAdditionalPaper($subject);
+    }
+    if ($stream === 'humanities') {
+        return subjectIsCivicsPaper($subject)
+            || subjectIsEconomicsPaper($subject)
+            || subjectIsSharedAdditionalPaper($subject);
+    }
+    if ($stream === 'business') {
+        return subjectIsGeographyPaper($subject)
+            || subjectIsBangladeshGlobalStudiesPaper($subject)
+            || subjectIsSharedAdditionalPaper($subject);
+    }
+
+    return false;
+}
+
 /** Reserved student_subject_choices.choice_group for per-student চতুর্থ বিষয় (not a roster filter). */
 function fourthSubjectChoiceGroupName(): string
 {
@@ -186,10 +332,14 @@ function subjectCanBeFourthPaper(array $subject): bool
     if (
         subjectIsBiologyPaper($subject)
         || subjectIsHigherMathPaper($subject)
-        || subjectIsHistoryPaper($subject)
-        || subjectIsGeographyPaper($subject)
         || subjectIsCivicsPaper($subject)
         || subjectIsEconomicsPaper($subject)
+        || subjectIsComputerStudiesPaper($subject)
+        || subjectIsArtsCraftsPaper($subject)
+        || subjectIsMusicPaper($subject)
+        || subjectIsGeographyPaper($subject)
+        || subjectIsBangladeshGlobalStudiesPaper($subject)
+        || subjectIsHistoryPaper($subject)
     ) {
         return true;
     }
@@ -203,14 +353,43 @@ function subjectCanBeFourthPaper(array $subject): bool
  */
 function fourthSubjectCandidates(array $subjects): array
 {
+    $stream = secondaryRosterStream($subjects);
     $candidates = [];
     foreach ($subjects as $subject) {
-        if (is_array($subject) && subjectCanBeFourthPaper($subject)) {
-            $candidates[] = $subject;
+        if (!is_array($subject) || !subjectCanBeFourthPaper($subject)) {
+            continue;
         }
+        if ($stream === 'science' && !(
+            subjectIsBiologyPaper($subject)
+            || subjectIsHigherMathPaper($subject)
+            || subjectIsComputerStudiesPaper($subject)
+            || subjectIsArtsCraftsPaper($subject)
+            || subjectIsMusicPaper($subject)
+        )) {
+            continue;
+        }
+        if ($stream === 'humanities' && !(
+            subjectIsCivicsPaper($subject)
+            || subjectIsEconomicsPaper($subject)
+            || subjectIsComputerStudiesPaper($subject)
+            || subjectIsArtsCraftsPaper($subject)
+            || subjectIsMusicPaper($subject)
+        )) {
+            continue;
+        }
+        if ($stream === 'business' && !(
+            subjectIsGeographyPaper($subject)
+            || subjectIsBangladeshGlobalStudiesPaper($subject)
+            || subjectIsComputerStudiesPaper($subject)
+            || subjectIsArtsCraftsPaper($subject)
+            || subjectIsMusicPaper($subject)
+        )) {
+            continue;
+        }
+        $candidates[] = $subject;
     }
 
-    return count($candidates) >= 2 ? $candidates : [];
+    return count($candidates) >= 2 || ($stream === 'business' && $candidates !== []) ? $candidates : [];
 }
 
 /**
@@ -220,9 +399,6 @@ function fourthSubjectCandidates(array $subjects): array
  */
 function isScienceBiologyHigherMathFourthPair(array $candidates): bool
 {
-    if (count($candidates) !== 2) {
-        return false;
-    }
     $hasBio = false;
     $hasHm = false;
     foreach ($candidates as $subject) {
@@ -233,6 +409,12 @@ function isScienceBiologyHigherMathFourthPair(array $candidates): bool
             $hasBio = true;
         } elseif (subjectIsHigherMathPaper($subject)) {
             $hasHm = true;
+        } elseif (
+            subjectIsComputerStudiesPaper($subject)
+            || subjectIsArtsCraftsPaper($subject)
+            || subjectIsMusicPaper($subject)
+        ) {
+            continue;
         } else {
             return false;
         }
@@ -291,6 +473,32 @@ function choiceMapHasExclusiveOptionalElective(array $choiceMap): bool
 }
 
 /**
+ * @param list<array<string, mixed>> $subjects
+ */
+function fourthPickIsStreamSignal(array $subjects, int $subjectId): bool
+{
+    if ($subjectId < 1) {
+        return false;
+    }
+    $stream = secondaryRosterStream($subjects);
+    foreach ($subjects as $subject) {
+        if (!is_array($subject) || (int) ($subject['id'] ?? 0) !== $subjectId) {
+            continue;
+        }
+        if ($stream === 'science') {
+            return subjectIsBiologyPaper($subject) || subjectIsHigherMathPaper($subject);
+        }
+        if ($stream === 'humanities') {
+            return subjectIsCivicsPaper($subject) || subjectIsEconomicsPaper($subject);
+        }
+
+        return false;
+    }
+
+    return false;
+}
+
+/**
  * Curriculum papers that can leave the sheet when কৃষি/গার্হস্থ্য is the sole fourth.
  * Science: Biology or Higher Math (which one depends on the আবশ্যিক pick).
  * Humanities: Economics.
@@ -321,22 +529,109 @@ function subjectDisplacedByExclusiveElectiveFourth(array $subject, array $choice
     if (!choiceMapHasExclusiveOptionalElective($choiceMap)) {
         return false;
     }
-    if (subjectIsEconomicsPaper($subject)) {
-        return true;
-    }
     $fourthPick = (int) ($choiceMap[fourthSubjectChoiceGroupName()] ?? 0);
     $id = (int) ($subject['id'] ?? 0);
+    if (subjectIsEconomicsPaper($subject)) {
+        // Empty fourth signal means Civics is the group subject, so Economics leaves.
+        // A Civics fourth signal means Economics is the group subject and stays.
+        return $fourthPick < 1;
+    }
+    if (subjectIsCivicsPaper($subject)) {
+        // Civics leaves only when it is the group-signal and another paper is the additional subject.
+        return $fourthPick === $id;
+    }
     if ($id < 1) {
         return false;
     }
     if (subjectIsBiologyPaper($subject)) {
-        // Biology was the অতিরিক্ত candidate → HM is আবশ্যিক; agri replaces Biology.
+        // Biology was the অতিরিক্ত candidate → HM is আবশ্যিক; the other additional replaces Biology.
         return $fourthPick === $id;
     }
     if (subjectIsHigherMathPaper($subject)) {
         // Default Bio আবশ্যিক, or HM was the অতিরিক্ত candidate → HM leaves.
         // Stays only when fourth pick points at another paper (Biology).
         return $fourthPick < 1 || $fourthPick === $id;
+    }
+
+    return false;
+}
+
+/**
+ * @param array<string, int> $choiceMap
+ */
+function subjectChoiceMapFourthIsCivics(array $choiceMap, int $fourthPick): bool
+{
+    return $fourthPick > 0 && (int) ($choiceMap[fourthSubjectChoiceGroupName()] ?? 0) === $fourthPick;
+}
+
+/**
+ * Civics displacement needs the roster id. The choice map stores that id when Civics is the signal.
+ *
+ * @param array<string, int> $choiceMap
+ * @param array<string, mixed> $subject
+ */
+function subjectChoicePointsAt(array $choiceMap, array $subject, string $kind): bool
+{
+    $fourthPick = (int) ($choiceMap[fourthSubjectChoiceGroupName()] ?? 0);
+    if ($fourthPick < 1) {
+        return false;
+    }
+    if ($kind === 'civics' && subjectIsCivicsPaper($subject)) {
+        return $fourthPick === (int) ($subject['id'] ?? 0);
+    }
+
+    return false;
+}
+
+/**
+ * Additional papers stay off the sheet unless they are this student's single additional subject.
+ *
+ * @param list<array<string, mixed>> $subjects
+ * @param array<string, int> $choiceMap
+ */
+function subjectLeavesSecondarySheet(array $subject, array $subjects, array $choiceMap): bool
+{
+    if (subjectDisplacedByExclusiveElectiveFourth($subject, $choiceMap)) {
+        return true;
+    }
+    $stream = secondaryRosterStream($subjects);
+    if ($stream === '') {
+        return false;
+    }
+    $id = (int) ($subject['id'] ?? 0);
+    $fourthId = resolveEffectiveFourthSubjectId($subjects, $choiceMap);
+    if ($stream === 'humanities' && subjectIsCivicsPaper($subject)) {
+        $fourthPick = (int) ($choiceMap[fourthSubjectChoiceGroupName()] ?? 0);
+        $economicsIsGroup = $fourthPick > 0 && subjectIdIsCivics($subjects, $fourthPick);
+        if ($economicsIsGroup && $fourthId !== $id) {
+            return true;
+        }
+    }
+    if ($stream === 'business' && (
+        subjectIsGeographyPaper($subject) || subjectIsBangladeshGlobalStudiesPaper($subject)
+    )) {
+        return $fourthId !== $id;
+    }
+    if (
+        subjectIsComputerStudiesPaper($subject)
+        || subjectIsArtsCraftsPaper($subject)
+        || subjectIsMusicPaper($subject)
+    ) {
+        return $fourthId !== $id;
+    }
+
+    return false;
+}
+
+/**
+ * @param list<array<string, mixed>> $subjects
+ */
+function subjectIdIsCivics(array $subjects, int $subjectId): bool
+{
+    foreach ($subjects as $subject) {
+        if (is_array($subject) && (int) ($subject['id'] ?? 0) === $subjectId) {
+            return subjectIsCivicsPaper($subject);
+        }
     }
 
     return false;
@@ -370,6 +665,14 @@ function isScienceBiologyOrHigherMathSubjectId(array $subjects, int $subjectId):
 function resolveStudentFourthSubjectId(array $subjects, array $choiceMap): ?int
 {
     $fourthGroup = fourthSubjectChoiceGroupName();
+    $additionalId = (int) ($choiceMap[secondaryAdditionalChoiceGroupName()] ?? 0);
+    if ($additionalId > 0) {
+        foreach ($subjects as $subject) {
+            if (is_array($subject) && (int) ($subject['id'] ?? 0) === $additionalId) {
+                return $additionalId;
+            }
+        }
+    }
     foreach ($subjects as $subject) {
         if (!is_array($subject)) {
             continue;
@@ -379,7 +682,10 @@ function resolveStudentFourthSubjectId(array $subjects, array $choiceMap): ?int
             continue;
         }
         $id = (int) ($subject['id'] ?? 0);
-        if ($id > 0 && (int) ($choiceMap[$group] ?? 0) === $id && (int) ($subject['is_optional'] ?? 0) === 1) {
+        $chosenHere = $id > 0 && (int) ($choiceMap[$group] ?? 0) === $id;
+        $countsAsFourth = (int) ($subject['is_optional'] ?? 0) === 1
+            || $group === secondaryAdditionalChoiceGroupName();
+        if ($chosenHere && $countsAsFourth) {
             return $id;
         }
     }
@@ -466,7 +772,7 @@ function studentFourthPickConflictsWithElective(array $subjects, array $choiceMa
     if ($fourthPick < 1 || !choiceMapHasExclusiveOptionalElective($choiceMap)) {
         return false;
     }
-    if (isScienceBiologyOrHigherMathSubjectId($subjects, $fourthPick)) {
+    if (fourthPickIsStreamSignal($subjects, $fourthPick)) {
         return false;
     }
 
@@ -729,15 +1035,20 @@ function subjectAppliesToStudent(
     string $studentReligion,
     ?int $chosenSubjectId,
     ?int $subjectId = null,
-    ?array $choiceMap = null
+    ?array $choiceMap = null,
+    ?array $rosterSubjects = null
 ): bool {
     $id = $subjectId ?? (int) ($subject['id'] ?? 0);
     $audience = subjectAudienceReligion($subject['audience_religion'] ?? '');
     if ($audience !== '' && strcasecmp($audience, trim($studentReligion)) !== 0) {
         return false;
     }
+    if ($choiceMap !== null && $rosterSubjects !== null && subjectLeavesSecondarySheet($subject, $rosterSubjects, $choiceMap)) {
+        return false;
+    }
     if (
         $choiceMap !== null
+        && $rosterSubjects === null
         && subjectDisplacedByExclusiveElectiveFourth($subject, $choiceMap)
     ) {
         // কৃষি/গার্হস্থ্য fills অতিরিক্ত — drop the displaced science/humanities alternate.

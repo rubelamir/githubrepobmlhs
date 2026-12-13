@@ -1244,6 +1244,13 @@ function studentsTakingSubject(PDO $db, array $students, array $subject, string 
     $studentIds = array_map(static fn (array $student): int => (int) ($student['id'] ?? 0), $students);
     // Always load choices: Higher Math / Economics leave the sheet when কৃষি/গার্হস্থ্য is chosen.
     $choices = $studentIds === [] ? [] : studentSubjectChoiceMap($db, $studentIds, $sessionYear);
+    $classId = (int) ($subject['class_id'] ?? 0);
+    $sectionId = (int) ($subject['section_id'] ?? 0);
+    if ($classId < 1 && $students !== []) {
+        $classId = (int) ($students[0]['cls'] ?? 0);
+        $sectionId = (int) ($students[0]['sections'] ?? $sectionId);
+    }
+    $rosterSubjects = classSubjects($db, $classId, $sectionId);
     $matched = [];
     foreach ($students as $student) {
         $studentId = (int) ($student['id'] ?? 0);
@@ -1254,7 +1261,8 @@ function studentsTakingSubject(PDO $db, array $students, array $subject, string 
             (string) ($student['religion'] ?? ''),
             $chosen === null ? null : (int) $chosen,
             null,
-            $choiceMap
+            $choiceMap,
+            $rosterSubjects
         )) {
             $matched[] = $student;
         }
@@ -1350,7 +1358,8 @@ function studentResultRows(PDO $db, string $roll, int $classId, int $sectionId, 
                 (string) ($student['religion'] ?? ''),
                 $chosen === null ? null : (int) $chosen,
                 null,
-                $choices
+                $choices,
+                $subjects
             )) {
                 continue;
             }
