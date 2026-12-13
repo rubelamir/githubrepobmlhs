@@ -101,7 +101,9 @@ function buildTabulationSheetRows(array $students, array $subjects, array $marks
                 $resolved,
                 (string) ($student['religion'] ?? ''),
                 $picked,
-                $subjectId
+                $subjectId,
+                $choiceInts,
+                $resolvedSubjects
             );
             $curriculumOptional = (int) ($subject['optional_by_section'][$subjectSourceSectionId] ?? $subject['is_optional'] ?? 0) === 1;
             $resolved['is_optional'] = $curriculumOptional ? 1 : 0;

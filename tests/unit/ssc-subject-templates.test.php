@@ -185,10 +185,33 @@ $check(
     'science completeness does not require agriculture or home science'
 );
 $check(
-    str_contains(sscNationwideRulesGuide('science'), 'জীববিজ্ঞান আবশ্যিক')
-    && str_contains(sscNationwideRulesGuide('science'), 'উচ্চতর গণিত অথবা কৃষি')
-    && str_contains(sscNationwideRulesGuide('science'), 'জীববিজ্ঞান অথবা কৃষি'),
-    'science nationwide guide allows HM or agri/home as additional'
+    str_contains(sscNationwideRulesGuide('science'), 'জীববিজ্ঞান অথবা উচ্চতর গণিত আবশ্যিক')
+    && str_contains(sscNationwideRulesGuide('science'), 'কম্পিউটার শিক্ষা')
+    && str_contains(sscNationwideRulesGuide('science'), 'চারু ও কারুকলা'),
+    'science guide lists the class 9/10 additional subjects'
+);
+$scienceKeys = array_map(static fn (array $paper): string => $paper['key'], sscSubjectTemplate('science'));
+$humanitiesKeys = array_map(static fn (array $paper): string => $paper['key'], sscSubjectTemplate('humanities'));
+$businessKeys = array_map(static fn (array $paper): string => $paper['key'], sscSubjectTemplate('business'));
+$check(
+    in_array('computer', $scienceKeys, true)
+    && in_array('arts_crafts', $scienceKeys, true)
+    && in_array('music', $scienceKeys, true)
+    && in_array('physical_education', $scienceKeys, true),
+    'science template includes the PDF additional papers and physical education'
+);
+$check(
+    in_array('computer', $humanitiesKeys, true) && in_array('music', $humanitiesKeys, true),
+    'humanities template includes computer studies and music'
+);
+$check(
+    in_array('geography', $businessKeys, true) && in_array('bgs', $businessKeys, true),
+    'business template offers geography and Bangladesh studies as additional papers'
+);
+$check(
+    subjectIsComputerStudiesPaper(['subject_name_ban' => 'কম্পিউটার শিক্ষা', 'subject_name' => 'Computer Studies'])
+    && !subjectIsComputerStudiesPaper(['subject_name_ban' => 'তথ্যপ্রযুক্তি', 'subject_name' => 'ICT']),
+    'computer studies stays separate from compulsory ICT'
 );
 $check(str_contains(sscNationwideRulesGuide('junior'), '৬ষ্ঠ–৮ম'), 'junior nationwide guide names classes 6-8');
 

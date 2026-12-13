@@ -93,6 +93,25 @@ $sectionHasScienceBioHmPair = isScienceBiologyHigherMathFourthPair($fourthCandid
 if ($fourthCandidates !== []) {
     $groups[fourthSubjectChoiceGroupName()] = $fourthCandidates;
 }
+$choiceStream = secondaryRosterStream($subjects);
+$additionalGroupSubjects = [];
+foreach ($subjects as $subject) {
+    if (!is_array($subject)) {
+        continue;
+    }
+    $sharedAdditional = subjectIsComputerStudiesPaper($subject)
+        || subjectIsArtsCraftsPaper($subject)
+        || subjectIsMusicPaper($subject);
+    $businessAdditional = $choiceStream === 'business' && (
+        subjectIsGeographyPaper($subject) || subjectIsBangladeshGlobalStudiesPaper($subject)
+    );
+    if ($sharedAdditional || $businessAdditional) {
+        $additionalGroupSubjects[] = $subject;
+    }
+}
+if ($choiceStream !== '' && $additionalGroupSubjects !== []) {
+    $groups[secondaryAdditionalChoiceGroupName()] = $additionalGroupSubjects;
+}
 $curriculum = $templateKey !== '' ? sscCurriculumStatus($subjects, $templateKey) : null;
 $students = ($classId > 0 && $filterNotice === '')
     ? classSectionStudents($db, $classId, $sectionId, $sessionYear)
@@ -102,7 +121,7 @@ $choiceMap = studentSubjectChoiceMap(
     array_map(static fn (array $student): int => (int) $student['id'], $students),
     $sessionYear
 );
-$completeness = sscElectiveCompleteness($students, sscRequiredChoiceGroups($groups, $subjects), $choiceMap);
+$completeness = sscElectiveCompleteness($students, sscRequiredChoiceGroups($groups, $subjects), $choiceMap, $subjects);
 $rulesGuide = $templateKey !== '' ? sscNationwideRulesGuide($templateKey) : sscNationwideRulesGuide('');
 $conflictCount = 0;
 $missingReligion = 0;
@@ -212,6 +231,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         $incomplete++;
                     }
                 }
+                $incomplete += sscStudentSecondaryChoicePending($groups, $subjects, []);
                 continue;
             }
             $pendingByGroup = [];
@@ -228,10 +248,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $fourthPick = (int) ($pendingByGroup[$fourthGroupName] ?? 0);
             // চতুর্থ একটিই। বিজ্ঞানে Bio/HM পছন্দ কৃষি/গার্হস্থ্যের সাথে রাখা যায়—
             // সেটি বলে কোনটি আবশ্যিক; কৃষি/গার্হস্থ্যই অতিরিক্ত। অন্য চতুর্থ পছন্দ সরবে।
-            if ($electivePick > 0 && $fourthPick > 0 && !isScienceBiologyOrHigherMathSubjectId($subjects, $fourthPick)) {
+            if ($electivePick > 0 && $fourthPick > 0 && !fourthPickIsStreamSignal($subjects, $fourthPick)) {
                 $fourthConflicts++;
                 $pendingByGroup[$fourthGroupName] = 0;
             }
+            $incomplete += sscStudentSecondaryChoicePending($groups, $subjects, $pendingByGroup);
             foreach ($groupNames as $group) {
                 $subjectId = (int) ($pendingByGroup[$group] ?? 0);
                 $isFourth = $group === $fourthGroupName;
@@ -524,28 +545,37 @@ function scienceBoardIds(board) {
     hm: board.dataset.hmId || '',
     fourth: board.dataset.fourthGroup || '',
     elective: board.dataset.electiveGroup || '',
+    additional: board.dataset.additionalGroup || '',
   };
 }
 
 function scienceRowState(row, ids) {
   const fourth = row.querySelector('input[data-choice-group="' + ids.fourth + '"]');
   const elective = ids.elective ? row.querySelector('input[data-choice-group="' + ids.elective + '"]') : null;
+  const additional = ids.additional ? row.querySelector('input[data-choice-group="' + ids.additional + '"]') : null;
   const fourthValue = fourth instanceof HTMLInputElement ? fourth.value : '';
   const electiveValue = elective instanceof HTMLInputElement ? elective.value : '';
+  const additionalValue = additional instanceof HTMLInputElement ? additional.value : '';
   const core = fourthValue === ids.bio ? 'hm' : 'bio';
   let extra = core === 'hm' ? 'bio' : 'hm';
-  if (electiveValue !== '') extra = electiveValue;
+  if (additionalValue !== '') extra = additionalValue;
+  else if (electiveValue !== '') extra = electiveValue;
   else if (fourthValue === ids.bio) extra = 'bio';
   else if (fourthValue === ids.hm) extra = 'hm';
-  return { core, extra, fourth, elective };
+  return { core, extra, fourth, elective, additional };
 }
 
 function writeScienceRow(row, ids, core, extra) {
   const state = scienceRowState(row, ids);
   if (!(state.fourth instanceof HTMLInputElement)) return;
   const extraIsScience = extra === 'bio' || extra === 'hm' || extra === ids.bio || extra === ids.hm;
+  const extraIsElective = state.elective instanceof HTMLInputElement
+    && !!row.querySelector('[data-extra-agri="1"][data-extra-id="' + String(extra) + '"]');
+  if (state.additional instanceof HTMLInputElement) {
+    state.additional.value = extraIsScience || extraIsElective ? '' : String(extra);
+  }
   if (state.elective instanceof HTMLInputElement) {
-    state.elective.value = extraIsScience ? '' : String(extra);
+    state.elective.value = extraIsScience || !extraIsElective ? '' : String(extra);
   }
   if (extraIsScience) {
     const extraCore = extra === 'bio' || extra === ids.bio ? 'bio' : 'hm';
@@ -676,6 +706,140 @@ document.addEventListener('click', (event) => {
   paintChoiceGroup(fill.dataset.fillGroup);
 });
 
+function humanitiesBoardIds(board) {
+  return {
+    civics: board.dataset.civicsId || '',
+    economics: board.dataset.economicsId || '',
+    fourth: board.dataset.fourthGroup || '',
+    elective: board.dataset.electiveGroup || '',
+    additional: board.dataset.additionalGroup || '',
+  };
+}
+
+function paintHumanitiesBoard(board) {
+  if (!(board instanceof HTMLElement)) return;
+  const ids = humanitiesBoardIds(board);
+  board.querySelectorAll('[data-humanities-choice]').forEach((row) => {
+    if (!(row instanceof HTMLElement)) return;
+    const fourth = row.querySelector('input[data-choice-group="' + ids.fourth + '"]');
+    const elective = ids.elective ? row.querySelector('input[data-choice-group="' + ids.elective + '"]') : null;
+    const additional = ids.additional ? row.querySelector('input[data-choice-group="' + ids.additional + '"]') : null;
+    const fourthValue = fourth instanceof HTMLInputElement ? fourth.value : '';
+    const electiveValue = elective instanceof HTMLInputElement ? elective.value : '';
+    const additionalValue = additional instanceof HTMLInputElement ? additional.value : '';
+    const core = fourthValue === ids.civics ? 'economics' : 'civics';
+    let extra = core === 'economics' ? 'civics' : 'economics';
+    if (additionalValue !== '') extra = additionalValue;
+    else if (electiveValue !== '') extra = electiveValue;
+    else if (fourthValue === ids.civics) extra = 'civics';
+    else if (fourthValue === ids.economics) extra = 'economics';
+    row.querySelectorAll('[data-humanities-core]').forEach((button) => {
+      const on = button.getAttribute('data-humanities-core') === core;
+      button.classList.toggle('is-on', on);
+      button.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    row.querySelectorAll('[data-humanities-extra]').forEach((button) => {
+      const kind = button.getAttribute('data-humanities-extra') || '';
+      const extraId = button.getAttribute('data-extra-id') || '';
+      const forCore = button.getAttribute('data-extra-for') || '';
+      const visible = forCore === '' || forCore === core;
+      button.hidden = !visible;
+      const on = visible && (
+        (kind === 'civics' && (extra === 'civics' || extra === ids.civics))
+        || (kind === 'economics' && (extra === 'economics' || extra === ids.economics))
+        || (extraId !== '' && extraId === extra)
+      );
+      button.classList.toggle('is-on', on);
+      button.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    const summary = row.querySelector('[data-humanities-summary]');
+    if (summary) {
+      const coreName = core === 'economics' ? 'অর্থনীতি' : 'পৌরনীতি';
+      let extraName = core === 'economics' ? 'পৌরনীতি' : 'অর্থনীতি';
+      const extraButton = row.querySelector('[data-humanities-extra].is-on');
+      if (extraButton) extraName = extraButton.textContent.trim();
+      summary.textContent = 'গ্রুপ: ' + coreName + ' · অতিরিক্ত: ' + extraName;
+    }
+  });
+}
+
+function writeHumanitiesRow(row, ids, core, extra) {
+  const fourth = row.querySelector('input[data-choice-group="' + ids.fourth + '"]');
+  const elective = ids.elective ? row.querySelector('input[data-choice-group="' + ids.elective + '"]') : null;
+  const additional = ids.additional ? row.querySelector('input[data-choice-group="' + ids.additional + '"]') : null;
+  if (!(fourth instanceof HTMLInputElement)) return;
+  const extraIsPair = extra === 'civics' || extra === 'economics' || extra === ids.civics || extra === ids.economics;
+  const extraIsElective = !!row.querySelector('[data-extra-agri="1"][data-extra-id="' + String(extra) + '"]');
+  if (additional instanceof HTMLInputElement) additional.value = extraIsPair || extraIsElective ? '' : String(extra);
+  if (elective instanceof HTMLInputElement) elective.value = extraIsElective ? String(extra) : '';
+  if (extraIsPair) {
+    const extraCore = extra === 'civics' || extra === ids.civics ? 'civics' : 'economics';
+    fourth.value = extraCore === 'civics' ? ids.civics : ids.economics;
+    if (core === 'civics' && extraCore === 'economics') fourth.value = ids.economics;
+    if (core === 'economics' && extraCore === 'civics') fourth.value = ids.civics;
+  } else {
+    fourth.value = core === 'economics' ? ids.civics : '';
+  }
+}
+
+document.querySelectorAll('[data-humanities-choice-board]').forEach((board) => paintHumanitiesBoard(board));
+
+document.addEventListener('click', (event) => {
+  const target = event.target;
+  if (!(target instanceof Element)) return;
+  const humanitiesButton = target.closest('[data-humanities-core], [data-humanities-extra]');
+  if (humanitiesButton instanceof HTMLButtonElement) {
+    const board = humanitiesButton.closest('[data-humanities-choice-board]');
+    const row = humanitiesButton.closest('[data-humanities-choice]');
+    if (!(board instanceof HTMLElement) || !(row instanceof HTMLElement)) return;
+    const ids = humanitiesBoardIds(board);
+    const fourth = row.querySelector('input[data-choice-group="' + ids.fourth + '"]');
+    const elective = ids.elective ? row.querySelector('input[data-choice-group="' + ids.elective + '"]') : null;
+    const additional = ids.additional ? row.querySelector('input[data-choice-group="' + ids.additional + '"]') : null;
+    const fourthValue = fourth instanceof HTMLInputElement ? fourth.value : '';
+    const electiveValue = elective instanceof HTMLInputElement ? elective.value : '';
+    const additionalValue = additional instanceof HTMLInputElement ? additional.value : '';
+    const coreNow = fourthValue === ids.civics ? 'economics' : 'civics';
+    let extraNow = coreNow === 'economics' ? 'civics' : 'economics';
+    if (additionalValue !== '') extraNow = additionalValue;
+    else if (electiveValue !== '') extraNow = electiveValue;
+    else if (fourthValue === ids.civics) extraNow = 'civics';
+    if (humanitiesButton.dataset.humanitiesCore) {
+      const core = humanitiesButton.dataset.humanitiesCore;
+      const extra = extraNow === core || extraNow === (core === 'civics' ? ids.civics : ids.economics)
+        ? (core === 'civics' ? 'economics' : 'civics')
+        : extraNow;
+      writeHumanitiesRow(row, ids, core, extra);
+      paintHumanitiesBoard(board);
+      return;
+    }
+    const extra = humanitiesButton.dataset.humanitiesExtra || '';
+    const core = extra === 'civics' ? 'economics' : extra === 'economics' ? 'civics' : coreNow;
+    writeHumanitiesRow(row, ids, core, extra === 'civics' || extra === 'economics' ? extra : (humanitiesButton.dataset.extraId || extra));
+    paintHumanitiesBoard(board);
+    return;
+  }
+  const businessButton = target.closest('[data-business-extra]');
+  if (!(businessButton instanceof HTMLButtonElement)) return;
+  const board = businessButton.closest('[data-business-choice-board]');
+  const row = businessButton.closest('[data-business-choice]');
+  if (!(board instanceof HTMLElement) || !(row instanceof HTMLElement)) return;
+  const extraId = businessButton.dataset.businessExtra || '';
+  const elective = board.dataset.electiveGroup ? row.querySelector('input[data-choice-group="' + board.dataset.electiveGroup + '"]') : null;
+  const additional = board.dataset.additionalGroup ? row.querySelector('input[data-choice-group="' + board.dataset.additionalGroup + '"]') : null;
+  const fourth = board.dataset.fourthGroup ? row.querySelector('input[data-choice-group="' + board.dataset.fourthGroup + '"]') : null;
+  if (elective instanceof HTMLInputElement) elective.value = businessButton.dataset.extraAgri === '1' ? extraId : '';
+  if (additional instanceof HTMLInputElement) additional.value = businessButton.dataset.extraAgri === '1' ? '' : extraId;
+  if (fourth instanceof HTMLInputElement) fourth.value = '';
+  row.querySelectorAll('[data-business-extra]').forEach((button) => {
+    const on = button.getAttribute('data-business-extra') === extraId;
+    button.classList.toggle('is-on', on);
+    button.setAttribute('aria-pressed', on ? 'true' : 'false');
+  });
+  const summary = row.querySelector('[data-business-summary]');
+  if (summary) summary.textContent = 'অতিরিক্ত: ' + businessButton.textContent.trim();
+});
+
 document.addEventListener('input', (event) => {
   const search = event.target;
   if (!(search instanceof HTMLInputElement) || search.dataset.choiceSearch === undefined) return;
@@ -693,7 +857,7 @@ include __DIR__ . '/../includes/layout-head.php';
           <div class="container-fluid choice-hero">
             <div>
               <h3>বিষয় নির্ধারণ</h3>
-              <p class="text-secondary"><?= h(oneFourthSubjectRuleBn()) ?> ধর্ম অটো। বিজ্ঞানে কৃষি/গার্হস্থ্য নিলে যেটি অতিরিক্ত প্রার্থী (ডিফল্ট: উচ্চতর গণিত) সরবে; মানবিকে অর্থনীতি সরবে।</p>
+              <p class="text-secondary"><?= h(oneFourthSubjectRuleBn()) ?> ধর্ম অটো। নবম–দশমে অতিরিক্ত বিষয় একটিই। গ্রুপ বিষয় অতিরিক্ত হয় না।</p>
             </div>
             <div class="choice-badges">
               <?php if ($isJuniorClass): ?>
@@ -925,11 +1089,39 @@ include __DIR__ . '/../includes/layout-head.php';
                     $scienceElectiveSubjects = [];
                     $scienceBioId = 0;
                     $scienceHmId = 0;
-                    if ($sectionHasScienceBioHmPair) {
+                    $scienceAdditionalIndex = null;
+                    $scienceAdditionalSubjects = [];
+                    $humanitiesFourthIndex = null;
+                    $humanitiesElectiveIndex = null;
+                    $humanitiesElectiveGroup = '';
+                    $humanitiesElectiveSubjects = [];
+                    $humanitiesAdditionalIndex = null;
+                    $humanitiesAdditionalSubjects = [];
+                    $humanitiesCivicsId = 0;
+                    $humanitiesEconomicsId = 0;
+                    $businessFourthIndex = null;
+                    $businessElectiveIndex = null;
+                    $businessElectiveGroup = '';
+                    $businessElectiveSubjects = [];
+                    $businessAdditionalIndex = null;
+                    $businessAdditionalSubjects = [];
+                    $sectionHasHumanitiesPair = $choiceStream === 'humanities';
+                    $sectionHasBusinessBoard = $choiceStream === 'business';
+                    if ($sectionHasScienceBioHmPair || $sectionHasHumanitiesPair || $sectionHasBusinessBoard) {
                         $scanIndex = 0;
                         foreach ($groups as $scanGroup => $scanSubjects) {
                             if ($scanGroup === fourthSubjectChoiceGroupName()) {
                                 $scienceFourthIndex = $scanIndex;
+                                $humanitiesFourthIndex = $scanIndex;
+                                $businessFourthIndex = $scanIndex;
+                            }
+                            if ($scanGroup === secondaryAdditionalChoiceGroupName()) {
+                                $scienceAdditionalIndex = $scanIndex;
+                                $scienceAdditionalSubjects = $scanSubjects;
+                                $humanitiesAdditionalIndex = $scanIndex;
+                                $humanitiesAdditionalSubjects = $scanSubjects;
+                                $businessAdditionalIndex = $scanIndex;
+                                $businessAdditionalSubjects = $scanSubjects;
                             }
                             $scanFirst = $scanSubjects[0] ?? [];
                             if (
@@ -940,6 +1132,12 @@ include __DIR__ . '/../includes/layout-head.php';
                                 $scienceElectiveIndex = $scanIndex;
                                 $scienceElectiveGroup = (string) $scanGroup;
                                 $scienceElectiveSubjects = $scanSubjects;
+                                $humanitiesElectiveIndex = $scanIndex;
+                                $humanitiesElectiveGroup = (string) $scanGroup;
+                                $humanitiesElectiveSubjects = $scanSubjects;
+                                $businessElectiveIndex = $scanIndex;
+                                $businessElectiveGroup = (string) $scanGroup;
+                                $businessElectiveSubjects = $scanSubjects;
                             }
                             $scanIndex++;
                         }
@@ -948,9 +1146,21 @@ include __DIR__ . '/../includes/layout-head.php';
                                 $scienceBioId = (int) ($scanSubject['id'] ?? 0);
                             } elseif (subjectIsHigherMathPaper($scanSubject)) {
                                 $scienceHmId = (int) ($scanSubject['id'] ?? 0);
+                            } elseif (subjectIsCivicsPaper($scanSubject)) {
+                                $humanitiesCivicsId = (int) ($scanSubject['id'] ?? 0);
+                            } elseif (subjectIsEconomicsPaper($scanSubject)) {
+                                $humanitiesEconomicsId = (int) ($scanSubject['id'] ?? 0);
                             }
                         }
                     }
+                    $scienceExtraSubjects = array_merge($scienceElectiveSubjects, $scienceAdditionalSubjects);
+                    $humanitiesExtraSubjects = array_merge($humanitiesElectiveSubjects, $humanitiesAdditionalSubjects);
+                    $businessExtraSubjects = array_merge($businessElectiveSubjects, $businessAdditionalSubjects);
+                    $sectionHasHumanitiesPair = $sectionHasHumanitiesPair
+                        && $humanitiesFourthIndex !== null
+                        && $humanitiesCivicsId > 0
+                        && $humanitiesEconomicsId > 0;
+                    $sectionHasBusinessBoard = $sectionHasBusinessBoard && $businessExtraSubjects !== [];
                   ?>
                   <?php if ($sectionHasScienceBioHmPair && $scienceFourthIndex !== null && $scienceBioId > 0 && $scienceHmId > 0): ?>
                     <section
@@ -960,12 +1170,13 @@ include __DIR__ . '/../includes/layout-head.php';
                       data-hm-id="<?= $scienceHmId ?>"
                       data-fourth-group="<?= (int) $scienceFourthIndex ?>"
                       <?= $scienceElectiveIndex !== null ? ' data-elective-group="' . (int) $scienceElectiveIndex . '"' : '' ?>
+                      <?= $scienceAdditionalIndex !== null ? ' data-additional-group="' . (int) $scienceAdditionalIndex . '"' : '' ?>
                     >
                       <h4>বিজ্ঞান: আবশ্যিক ও অতিরিক্ত</h4>
                       <p class="text-secondary small mb-2">
                         আগে আবশ্যিক বিষয় বাছুন: জীববিজ্ঞান অথবা উচ্চতর গণিত।
-                        তারপর অতিরিক্ত বিষয় বাছুন। জীববিজ্ঞান আবশ্যিক হলে অতিরিক্ত হতে পারে উচ্চতর গণিত, কৃষি শিক্ষা বা গার্হস্থ্য বিজ্ঞান।
-                        উচ্চতর গণিত আবশ্যিক হলে অতিরিক্ত হতে পারে জীববিজ্ঞান, কৃষি শিক্ষা বা গার্হস্থ্য বিজ্ঞান।
+                        তারপর অতিরিক্ত বিষয় বাছুন। জীববিজ্ঞান আবশ্যিক হলে অতিরিক্ত হতে পারে উচ্চতর গণিত, কম্পিউটার শিক্ষা, কৃষি, গার্হস্থ্য, চারু ও কারুকলা বা সঙ্গীত।
+                        উচ্চতর গণিত আবশ্যিক হলে অতিরিক্ত হতে পারে জীববিজ্ঞান, কম্পিউটার শিক্ষা, কৃষি, গার্হস্থ্য, চারু ও কারুকলা বা সঙ্গীত।
                         কিছু না বাছলে ডিফল্ট: জীববিজ্ঞান আবশ্যিক, উচ্চতর গণিত অতিরিক্ত। <?= h(oneFourthSubjectRuleBn()) ?>
                       </p>
                       <div class="choice-stats">
@@ -978,7 +1189,7 @@ include __DIR__ . '/../includes/layout-head.php';
                           <button type="button" class="choice-stat" data-science-fill="core-hm">সবাই উচ্চতর গণিত আবশ্যিক</button>
                           <button type="button" class="choice-stat" data-science-fill="extra-hm">সবাই অতিরিক্ত উচ্চতর গণিত</button>
                           <button type="button" class="choice-stat" data-science-fill="extra-bio">সবাই অতিরিক্ত জীববিজ্ঞান</button>
-                          <?php foreach ($scienceElectiveSubjects as $electiveSubject): ?>
+                          <?php foreach ($scienceExtraSubjects as $electiveSubject): ?>
                             <?php $electiveId = (int) ($electiveSubject['id'] ?? 0); ?>
                             <button type="button" class="choice-stat" data-science-fill="extra-elective" data-extra-id="<?= $electiveId ?>">
                               সবাই অতিরিক্ত <?= h(trim((string) (($electiveSubject['subject_name_ban'] ?? '') ?: ($electiveSubject['subject_name'] ?? 'বিষয়')))) ?>
@@ -991,13 +1202,15 @@ include __DIR__ . '/../includes/layout-head.php';
                           $studentId = (int) $student['id'];
                           $fourthChosen = (int) ($choiceMap[$studentId][fourthSubjectChoiceGroupName()] ?? 0);
                           $electiveChosen = $scienceElectiveGroup !== '' ? (int) ($choiceMap[$studentId][$scienceElectiveGroup] ?? 0) : 0;
+                          $additionalChosen = (int) ($choiceMap[$studentId][secondaryAdditionalChoiceGroupName()] ?? 0);
                           $coreIsHm = $fourthChosen === $scienceBioId;
-                          $extraKey = $electiveChosen > 0 ? (string) $electiveChosen : ($coreIsHm ? 'bio' : 'hm');
+                          $extraKey = $additionalChosen > 0 ? (string) $additionalChosen : ($electiveChosen > 0 ? (string) $electiveChosen : ($coreIsHm ? 'bio' : 'hm'));
                           $search = trim((string) $student['cls_roll'] . ' ' . ($student['name_ban'] ?? '') . ' ' . ($student['name_eng'] ?? ''));
                           $coreLabel = $coreIsHm ? 'উচ্চতর গণিত' : 'জীববিজ্ঞান';
                           $extraLabel = $coreIsHm ? 'জীববিজ্ঞান' : 'উচ্চতর গণিত';
-                          foreach ($scienceElectiveSubjects as $electiveSubject) {
-                              if ((int) ($electiveSubject['id'] ?? 0) === $electiveChosen && $electiveChosen > 0) {
+                          foreach ($scienceExtraSubjects as $electiveSubject) {
+                              $extraId = (int) ($electiveSubject['id'] ?? 0);
+                              if ($extraId > 0 && ($extraId === $electiveChosen || $extraId === $additionalChosen)) {
                                   $extraLabel = trim((string) (($electiveSubject['subject_name_ban'] ?? '') ?: ($electiveSubject['subject_name'] ?? 'বিষয়')));
                               }
                           }
@@ -1011,6 +1224,9 @@ include __DIR__ . '/../includes/layout-head.php';
                               <?php if ($scienceElectiveIndex !== null): ?>
                                 <input type="hidden" name="choice[<?= $studentId ?>][<?= (int) $scienceElectiveIndex ?>]" value="<?= $electiveChosen > 0 ? $electiveChosen : '' ?>" data-choice-group="<?= (int) $scienceElectiveIndex ?>" data-choice-optional="1">
                               <?php endif; ?>
+                              <?php if ($scienceAdditionalIndex !== null): ?>
+                                <input type="hidden" name="choice[<?= $studentId ?>][<?= (int) $scienceAdditionalIndex ?>]" value="<?= $additionalChosen > 0 ? $additionalChosen : '' ?>" data-choice-group="<?= (int) $scienceAdditionalIndex ?>" data-choice-optional="1">
+                              <?php endif; ?>
                               <div class="science-choice-step">
                                 <span class="science-choice-label">আবশ্যিক</span>
                                 <button type="button" class="choice-pick<?= !$coreIsHm ? ' is-on' : '' ?>" style="--pick:#1d6fbf" data-science-core="bio" aria-pressed="<?= !$coreIsHm ? 'true' : 'false' ?>">জীববিজ্ঞান</button>
@@ -1020,19 +1236,157 @@ include __DIR__ . '/../includes/layout-head.php';
                                 <span class="science-choice-label">অতিরিক্ত</span>
                                 <button type="button" class="choice-pick<?= $extraKey === 'hm' ? ' is-on' : '' ?>" style="--pick:#7a4ea3" data-science-extra="hm" data-extra-for="bio" aria-pressed="<?= $extraKey === 'hm' ? 'true' : 'false' ?>"<?= $coreIsHm ? ' hidden' : '' ?>>উচ্চতর গণিত</button>
                                 <button type="button" class="choice-pick<?= $extraKey === 'bio' ? ' is-on' : '' ?>" style="--pick:#1d6fbf" data-science-extra="bio" data-extra-for="hm" aria-pressed="<?= $extraKey === 'bio' ? 'true' : 'false' ?>"<?= $coreIsHm ? '' : ' hidden' ?>>জীববিজ্ঞান</button>
-                                <?php foreach ($scienceElectiveSubjects as $electiveSubject): ?>
+                                <?php foreach ($scienceExtraSubjects as $electiveSubject): ?>
                                   <?php
                                     $electiveId = (int) ($electiveSubject['id'] ?? 0);
                                     $electiveLabel = trim((string) (($electiveSubject['subject_name_ban'] ?? '') ?: ($electiveSubject['subject_name'] ?? 'বিষয়')));
-                                    $electiveColor = subjectIsHomeSciencePaper($electiveSubject) ? '#c46a2a' : '#1f8a4c';
+                                    $electiveColor = subjectIsHomeSciencePaper($electiveSubject) ? '#c46a2a' : (subjectIsAgriculturePaper($electiveSubject) ? '#1f8a4c' : '#0f766e');
+                                    $electiveOn = $electiveChosen === $electiveId || $additionalChosen === $electiveId;
+                                    $electiveIsAgri = subjectIsAgriculturePaper($electiveSubject) || subjectIsHomeSciencePaper($electiveSubject);
                                   ?>
-                                  <button type="button" class="choice-pick<?= $electiveChosen === $electiveId ? ' is-on' : '' ?>" style="--pick: <?= h($electiveColor) ?>" data-science-extra="elective" data-extra-id="<?= $electiveId ?>" aria-pressed="<?= $electiveChosen === $electiveId ? 'true' : 'false' ?>"><?= h($electiveLabel) ?></button>
+                                  <button type="button" class="choice-pick<?= $electiveOn ? ' is-on' : '' ?>" style="--pick: <?= h($electiveColor) ?>" data-science-extra="elective" data-extra-id="<?= $electiveId ?>"<?= $electiveIsAgri ? ' data-extra-agri="1"' : ' data-additional-extra="1"' ?> aria-pressed="<?= $electiveOn ? 'true' : 'false' ?>"><?= h($electiveLabel) ?></button>
                                 <?php endforeach; ?>
                               </div>
                               <p class="science-choice-summary text-secondary" data-science-summary>আবশ্যিক: <?= h($coreLabel) ?> · অতিরিক্ত: <?= h($extraLabel) ?></p>
                             </div>
                           <?php else: ?>
                             <p class="science-choice-summary mb-0">আবশ্যিক: <?= h($coreLabel) ?> · অতিরিক্ত: <?= h($extraLabel) ?></p>
+                          <?php endif; ?>
+                        </div>
+                      <?php endforeach; ?>
+                    </section>
+                  <?php endif; ?>
+                  <?php if ($sectionHasHumanitiesPair): ?>
+                    <section
+                      class="choice-panel"
+                      data-humanities-choice-board
+                      data-civics-id="<?= $humanitiesCivicsId ?>"
+                      data-economics-id="<?= $humanitiesEconomicsId ?>"
+                      data-fourth-group="<?= (int) $humanitiesFourthIndex ?>"
+                      <?= $humanitiesElectiveIndex !== null ? ' data-elective-group="' . (int) $humanitiesElectiveIndex . '"' : '' ?>
+                      <?= $humanitiesAdditionalIndex !== null ? ' data-additional-group="' . (int) $humanitiesAdditionalIndex . '"' : '' ?>
+                    >
+                      <h4>মানবিক: গ্রুপ ও অতিরিক্ত</h4>
+                      <p class="text-secondary small mb-2">
+                        আগে গ্রুপ বিষয় বাছুন: পৌরনীতি অথবা অর্থনীতি।
+                        তারপর অতিরিক্ত বিষয় বাছুন। গ্রুপ বিষয় অতিরিক্ত হয় না।
+                        পৌরনীতি গ্রুপ হলে অতিরিক্ত হতে পারে অর্থনীতি, চারু ও কারুকলা, কম্পিউটার শিক্ষা, কৃষি, গার্হস্থ্য বা সঙ্গীত।
+                        অর্থনীতি গ্রুপ হলে অতিরিক্ত হতে পারে পৌরনীতি, চারু ও কারুকলা, কম্পিউটার শিক্ষা, কৃষি, গার্হস্থ্য বা সঙ্গীত।
+                        কিছু না বাছলে ডিফল্ট: পৌরনীতি গ্রুপ, অর্থনীতি অতিরিক্ত। <?= h(oneFourthSubjectRuleBn()) ?>
+                      </p>
+                      <?php foreach ($students as $student): ?>
+                        <?php
+                          $studentId = (int) $student['id'];
+                          $fourthChosen = (int) ($choiceMap[$studentId][fourthSubjectChoiceGroupName()] ?? 0);
+                          $electiveChosen = $humanitiesElectiveGroup !== '' ? (int) ($choiceMap[$studentId][$humanitiesElectiveGroup] ?? 0) : 0;
+                          $additionalChosen = (int) ($choiceMap[$studentId][secondaryAdditionalChoiceGroupName()] ?? 0);
+                          $coreIsEconomics = $fourthChosen === $humanitiesCivicsId;
+                          $extraKey = $additionalChosen > 0 ? (string) $additionalChosen : ($electiveChosen > 0 ? (string) $electiveChosen : ($coreIsEconomics ? 'civics' : 'economics'));
+                          $search = trim((string) $student['cls_roll'] . ' ' . ($student['name_ban'] ?? '') . ' ' . ($student['name_eng'] ?? ''));
+                          $coreLabel = $coreIsEconomics ? 'অর্থনীতি' : 'পৌরনীতি';
+                          $extraLabel = $coreIsEconomics ? 'পৌরনীতি' : 'অর্থনীতি';
+                          foreach ($humanitiesExtraSubjects as $extraSubject) {
+                              $extraId = (int) ($extraSubject['id'] ?? 0);
+                              if ($extraId > 0 && ($extraId === $electiveChosen || $extraId === $additionalChosen)) {
+                                  $extraLabel = trim((string) (($extraSubject['subject_name_ban'] ?? '') ?: ($extraSubject['subject_name'] ?? 'বিষয়')));
+                              }
+                          }
+                        ?>
+                        <div class="science-choice" data-choice-row data-humanities-choice data-search="<?= h($search) ?>">
+                          <span class="choice-roll"><?= h((string) $student['cls_roll']) ?></span>
+                          <span class="choice-name"><?= h((string) ($student['name_ban'] ?: $student['name_eng'])) ?></span>
+                          <?php if ($canEdit): ?>
+                            <div class="science-choice-steps">
+                              <input type="hidden" name="choice[<?= $studentId ?>][<?= (int) $humanitiesFourthIndex ?>]" value="<?= $fourthChosen > 0 ? $fourthChosen : '' ?>" data-choice-group="<?= (int) $humanitiesFourthIndex ?>" data-choice-optional="1">
+                              <?php if ($humanitiesElectiveIndex !== null): ?>
+                                <input type="hidden" name="choice[<?= $studentId ?>][<?= (int) $humanitiesElectiveIndex ?>]" value="<?= $electiveChosen > 0 ? $electiveChosen : '' ?>" data-choice-group="<?= (int) $humanitiesElectiveIndex ?>" data-choice-optional="1">
+                              <?php endif; ?>
+                              <?php if ($humanitiesAdditionalIndex !== null): ?>
+                                <input type="hidden" name="choice[<?= $studentId ?>][<?= (int) $humanitiesAdditionalIndex ?>]" value="<?= $additionalChosen > 0 ? $additionalChosen : '' ?>" data-choice-group="<?= (int) $humanitiesAdditionalIndex ?>" data-choice-optional="1">
+                              <?php endif; ?>
+                              <div class="science-choice-step">
+                                <span class="science-choice-label">গ্রুপ</span>
+                                <button type="button" class="choice-pick<?= !$coreIsEconomics ? ' is-on' : '' ?>" data-humanities-core="civics" aria-pressed="<?= !$coreIsEconomics ? 'true' : 'false' ?>">পৌরনীতি</button>
+                                <button type="button" class="choice-pick<?= $coreIsEconomics ? ' is-on' : '' ?>" data-humanities-core="economics" aria-pressed="<?= $coreIsEconomics ? 'true' : 'false' ?>">অর্থনীতি</button>
+                              </div>
+                              <div class="science-choice-step">
+                                <span class="science-choice-label">অতিরিক্ত</span>
+                                <button type="button" class="choice-pick<?= $extraKey === 'economics' ? ' is-on' : '' ?>" data-humanities-extra="economics" data-extra-for="civics"<?= $coreIsEconomics ? ' hidden' : '' ?>>অর্থনীতি</button>
+                                <button type="button" class="choice-pick<?= $extraKey === 'civics' ? ' is-on' : '' ?>" data-humanities-extra="civics" data-extra-for="economics"<?= $coreIsEconomics ? '' : ' hidden' ?>>পৌরনীতি</button>
+                                <?php foreach ($humanitiesExtraSubjects as $extraSubject): ?>
+                                  <?php
+                                    $extraId = (int) ($extraSubject['id'] ?? 0);
+                                    $extraName = trim((string) (($extraSubject['subject_name_ban'] ?? '') ?: ($extraSubject['subject_name'] ?? 'বিষয়')));
+                                    $extraOn = $electiveChosen === $extraId || $additionalChosen === $extraId;
+                                  ?>
+                                  <button type="button" class="choice-pick<?= $extraOn ? ' is-on' : '' ?>" data-humanities-extra="elective" data-extra-id="<?= $extraId ?>"<?= subjectIsAgriculturePaper($extraSubject) || subjectIsHomeSciencePaper($extraSubject) ? ' data-extra-agri="1"' : '' ?> aria-pressed="<?= $extraOn ? 'true' : 'false' ?>"><?= h($extraName) ?></button>
+                                <?php endforeach; ?>
+                              </div>
+                              <p class="science-choice-summary text-secondary" data-humanities-summary>গ্রুপ: <?= h($coreLabel) ?> · অতিরিক্ত: <?= h($extraLabel) ?></p>
+                            </div>
+                          <?php else: ?>
+                            <p class="science-choice-summary mb-0">গ্রুপ: <?= h($coreLabel) ?> · অতিরিক্ত: <?= h($extraLabel) ?></p>
+                          <?php endif; ?>
+                        </div>
+                      <?php endforeach; ?>
+                    </section>
+                  <?php endif; ?>
+                  <?php if ($sectionHasBusinessBoard): ?>
+                    <section
+                      class="choice-panel"
+                      data-business-choice-board
+                      <?= $businessElectiveIndex !== null ? ' data-elective-group="' . (int) $businessElectiveIndex . '"' : '' ?>
+                      <?= $businessAdditionalIndex !== null ? ' data-additional-group="' . (int) $businessAdditionalIndex . '"' : '' ?>
+                      <?= $businessFourthIndex !== null ? ' data-fourth-group="' . (int) $businessFourthIndex . '"' : '' ?>
+                    >
+                      <h4>ব্যবসায় শিক্ষা: অতিরিক্ত বিষয়</h4>
+                      <p class="text-secondary small mb-2">
+                        একটি অতিরিক্ত বিষয় বাছুন: ভূগোল, বাংলাদেশ ও বিশ্বপরিচয়, কম্পিউটার শিক্ষা, কৃষি, গার্হস্থ্য, চারু ও কারুকলা, অথবা সঙ্গীত।
+                        <?= h(oneFourthSubjectRuleBn()) ?>
+                      </p>
+                      <?php foreach ($students as $student): ?>
+                        <?php
+                          $studentId = (int) $student['id'];
+                          $electiveChosen = $businessElectiveGroup !== '' ? (int) ($choiceMap[$studentId][$businessElectiveGroup] ?? 0) : 0;
+                          $additionalChosen = (int) ($choiceMap[$studentId][secondaryAdditionalChoiceGroupName()] ?? 0);
+                          $fourthChosen = (int) ($choiceMap[$studentId][fourthSubjectChoiceGroupName()] ?? 0);
+                          $chosenExtra = $additionalChosen > 0 ? $additionalChosen : ($electiveChosen > 0 ? $electiveChosen : $fourthChosen);
+                          $search = trim((string) $student['cls_roll'] . ' ' . ($student['name_ban'] ?? '') . ' ' . ($student['name_eng'] ?? ''));
+                          $extraLabel = 'এখনো বাছেনি';
+                          foreach ($businessExtraSubjects as $extraSubject) {
+                              if ((int) ($extraSubject['id'] ?? 0) === $chosenExtra && $chosenExtra > 0) {
+                                  $extraLabel = trim((string) (($extraSubject['subject_name_ban'] ?? '') ?: ($extraSubject['subject_name'] ?? 'বিষয়')));
+                              }
+                          }
+                        ?>
+                        <div class="science-choice" data-choice-row data-business-choice data-search="<?= h($search) ?>">
+                          <span class="choice-roll"><?= h((string) $student['cls_roll']) ?></span>
+                          <span class="choice-name"><?= h((string) ($student['name_ban'] ?: $student['name_eng'])) ?></span>
+                          <?php if ($canEdit): ?>
+                            <div class="science-choice-steps">
+                              <?php if ($businessFourthIndex !== null): ?>
+                                <input type="hidden" name="choice[<?= $studentId ?>][<?= (int) $businessFourthIndex ?>]" value="<?= $fourthChosen > 0 ? $fourthChosen : '' ?>" data-choice-group="<?= (int) $businessFourthIndex ?>" data-choice-optional="1">
+                              <?php endif; ?>
+                              <?php if ($businessElectiveIndex !== null): ?>
+                                <input type="hidden" name="choice[<?= $studentId ?>][<?= (int) $businessElectiveIndex ?>]" value="<?= $electiveChosen > 0 ? $electiveChosen : '' ?>" data-choice-group="<?= (int) $businessElectiveIndex ?>" data-choice-optional="1">
+                              <?php endif; ?>
+                              <?php if ($businessAdditionalIndex !== null): ?>
+                                <input type="hidden" name="choice[<?= $studentId ?>][<?= (int) $businessAdditionalIndex ?>]" value="<?= $additionalChosen > 0 ? $additionalChosen : '' ?>" data-choice-group="<?= (int) $businessAdditionalIndex ?>" data-choice-optional="1">
+                              <?php endif; ?>
+                              <div class="science-choice-step">
+                                <span class="science-choice-label">অতিরিক্ত</span>
+                                <?php foreach ($businessExtraSubjects as $extraSubject): ?>
+                                  <?php
+                                    $extraId = (int) ($extraSubject['id'] ?? 0);
+                                    $extraName = trim((string) (($extraSubject['subject_name_ban'] ?? '') ?: ($extraSubject['subject_name'] ?? 'বিষয়')));
+                                  ?>
+                                  <button type="button" class="choice-pick<?= $chosenExtra === $extraId ? ' is-on' : '' ?>" data-business-extra="<?= $extraId ?>" data-extra-agri="<?= subjectIsAgriculturePaper($extraSubject) || subjectIsHomeSciencePaper($extraSubject) ? '1' : '0' ?>" aria-pressed="<?= $chosenExtra === $extraId ? 'true' : 'false' ?>"><?= h($extraName) ?></button>
+                                <?php endforeach; ?>
+                              </div>
+                              <p class="science-choice-summary text-secondary" data-business-summary>অতিরিক্ত: <?= h($extraLabel) ?></p>
+                            </div>
+                          <?php else: ?>
+                            <p class="science-choice-summary mb-0">অতিরিক্ত: <?= h($extraLabel) ?></p>
                           <?php endif; ?>
                         </div>
                       <?php endforeach; ?>
@@ -1051,7 +1405,12 @@ include __DIR__ . '/../includes/layout-head.php';
                           subjectIsAgriculturePaper($groupSubjects[0] ?? [])
                           || subjectIsHomeSciencePaper($groupSubjects[0] ?? [])
                       );
-                      if ($sectionHasScienceBioHmPair && ($scienceBioHmPair || $isExclusiveElectiveGroup)) {
+                      $isAdditionalGroup = $group === secondaryAdditionalChoiceGroupName();
+                      if (
+                          ($sectionHasScienceBioHmPair && ($scienceBioHmPair || $isExclusiveElectiveGroup || $isAdditionalGroup || $isFourthGroup))
+                          || ($sectionHasHumanitiesPair && ($isFourthGroup || $isExclusiveElectiveGroup || $isAdditionalGroup))
+                          || ($sectionHasBusinessBoard && ($isFourthGroup || $isExclusiveElectiveGroup || $isAdditionalGroup))
+                      ) {
                           $groupIndex++;
                           continue;
                       }
@@ -1168,8 +1527,12 @@ include __DIR__ . '/../includes/layout-head.php';
                   <?php if ($canEdit && $students !== []): ?>
                     <div class="choice-savebar">
                       <span class="text-secondary"><?= $sectionHasScienceBioHmPair
-                          ? 'বিজ্ঞান শাখায় কৃষি বা গার্হস্থ্য ঐচ্ছিক। অতিরিক্ত না বাছলে জীববিজ্ঞান আবশ্যিক এবং উচ্চতর গণিত অতিরিক্ত থাকে।'
-                          : 'হলুদ সারি শুধু বাধ্যতামূলক পছন্দে বাকি (কৃষি/গার্হস্থ্য)।' ?> <?= h(oneFourthSubjectRuleBn()) ?></span>
+                          ? 'বিজ্ঞান শাখায় অতিরিক্ত না বাছলে জীববিজ্ঞান আবশ্যিক এবং উচ্চতর গণিত অতিরিক্ত থাকে।'
+                          : ($sectionHasHumanitiesPair
+                              ? 'মানবিক শাখায় অতিরিক্ত না বাছলে পৌরনীতি গ্রুপ এবং অর্থনীতি অতিরিক্ত থাকে।'
+                              : ($sectionHasBusinessBoard
+                                  ? 'ব্যবসায় শিক্ষায় একটি অতিরিক্ত বিষয় বাছতে হবে।'
+                                  : 'হলুদ সারি শুধু বাধ্যতামূলক পছন্দে বাকি (কৃষি/গার্হস্থ্য)।')) ?> <?= h(oneFourthSubjectRuleBn()) ?></span>
                       <button class="btn btn-primary">বিষয় নির্ধারণ সেভ</button>
                     </div>
                   <?php endif; ?>
