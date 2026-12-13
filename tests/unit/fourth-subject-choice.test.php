@@ -120,6 +120,13 @@ $check(
     && str_contains($page, 'oneFourthSubjectRuleBn'),
     'determination page exposes science bio/HM pair picks and one-fourth rule'
 );
+$check(
+    str_contains($page, '.choice-panel[data-science-bio-hm="1"] .choice-row')
+    && str_contains($page, 'grid-column: 1 / -1')
+    && str_contains($page, 'overflow-wrap: break-word')
+    && str_contains($page, '.choice-panel[data-science-bio-hm="1"] .choice-pick { flex: 1 1 100%; }'),
+    'science Biology and Higher Math picks stack and wrap so long labels stay readable'
+);
 
 $completeness = sscElectiveCompleteness(
     [['id' => 1]],
