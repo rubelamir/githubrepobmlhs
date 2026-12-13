@@ -33,9 +33,11 @@ $check(
     'list page offers print and PDF download'
 );
 $check(
-    str_contains($source, '<th class="text-nowrap">ক্রম</th>')
-    && !str_contains($source, 'সিরিয়াল'),
-    'applicant list column is labeled ক্রম'
+    str_contains($source, '<th class="text-nowrap">#</th>')
+    && !str_contains($source, '<th class="text-nowrap">ক্রম</th>')
+    && !str_contains($source, 'সিরিয়াল')
+    && !str_contains($source, "\$row['admission_serial']"),
+    'applicant list table has no serial column'
 );
 
 $online = (string) file_get_contents($root . '/bmlhs/online_admission.php');
