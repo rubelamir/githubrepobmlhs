@@ -94,6 +94,36 @@ $useAsset['jquery'] = $useAsset['jquery'] || $useAsset['owl'] || $useAsset['data
             ], static fn ($value) => $value !== '' && $value !== []),
             JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP
         ) ?></script>
+        <?php
+        // Google reads the site name from WebSite markup on the homepage only.
+        $homeScript = pathinfo((string) ($_SERVER['SCRIPT_NAME'] ?? ''), PATHINFO_FILENAME);
+        $siteName = trim((string) ($school['school_name_bn'] ?? ''));
+        if ($homeScript === 'index' && $siteName !== ''):
+            $siteHost = strtolower((string) (parse_url(publicAbsoluteUrl(''), PHP_URL_HOST) ?? ''));
+            $siteHost = preg_replace('/^www\./', '', $siteHost) ?? $siteHost;
+            $alternateNames = [];
+            $englishName = trim((string) ($school['school_name_en'] ?? ''));
+            if ($englishName !== '' && strcasecmp($englishName, $siteName) !== 0) {
+                $alternateNames[] = $englishName;
+            }
+            if ($siteHost !== '') {
+                $alternateNames[] = $siteHost;
+            }
+            $websiteLd = [
+                '@context' => 'https://schema.org',
+                '@type' => 'WebSite',
+                'name' => $siteName,
+                'url' => publicCanonicalUrl(publicAbsoluteUrl('')),
+            ];
+            if ($alternateNames !== []) {
+                $websiteLd['alternateName'] = $alternateNames;
+            }
+        ?>
+        <script type="application/ld+json"><?= json_encode(
+            $websiteLd,
+            JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP
+        ) ?></script>
+        <?php endif; ?>
         <?php $gaId = strtoupper(trim((string) ($school['ga_measurement_id'] ?? ''))); ?>
         <?php if (preg_match('/^G-[A-Z0-9]{4,15}$/', $gaId) === 1): ?>
         <script async src="https://www.googletagmanager.com/gtag/js?id=<?= h($gaId) ?>"></script>
