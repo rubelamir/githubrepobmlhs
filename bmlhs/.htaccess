@@ -1,6 +1,16 @@
 #php extention remove
 RewriteEngine On
 
+# This folder can be reached before the clean-URL rewrite. Redirect HTTP first,
+# because the extensionless rule below stops the pass with [L].
+RewriteCond %{HTTPS} off
+RewriteCond %{HTTP_HOST} !^(localhost|127\.0\.0\.1)(:[0-9]+)?$ [NC]
+RewriteCond %{REQUEST_METHOD} !^(GET|HEAD)$ [NC]
+RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [R=308,L]
+RewriteCond %{HTTPS} off
+RewriteCond %{HTTP_HOST} !^(localhost|127\.0\.0\.1)(:[0-9]+)?$ [NC]
+RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [R=301,L]
+
 # Download files are served through a gate so locked items cannot be fetched by direct URL.
 RewriteRule ^files_file/([^/]+)$ download_file.php?f=$1 [NC,L,QSA]
 
@@ -22,13 +32,6 @@ RewriteRule ^([^\.]+)$ $1.php [NC,L]
 <FilesMatch "(?i)\.(sql|sqlite3?|db|bak|backup|dump)$">
     Require all denied
 </FilesMatch>
-
-# Local XAMPP hosts are exempt: their certificate is self-signed, so redirecting
-# makes assets shared with the admin panel unreachable during development.
-RewriteCond %{HTTPS} off
-RewriteCond %{HTTP_HOST} !^(localhost|127\.0\.0\.1)(:[0-9]+)?$ [NC]
-RewriteRule ^(.*)$ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
-
 
 # Root .htaccess maps /404.php → bmlhs/404.php on the live domain.
 
