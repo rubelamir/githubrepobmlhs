@@ -167,6 +167,23 @@ $completeness = sscElectiveCompleteness(
     ]
 );
 $check($completeness['pending'] === 1 && $completeness['complete'] === 1 && $completeness['percent'] === 50, 'completeness counts filled elective slots');
+$scienceSubjects = [
+    ['id' => 3, 'subject_name_ban' => 'জীববিজ্ঞান', 'subject_name' => 'Biology', 'choice_group' => '', 'is_optional' => 0],
+    ['id' => 4, 'subject_name_ban' => 'উচ্চতর গণিত', 'subject_name' => 'Higher Math', 'choice_group' => '', 'is_optional' => 1],
+    ['id' => 10, 'subject_name_ban' => 'কৃষি শিক্ষা', 'choice_group' => 'কৃষি-গার্হস্থ্য', 'is_optional' => 1],
+    ['id' => 11, 'subject_name_ban' => 'গার্হস্থ্য বিজ্ঞান', 'choice_group' => 'কৃষি-গার্হস্থ্য', 'is_optional' => 1],
+];
+$scienceGroups = sscRequiredChoiceGroups(
+    [
+        'কৃষি-গার্হস্থ্য' => [$scienceSubjects[2], $scienceSubjects[3]],
+        fourthSubjectChoiceGroupName() => [$scienceSubjects[0], $scienceSubjects[1]],
+    ],
+    $scienceSubjects
+);
+$check(
+    !isset($scienceGroups['কৃষি-গার্হস্থ্য']),
+    'science completeness does not require agriculture or home science'
+);
 $check(
     str_contains(sscNationwideRulesGuide('science'), 'জীববিজ্ঞান আবশ্যিক')
     && str_contains(sscNationwideRulesGuide('science'), 'উচ্চতর গণিত অথবা কৃষি')

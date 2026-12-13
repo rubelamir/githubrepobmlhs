@@ -113,19 +113,33 @@ $check(subjectElectiveIdentity($humanities[1]) === 'geography', 'geography ident
 $page = (string) file_get_contents(__DIR__ . '/../../dist/pages/subject-choices.php');
 $check(
     str_contains($page, 'fourthSubjectCandidates')
-    && str_contains($page, 'scienceBiologyHigherMathFourthPickLabels')
-    && str_contains($page, 'data-science-bio-hm')
-    && str_contains($page, 'জীববিজ্ঞান আবশ্যিক হলে অতিরিক্ত')
-    && str_contains($page, 'clearSiblingFourthConflict')
+    && str_contains($page, 'data-science-choice-board')
+    && str_contains($page, 'data-science-core="bio"')
+    && str_contains($page, 'data-science-extra="hm"')
+    && str_contains($page, 'আবশ্যিক')
+    && str_contains($page, 'অতিরিক্ত')
+    && str_contains($page, 'জীববিজ্ঞান আবশ্যিক হলে অতিরিক্ত হতে পারে উচ্চতর গণিত')
+    && str_contains($page, 'sscRequiredChoiceGroups')
     && str_contains($page, 'oneFourthSubjectRuleBn'),
-    'determination page exposes science bio/HM pair picks and one-fourth rule'
+    'determination page asks science compulsory and additional choices in separate short steps'
+);
+$scienceOptional = sscElectiveCompleteness(
+    [['id' => 1]],
+    sscRequiredChoiceGroups(
+        [
+            'কৃষি-গার্হস্থ্য' => [
+                ['id' => 5, 'subject_name_ban' => 'কৃষি শিক্ষা'],
+                ['id' => 6, 'subject_name_ban' => 'গার্হস্থ্য বিজ্ঞান'],
+            ],
+            fourthSubjectChoiceGroupName() => $science,
+        ],
+        $scienceWithAgri
+    ),
+    [1 => []]
 );
 $check(
-    str_contains($page, '.choice-panel[data-science-bio-hm="1"] .choice-row')
-    && str_contains($page, 'grid-column: 1 / -1')
-    && str_contains($page, 'overflow-wrap: break-word')
-    && str_contains($page, '.choice-panel[data-science-bio-hm="1"] .choice-pick { flex: 1 1 100%; }'),
-    'science Biology and Higher Math picks stack and wrap so long labels stay readable'
+    $scienceOptional['pending'] === 0 && $scienceOptional['percent'] === 100,
+    'science agriculture stays optional when Biology and Higher Math are the fourth pair'
 );
 
 $completeness = sscElectiveCompleteness(
