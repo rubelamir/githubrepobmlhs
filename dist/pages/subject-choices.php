@@ -336,6 +336,11 @@ $pageStyles = <<<'CSS'
   align-items: center;
   gap: .55rem;
   font-weight: 600;
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: break-word;
+  line-height: 1.35;
+  text-align: start;
 }
 button.choice-stat { cursor: pointer; }
 button.choice-stat:hover { border-color: var(--pick, var(--bs-primary)); }
@@ -365,7 +370,7 @@ button.choice-stat:hover { border-color: var(--pick, var(--bs-primary)); }
 .choice-row.is-open { background: rgba(232, 163, 23, .16); }
 .choice-roll { font-weight: 700; font-variant-numeric: tabular-nums; color: var(--bs-secondary-color); }
 .choice-name { font-weight: 600; min-width: 0; }
-.choice-picks { display: flex; flex-wrap: wrap; gap: .4rem; justify-content: flex-end; }
+.choice-picks { display: flex; flex-wrap: wrap; gap: .4rem; justify-content: flex-end; min-width: 0; }
 .choice-pick {
   border: 1px solid var(--bs-border-color);
   background: transparent;
@@ -374,6 +379,11 @@ button.choice-stat:hover { border-color: var(--pick, var(--bs-primary)); }
   padding: .45rem .9rem;
   font-weight: 600;
   min-height: 2.6rem;
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: break-word;
+  line-height: 1.35;
+  text-align: start;
 }
 .choice-pick.is-on { background: var(--pick, var(--bs-primary)); border-color: var(--pick, var(--bs-primary)); color: #fff; }
 .choice-savebar {
@@ -390,10 +400,29 @@ button.choice-stat:hover { border-color: var(--pick, var(--bs-primary)); }
   border: 1px solid var(--bs-border-color);
   box-shadow: 0 10px 28px rgba(0, 0, 0, .08);
 }
+.choice-panel[data-science-bio-hm="1"] .choice-row {
+  grid-template-columns: 4.25rem minmax(0, 1fr);
+  align-items: start;
+}
+.choice-panel[data-science-bio-hm="1"] .choice-picks {
+  grid-column: 1 / -1;
+  justify-content: stretch;
+}
+.choice-panel[data-science-bio-hm="1"] .choice-pick {
+  flex: 1 1 16rem;
+  border-radius: .8rem;
+  padding: .55rem .85rem;
+}
+.choice-panel[data-science-bio-hm="1"] .choice-stat {
+  border-radius: .8rem;
+}
 @media (max-width: 700px) {
   .choice-row { grid-template-columns: 3rem minmax(0, 1fr); }
   .choice-picks { grid-column: 1 / -1; }
   .choice-pick { flex: 1 1 8rem; }
+  .choice-stat { width: 100%; }
+  .choice-panel[data-science-bio-hm="1"] .choice-row { grid-template-columns: 3rem minmax(0, 1fr); }
+  .choice-panel[data-science-bio-hm="1"] .choice-pick { flex: 1 1 100%; }
 }
 CSS;
 
