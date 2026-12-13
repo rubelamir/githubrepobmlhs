@@ -498,6 +498,31 @@ function sscElectiveCompleteness(array $students, array $groups, array $choiceMa
 }
 
 /**
+ * Science sections may leave কৃষি/গার্হস্থ্য empty: the additional paper is then
+ * the other of Biology or Higher Math. Other streams still require that elective.
+ *
+ * @param array<string, list<array<string, mixed>>> $groups
+ * @param list<array<string, mixed>> $subjects
+ * @return array<string, list<array<string, mixed>>>
+ */
+function sscRequiredChoiceGroups(array $groups, array $subjects): array
+{
+    if (!isScienceBiologyHigherMathFourthPair(fourthSubjectCandidates($subjects))) {
+        return $groups;
+    }
+    $required = [];
+    foreach ($groups as $name => $groupSubjects) {
+        $first = $groupSubjects[0] ?? null;
+        if (is_array($first) && (subjectIsAgriculturePaper($first) || subjectIsHomeSciencePaper($first))) {
+            continue;
+        }
+        $required[$name] = $groupSubjects;
+    }
+
+    return $required;
+}
+
+/**
  * Completeness snapshot for every section of a class (required electives only).
  *
  * @param list<array<string, mixed>> $sections
@@ -536,7 +561,7 @@ function sscClassDeterminationCompletenessReport(
             array_map(static fn (array $student): int => (int) ($student['id'] ?? 0), $students),
             $sessionYear
         );
-        $completeness = sscElectiveCompleteness($students, $groups, $choiceMap);
+        $completeness = sscElectiveCompleteness($students, sscRequiredChoiceGroups($groups, $subjects), $choiceMap);
         $label = trim((string) ($section['section_name_ban'] ?? ''));
         if ($label === '') {
             $label = trim((string) ($section['section_name'] ?? ''));
