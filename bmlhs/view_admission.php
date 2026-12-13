@@ -125,7 +125,6 @@ $pdfQuery = http_build_query(['cls' => $cls, 'gender' => $gender, 'v' => (int) @
                         <thead>
                             <tr>
                                 <th class="text-nowrap">#</th>
-                                <th class="text-nowrap">ক্রম</th>
                                 <th class="text-nowrap">শ্রেণী</th>
                                 <th class="text-nowrap">নাম</th>
                                 <th class="text-nowrap">পিতার নাম</th>
@@ -144,7 +143,6 @@ $pdfQuery = http_build_query(['cls' => $cls, 'gender' => $gender, 'v' => (int) @
                                 ?>
                                 <tr>
                                     <td class="text-nowrap"><?= h(english_to_bengali((string) ($index + 1))) ?></td>
-                                    <td class="text-nowrap"><?= ($row['admission_serial'] ?? null) !== null ? h(english_to_bengali((string) $row['admission_serial'])) : '—' ?></td>
                                     <td class="text-nowrap"><?= h((string) ($row['class_name_ban'] ?? '')) ?></td>
                                     <td class="text-nowrap"><?= h((string) ($row['name_ban'] ?? '')) ?></td>
                                     <td class="text-nowrap"><?= h((string) ($row['fname_ban'] ?? '')) ?></td>
