@@ -2,6 +2,7 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/../../shared/tabulation-sheet.php';
+require_once __DIR__ . '/../../shared/student-import.php';
 
 $subjects = [
     [
@@ -85,6 +86,43 @@ foreach (['ts-roll-cell', 'ts-name-cell', 'ts-total-cell', 'ts-result-cell', 'ts
     if (!str_contains($columnGroup, 'class="' . $class . '"')) {
         fwrite(STDERR, "FAIL: missing fixed column {$class}\n");
         exit(1);
+    }
+}
+
+foreach ([
+    'roll' => 'roll',
+    'SECTION_ID' => 'section_id',
+    'বাংলা CQ [subject:123:cq]' => 'subject:123:cq',
+    'বিজ্ঞান [SUBJECT:456:PRACTICAL]' => 'subject:456:practical',
+] as $header => $expectedKey) {
+    if (tabulationImportHeaderKey($header) !== $expectedKey) {
+        fwrite(STDERR, "FAIL: import header was not mapped: {$header}\n");
+        exit(1);
+    }
+}
+if (tabulationImportHeaderKey('বাংলা [subject:12:unknown]') !== null) {
+    fwrite(STDERR, "FAIL: invalid component header should be rejected\n");
+    exit(1);
+}
+if (class_exists(ZipArchive::class)) {
+    $bytes = tabulationXlsxBytes([
+        ['roll', 'section_id', 'student_name', 'বাংলা CQ [subject:123:cq]'],
+        ['1', '7', 'শিক্ষার্থী', ''],
+    ]);
+    $path = tempnam(sys_get_temp_dir(), 'tabulation-test-');
+    if ($path === false) {
+        fwrite(STDERR, "FAIL: could not create XLSX test file\n");
+        exit(1);
+    }
+    try {
+        file_put_contents($path, $bytes);
+        $workbookRows = studentImportReadSpreadsheet($path, 'template.xlsx');
+        if (($workbookRows[0][3] ?? '') !== 'বাংলা CQ [subject:123:cq]' || ($workbookRows[1][0] ?? '') !== '1') {
+            fwrite(STDERR, "FAIL: generated template did not round-trip through the XLSX reader\n");
+            exit(1);
+        }
+    } finally {
+        unlink($path);
     }
 }
 
