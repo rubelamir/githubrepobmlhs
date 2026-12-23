@@ -38,6 +38,118 @@ function tabulationSubjectDisplayName(string $subjectName): string
     return $subjectName;
 }
 
+function tabulationImportHeaderKey(string $header): ?string
+{
+    $header = trim(preg_replace('/^\xEF\xBB\xBF/', '', $header) ?? $header);
+    if (in_array(strtolower($header), ['roll', 'section_id', 'student_name'], true)) {
+        return strtolower($header);
+    }
+    if (preg_match('/\[subject:(\d+):(mcq|cq|practical)\]$/i', $header, $match) === 1) {
+        return 'subject:' . (int) $match[1] . ':' . strtolower($match[2]);
+    }
+
+    return null;
+}
+
+/**
+ * @param list<list<string|int|float|null>> $rows
+ */
+function tabulationXlsxBytes(array $rows, string $sheetName = 'Tabulation'): string
+{
+    if (!class_exists(ZipArchive::class)) {
+        throw new RuntimeException('সার্ভারে XLSX তৈরির জন্য Zip extension চালু নেই।');
+    }
+
+    $escape = static fn (string $value): string => htmlspecialchars(
+        preg_replace('/[\x00-\x08\x0B\x0C\x0E-\x1F]/', '', $value) ?? '',
+        ENT_QUOTES | ENT_XML1,
+        'UTF-8'
+    );
+    $columnName = static function (int $number): string {
+        $name = '';
+        while ($number > 0) {
+            $number--;
+            $name = chr(65 + ($number % 26)) . $name;
+            $number = intdiv($number, 26);
+        }
+
+        return $name;
+    };
+    $sheetRows = '';
+    foreach ($rows as $rowIndex => $row) {
+        $cells = '';
+        foreach ($row as $columnIndex => $value) {
+            if ($value === null || $value === '') {
+                continue;
+            }
+            $cellRef = $columnName($columnIndex + 1) . ($rowIndex + 1);
+            $cells .= '<c r="' . $cellRef . '" t="inlineStr"><is><t xml:space="preserve">'
+                . $escape((string) $value)
+                . '</t></is></c>';
+        }
+        $sheetRows .= '<row r="' . ($rowIndex + 1) . '">' . $cells . '</row>';
+    }
+
+    $temporaryPath = tempnam(sys_get_temp_dir(), 'tabulation-xlsx-');
+    if ($temporaryPath === false) {
+        throw new RuntimeException('Excel template তৈরি করা যায়নি।');
+    }
+
+    $zip = new ZipArchive();
+    $opened = false;
+    try {
+        if ($zip->open($temporaryPath, ZipArchive::CREATE | ZipArchive::OVERWRITE) !== true) {
+            throw new RuntimeException('Excel template তৈরি করা যায়নি।');
+        }
+        $opened = true;
+        $files = [
+            '[Content_Types].xml' => '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+                . '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'
+                . '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>'
+                . '<Default Extension="xml" ContentType="application/xml"/>'
+                . '<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>'
+                . '<Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>'
+                . '</Types>',
+            '_rels/.rels' => '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+                . '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
+                . '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/>'
+                . '</Relationships>',
+            'xl/workbook.xml' => '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+                . '<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">'
+                . '<sheets><sheet name="' . $escape(mb_substr($sheetName, 0, 31)) . '" sheetId="1" r:id="rId1"/></sheets>'
+                . '</workbook>',
+            'xl/_rels/workbook.xml.rels' => '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+                . '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
+                . '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/>'
+                . '</Relationships>',
+            'xl/worksheets/sheet1.xml' => '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+                . '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData>'
+                . $sheetRows
+                . '</sheetData></worksheet>',
+        ];
+        foreach ($files as $name => $contents) {
+            if (!$zip->addFromString($name, $contents)) {
+                throw new RuntimeException('Excel template তৈরি করা যায়নি।');
+            }
+        }
+        if (!$zip->close()) {
+            throw new RuntimeException('Excel template তৈরি করা যায়নি।');
+        }
+        $opened = false;
+        $bytes = file_get_contents($temporaryPath);
+        if ($bytes === false) {
+            throw new RuntimeException('Excel template তৈরি করা যায়নি।');
+        }
+
+        return $bytes;
+    } finally {
+        if ($opened) {
+            $zip->close();
+        }
+        unlink($temporaryPath);
+    }
+}
+
 /**
  * @param list<array<string, mixed>> $students
  * @param list<array<string, mixed>> $subjects

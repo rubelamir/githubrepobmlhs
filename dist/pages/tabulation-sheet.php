@@ -4,20 +4,26 @@ declare(strict_types=1);
 require_once __DIR__ . '/../includes/auth.php';
 require_once dirname(__DIR__, 2) . '/bmlhs/includes/site.php';
 require_once dirname(__DIR__, 2) . '/shared/tabulation-sheet.php';
+require_once dirname(__DIR__, 2) . '/shared/student-import.php';
 requireAuthentication('../examples/login-v2.php');
 requirePanelModule('tabulation-sheet');
 
+$teacher = getAuthenticatedTeacher();
+$canImportTabulation = canViewAllMarksheets($teacher);
+$isImportPost = ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST'
+    && isset($_POST['import_tabulation']);
+$requestData = ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST' ? $_POST : $_GET;
 $db = getDatabaseConnection();
 $settings = schoolSettings($db);
 $basePath = '../';
 $pageTitle = 'পরীক্ষার টেবুলেশন শীট | School Admin';
 $exams = schoolExams($db, true);
 $classes = schoolClasses($db, true);
-$examId = (int) ($_GET['exam'] ?? 0);
-$classId = (int) ($_GET['cls'] ?? 0);
-$sectionId = (int) ($_GET['sections'] ?? 0);
-$sessionYear = trim((string) ($_GET['session_year'] ?? date('Y')));
-$loadSheet = (string) ($_GET['load'] ?? '') === '1';
+$examId = (int) ($requestData['exam'] ?? 0);
+$classId = (int) ($requestData['cls'] ?? 0);
+$sectionId = (int) ($requestData['sections'] ?? 0);
+$sessionYear = normalizeSessionYear((string) ($requestData['session_year'] ?? date('Y')));
+$loadSheet = (string) ($_GET['load'] ?? '') === '1' || $isImportPost;
 $sections = $classId > 0 ? schoolSections($db, $classId, true) : [];
 $sectionId = studentFilterSectionId($sections, $classId, $sectionId);
 $filterNotice = $loadSheet ? studentFilterSelectionNotice($sections, $classId, $sectionId) : '';
@@ -100,6 +106,49 @@ if ($classId > 0) {
     }
 }
 
+$importColumns = [];
+$importSubjectRows = [];
+if ($classId > 0) {
+    $rawSubjectsBySection = [];
+    foreach ($subjects as $subject) {
+        foreach ($subject['source_ids'] ?? [] as $sourceSectionId => $sourceSubjectId) {
+            $sourceSectionId = (int) $sourceSectionId;
+            if (!isset($rawSubjectsBySection[$sourceSectionId])) {
+                $rawSubjectsBySection[$sourceSectionId] = classSubjects($db, $classId, $sourceSectionId);
+            }
+            foreach ($rawSubjectsBySection[$sourceSectionId] as $rawSubject) {
+                if ((int) $rawSubject['id'] === (int) $sourceSubjectId) {
+                    $importSubjectRows[(int) $sourceSubjectId] = $rawSubject;
+                    break;
+                }
+            }
+        }
+    }
+    foreach ($subjects as $subjectIndex => $subject) {
+        foreach ($subject['source_ids'] ?? [] as $sourceSubjectId) {
+            $sourceSubjectId = (int) $sourceSubjectId;
+            $rawSubject = $importSubjectRows[$sourceSubjectId] ?? null;
+            if ($rawSubject === null) {
+                continue;
+            }
+            foreach (['mcq', 'cq', 'practical'] as $component) {
+                if ((int) ($rawSubject['has_' . $component] ?? 0) !== 1) {
+                    continue;
+                }
+                $key = 'subject:' . $sourceSubjectId . ':' . $component;
+                $importColumns[$key] = [
+                    'subject_id' => $sourceSubjectId,
+                    'subject_index' => $subjectIndex,
+                    'component' => $component,
+                    'subject' => $rawSubject,
+                    'label' => trim((string) ($rawSubject['subject_name_ban'] ?: $rawSubject['subject_name']))
+                        . ' [' . $key . ']',
+                ];
+            }
+        }
+    }
+}
+
 $query = [
     'exam' => $examId,
     'cls' => $classId,
@@ -108,6 +157,7 @@ $query = [
     'load' => '1',
 ];
 $pdfQuery = ['download' => 'pdf'] + $query;
+$templateQuery = ['download' => 'xlsx-template'] + $query;
 $pdfFile = 'tabulation-' . preg_replace('/[^A-Za-z0-9]+/', '', $sessionYear)
     . '-e' . $examId . '-c' . $classId . ($sectionId > 0 ? '-s' . $sectionId : '') . '.pdf';
 
@@ -186,6 +236,318 @@ if ($loadSheet && $examName !== '' && $classId > 0 && $sessionYear !== '' && $su
         }
     }
     $sheetRows = buildTabulationSheetRows($students, $subjects, $marks);
+}
+
+if ($isImportPost) {
+    try {
+        if (!$canImportTabulation) {
+            throw new RuntimeException('এই অ্যাকাউন্ট থেকে টেবুলেশন শীটে নম্বর ইমপোর্ট করার অনুমতি নেই।');
+        }
+        if (!$loadSheet || $examName === '' || $classId < 1 || $students === [] || $importColumns === []) {
+            throw new RuntimeException('ইমপোর্টের আগে পরীক্ষা, শ্রেণি, শাখা ও শিক্ষাবর্ষ নির্বাচন করে শীট তৈরি করুন।');
+        }
+        $upload = $_FILES['tabulation_file'] ?? null;
+        if (!is_array($upload) || (int) ($upload['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK) {
+            throw new RuntimeException('একটি বৈধ Excel বা CSV ফাইল নির্বাচন করুন।');
+        }
+        $uploadName = (string) $upload['name'];
+        if (!in_array(strtolower(pathinfo($uploadName, PATHINFO_EXTENSION)), ['xlsx', 'csv'], true)) {
+            throw new RuntimeException('শুধু .xlsx অথবা .csv ফাইল ইমপোর্ট করা যাবে।');
+        }
+        $matrix = studentImportReadSpreadsheet((string) $upload['tmp_name'], $uploadName);
+        if (count($matrix) < 2) {
+            throw new RuntimeException('ফাইলে শিরোনামের নিচে কোনো শিক্ষার্থী বা নম্বর পাওয়া যায়নি।');
+        }
+
+        $headerKeys = [];
+        $columnIndexes = [];
+        foreach ($matrix[0] as $index => $header) {
+            $header = trim((string) $header);
+            $key = $header === '' ? null : tabulationImportHeaderKey($header);
+            if ($header !== '' && $key === null) {
+                throw new RuntimeException('ফাইলে অচেনা কলাম পাওয়া গেছে: ' . $header);
+            }
+            if ($key !== null) {
+                if (!in_array($key, ['roll', 'section_id', 'student_name'], true) && !isset($importColumns[$key])) {
+                    throw new RuntimeException('এই ফিল্টারের জন্য অচেনা বিষয়/কম্পোনেন্ট কলাম: ' . $header);
+                }
+                if (isset($columnIndexes[$key])) {
+                    throw new RuntimeException('ফাইলে একই শিরোনামের একাধিক কলাম আছে: ' . $header);
+                }
+                $columnIndexes[$key] = $index;
+            }
+            $headerKeys[$index] = $key;
+        }
+        if (!isset($columnIndexes['roll'], $columnIndexes['section_id'])) {
+            throw new RuntimeException('ফাইলে roll এবং section_id—দুইটি কলাম থাকা আবশ্যক।');
+        }
+
+        $rosterByKey = [];
+        foreach ($students as $studentIndex => $student) {
+            $rosterByKey[(string) (int) $student['sections'] . '|' . trim((string) $student['cls_roll'])] = [
+                'student' => $student,
+                'sheet_row' => $sheetRows[$studentIndex] ?? [],
+            ];
+        }
+        $importedRows = [];
+        $updates = [];
+        $errors = [];
+        $rollIndex = $columnIndexes['roll'];
+        $sectionIndex = $columnIndexes['section_id'];
+        foreach (array_slice($matrix, 1) as $rowIndex => $row) {
+            $rowNumber = $rowIndex + 2;
+            $row = array_map(static fn ($value): string => trim((string) $value), $row);
+            if (count(array_filter($row, static fn (string $value): bool => $value !== '')) === 0) {
+                continue;
+            }
+            foreach ($row as $columnIndex => $value) {
+                if (($headerKeys[$columnIndex] ?? null) === null && $value !== '') {
+                    $errors[] = 'সারি ' . $rowNumber . ': শিরোনামবিহীন কলামে তথ্য আছে।';
+                    break;
+                }
+            }
+            $roll = trim((string) ($row[$rollIndex] ?? ''));
+            $sectionValue = trim((string) ($row[$sectionIndex] ?? ''));
+            if (function_exists('asciiDigits')) {
+                $roll = asciiDigits($roll);
+                $sectionValue = asciiDigits($sectionValue);
+            }
+            if ($roll === '' || !ctype_digit($sectionValue)) {
+                $errors[] = 'সারি ' . $rowNumber . ': roll এবং বৈধ section_id দিতে হবে।';
+                continue;
+            }
+            $studentKey = (string) (int) $sectionValue . '|' . $roll;
+            if (!isset($rosterByKey[$studentKey])) {
+                $errors[] = 'সারি ' . $rowNumber . ': রোল ' . $roll . ' এই শাখার তালিকায় নেই।';
+                continue;
+            }
+            if (isset($importedRows[$studentKey])) {
+                $errors[] = 'সারি ' . $rowNumber . ': রোল ' . $roll . ' একাধিকবার আছে।';
+                continue;
+            }
+            $importedRows[$studentKey] = true;
+            $student = $rosterByKey[$studentKey]['student'];
+            $sheetRow = $rosterByKey[$studentKey]['sheet_row'];
+            foreach ($columnIndexes as $key => $columnIndex) {
+                if (!isset($importColumns[$key])) {
+                    continue;
+                }
+                $value = trim((string) ($row[$columnIndex] ?? ''));
+                if ($value === '') {
+                    continue;
+                }
+                $value = function_exists('asciiDigits') ? asciiDigits($value) : $value;
+                if (!is_numeric($value) || !is_finite((float) $value) || (float) $value < 0) {
+                    $errors[] = 'সারি ' . $rowNumber . ': ' . $importColumns[$key]['label'] . ' নম্বরটি বৈধ নয়।';
+                    continue;
+                }
+                $column = $importColumns[$key];
+                $subjectIndex = (int) $column['subject_index'];
+                $subject = $subjects[$subjectIndex];
+                $sourceIds = $subject['source_ids'] ?? [];
+                $expectedSubjectId = (int) ($sourceIds[(int) $student['sections']] ?? $sourceIds[0] ?? 0);
+                if (
+                    $expectedSubjectId !== (int) $column['subject_id']
+                    || empty($sheetRow['cells'][$subjectIndex]['applicable'])
+                ) {
+                    $errors[] = 'সারি ' . $rowNumber . ': রোল ' . $roll . ' এই বিষয়ের জন্য প্রযোজ্য নয়।';
+                    continue;
+                }
+                $updateKey = (int) $student['id'] . '|' . (int) $column['subject_id'];
+                if (!isset($updates[$updateKey])) {
+                    $updates[$updateKey] = [
+                        'student' => $student,
+                        'subject' => $column['subject'],
+                        'subject_id' => (int) $column['subject_id'],
+                        'mcq' => null,
+                        'cq' => null,
+                        'practical' => null,
+                        'entered' => [],
+                    ];
+                }
+                $updates[$updateKey][$column['component']] = (float) $value;
+                $updates[$updateKey]['entered'][$column['component']] = true;
+            }
+            if (count($errors) >= 20) {
+                break;
+            }
+        }
+        if ($importedRows === []) {
+            $errors[] = 'ইমপোর্ট করার মতো কোনো বৈধ শিক্ষার্থী সারি পাওয়া যায়নি।';
+        }
+
+        $subjectIds = array_values(array_unique(array_map(
+            static fn (array $column): int => (int) $column['subject_id'],
+            array_values($importColumns)
+        )));
+        if ($updates !== [] && $subjectIds !== []) {
+            $idParams = [];
+            $placeholders = [];
+            foreach ($subjectIds as $index => $subjectId) {
+                $key = 'import_subject_' . $index;
+                $placeholders[] = ':' . $key;
+                $idParams[$key] = $subjectId;
+            }
+            $markParams = [
+                'class_id' => $classId,
+                'exam_id' => $examId,
+                'session_year' => $sessionYear,
+            ] + $idParams;
+            $existingMarks = fetchRows(
+                $db,
+                'SELECT cls_roll, section_id, class_subject_id, mcq, cq, practical, session_year
+                 FROM student_marks
+                 WHERE class_id = :class_id AND exam_id = :exam_id
+                   AND (session_year = :session_year OR session_year = \'\')
+                   AND class_subject_id IN (' . implode(', ', $placeholders) . ')',
+                $markParams
+            );
+            $existingByKey = [];
+            foreach ($existingMarks as $mark) {
+                $key = trim((string) $mark['cls_roll']) . '|' . (int) $mark['section_id'] . '|' . (int) $mark['class_subject_id'];
+                if (!isset($existingByKey[$key]) || (string) $mark['session_year'] === $sessionYear) {
+                    $existingByKey[$key] = $mark;
+                }
+            }
+            foreach ($updates as &$update) {
+                $student = $update['student'];
+                $existing = $existingByKey[
+                    trim((string) $student['cls_roll']) . '|' . (int) $student['sections'] . '|' . $update['subject_id']
+                ] ?? $existingByKey[
+                    trim((string) $student['cls_roll']) . '|0|' . $update['subject_id']
+                ] ?? [];
+                foreach (['mcq', 'cq', 'practical'] as $component) {
+                    if (!isset($update['entered'][$component])) {
+                        $update[$component] = subjectMarkValue($existing[$component] ?? null);
+                    }
+                }
+                $limitError = subjectComponentLimitError(
+                    $update['subject'],
+                    $update['mcq'],
+                    $update['cq'],
+                    $update['practical'],
+                    (string) $student['cls_roll']
+                );
+                if ($limitError !== null) {
+                    $errors[] = $limitError;
+                }
+            }
+            unset($update);
+        }
+        if (tableExists($db, 'mark_submissions') && $updates !== []) {
+            $submissionRows = fetchRows(
+                $db,
+                'SELECT section_id, class_subject_id, status FROM mark_submissions
+                 WHERE class_id = :class_id AND exam_id = :exam_id
+                   AND (session_year = :session_year OR session_year = \'\')',
+                ['class_id' => $classId, 'exam_id' => $examId, 'session_year' => $sessionYear]
+            );
+            $submitted = [];
+            foreach ($submissionRows as $submission) {
+                if ((string) $submission['status'] === 'submitted') {
+                    $submitted[(int) $submission['section_id'] . '|' . (int) $submission['class_subject_id']] = true;
+                }
+            }
+            foreach ($updates as $update) {
+                $section = (int) $update['student']['sections'];
+                $subjectId = (int) $update['subject_id'];
+                if (isset($submitted[$section . '|' . $subjectId]) || isset($submitted['0|' . $subjectId])) {
+                    $errors[] = 'রোল ' . (string) $update['student']['cls_roll']
+                        . ' এর বিষয়টি Final Submit করা আছে। ইমপোর্টের আগে বিষয়টি Reopen করুন।';
+                }
+            }
+        }
+        if ($errors !== []) {
+            throw new RuntimeException(implode(' ', array_slice(array_unique($errors), 0, 10)));
+        }
+        if ($updates === []) {
+            throw new RuntimeException('কোনো নম্বর দেওয়া হয়নি; ফাঁকা ঘর আগের নম্বর অপরিবর্তিত রাখে।');
+        }
+
+        $db->beginTransaction();
+        foreach ($updates as $update) {
+            $student = $update['student'];
+            upsertStudentSubjectMark(
+                $db,
+                (int) $student['id'],
+                (string) $student['cls_roll'],
+                $classId,
+                (int) $student['sections'],
+                $sessionYear,
+                $examId,
+                (int) $update['subject_id'],
+                $update['mcq'],
+                $update['cq'],
+                $update['practical'],
+                (string) ($teacher['teacher_mobile'] ?? '')
+            );
+        }
+        $db->commit();
+        redirectWithMessage(
+            'tabulation-sheet.php?' . http_build_query(array_diff_key($query, ['load' => true])),
+            'success',
+            count($updates) . 'টি শিক্ষার্থী-বিষয়ের নম্বর সংরক্ষিত হয়েছে। Final Submit না হওয়া পর্যন্ত খসড়া নম্বর ফলাফলে দেখাবে না।'
+        );
+        exit;
+    } catch (PDOException $exception) {
+        if ($db->inTransaction()) {
+            $db->rollBack();
+        }
+        error_log('Tabulation sheet import database error: ' . $exception->getMessage());
+        $importError = 'ডেটাবেজে নম্বর সংরক্ষণ করা যায়নি। কোনো নম্বর পরিবর্তন করা হয়নি; আবার চেষ্টা করুন।';
+    } catch (RuntimeException $exception) {
+        if ($db->inTransaction()) {
+            $db->rollBack();
+        }
+        $importError = $exception->getMessage();
+    } catch (Throwable $exception) {
+        if ($db->inTransaction()) {
+            $db->rollBack();
+        }
+        error_log('Tabulation sheet import failed: ' . $exception->getMessage());
+        $importError = 'নম্বর ইমপোর্ট করা যায়নি। ফাইল ও নির্বাচিত শীট যাচাই করে আবার চেষ্টা করুন।';
+    }
+}
+
+if (($_GET['download'] ?? '') === 'xlsx-template') {
+    if (!$loadSheet || $examName === '' || $students === [] || $importColumns === []) {
+        redirectWithMessage(
+            'tabulation-sheet.php?' . http_build_query(array_diff_key($query, ['load' => true])),
+            'warning',
+            'Excel Template তৈরির আগে পরীক্ষা, শ্রেণি, শাখা ও শিক্ষাবর্ষ নির্বাচন করে শীট তৈরি করুন।'
+        );
+        exit;
+    }
+    $templateRows = [['roll', 'section_id', 'student_name']];
+    foreach ($importColumns as $column) {
+        $templateRows[0][] = $column['label'];
+    }
+    foreach ($students as $student) {
+        $templateRow = [
+            (string) $student['cls_roll'],
+            (string) $student['sections'],
+            (string) ($student['name_ban'] ?: $student['name_eng']),
+        ];
+        foreach ($importColumns as $_column) {
+            $templateRow[] = '';
+        }
+        $templateRows[] = $templateRow;
+    }
+    try {
+        $xlsxBytes = tabulationXlsxBytes($templateRows, 'Tabulation');
+        header('Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+        header('Content-Disposition: attachment; filename="tabulation-template-' . $examId . '-' . $classId . '.xlsx"');
+        header('Content-Length: ' . strlen($xlsxBytes));
+        echo $xlsxBytes;
+    } catch (Throwable $exception) {
+        error_log('Tabulation template generation failed: ' . $exception->getMessage());
+        redirectWithMessage(
+            'tabulation-sheet.php?' . http_build_query(array_diff_key($query, ['load' => true])),
+            'danger',
+            'Excel Template তৈরি করা যায়নি। সার্ভারের Zip extension সক্রিয় আছে কি না যাচাই করুন।'
+        );
+    }
+    exit;
 }
 
 if (($_GET['download'] ?? '') === 'pdf') {
@@ -336,11 +698,42 @@ include __DIR__ . '/../includes/layout-head.php';
             <?php if ($filterNotice !== ''): ?>
               <div class="alert alert-warning no-print"><i class="bi bi-exclamation-triangle me-1"></i><?= h($filterNotice) ?></div>
             <?php endif; ?>
+            <?php if (!empty($importError)): ?>
+              <div class="alert alert-danger no-print"><i class="bi bi-exclamation-triangle me-1"></i><?= h($importError) ?></div>
+            <?php endif; ?>
 
             <?php if ($loadSheet): ?>
               <?php if ($sheetRows === []): ?>
                 <div class="alert alert-warning">এই নির্বাচন অনুযায়ী শিক্ষার্থী বা সক্রিয় বিষয় পাওয়া যায়নি। পরীক্ষা, শ্রেণি, শিক্ষাবর্ষ এবং বিষয় তালিকা যাচাই করুন।</div>
               <?php else: ?>
+                <?php if ($canImportTabulation): ?>
+                  <div class="card stat-card mb-3 no-print">
+                    <div class="card-body d-flex flex-column gap-3">
+                      <div>
+                        <h5 class="mb-1">Excel থেকে নম্বর ইমপোর্ট</h5>
+                        <p class="small text-secondary mb-0">এই পরীক্ষা, শ্রেণি, শাখা ও শিক্ষাবর্ষের জন্য তৈরি Template ব্যবহার করুন। ফাঁকা নম্বর আগের নম্বর অপরিবর্তিত রাখবে; ইমপোর্ট করা নম্বর খসড়া থাকবে, Final Submit না হওয়া পর্যন্ত ফলাফলে দেখাবে না।</p>
+                      </div>
+                      <div class="d-flex flex-wrap align-items-end gap-2">
+                        <a class="btn btn-outline-success" href="<?= h('tabulation-sheet.php?' . http_build_query($templateQuery)) ?>">
+                          <i class="bi bi-file-earmark-arrow-down me-1"></i>Excel Template ডাউনলোড
+                        </a>
+                        <form method="post" enctype="multipart/form-data" class="d-flex flex-wrap align-items-end gap-2">
+                          <?= csrfField() ?>
+                          <input type="hidden" name="import_tabulation" value="1">
+                          <input type="hidden" name="exam" value="<?= (int) $examId ?>">
+                          <input type="hidden" name="cls" value="<?= (int) $classId ?>">
+                          <input type="hidden" name="sections" value="<?= (int) $sectionId ?>">
+                          <input type="hidden" name="session_year" value="<?= h($sessionYear) ?>">
+                          <div>
+                            <label class="form-label mb-1" for="tabulationImportFile">Excel বা CSV (সর্বোচ্চ ৫ MB)</label>
+                            <input class="form-control" type="file" id="tabulationImportFile" name="tabulation_file" accept=".xlsx,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv" required>
+                          </div>
+                          <button class="btn btn-primary" type="submit"><i class="bi bi-upload me-1"></i>নম্বর ইমপোর্ট</button>
+                        </form>
+                      </div>
+                    </div>
+                  </div>
+                <?php endif; ?>
                 <div class="d-flex justify-content-end gap-2 mb-2 no-print">
                   <a class="btn btn-outline-success" href="<?= h('tabulation-sheet.php?' . http_build_query($pdfQuery)) ?>"><i class="bi bi-file-earmark-pdf me-1"></i>PDF ডাউনলোড (Legal Landscape)</a>
                   <button class="btn btn-primary" type="button" onclick="window.print()"><i class="bi bi-printer me-1"></i>প্রিন্ট</button>
