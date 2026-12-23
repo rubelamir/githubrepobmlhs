@@ -12,7 +12,33 @@ function resultsCsvHeader(string $value): string
 
 function readResultsCsv($stream, array $requiredColumns): array
 {
-    $header = fgetcsv($stream, null, ',', '"', '');
+    $firstLine = fgets($stream);
+    if ($firstLine === false) {
+        throw new RuntimeException('CSV ফাইলটি খালি অথবা পড়া যাচ্ছে না।');
+    }
+
+    $firstLine = preg_replace('/^\xEF\xBB\xBF/', '', $firstLine) ?? $firstLine;
+    $line = 1;
+    if (preg_match('/^\s*sep=(,|;|\t)\s*$/i', $firstLine, $separatorMatch) === 1) {
+        $delimiter = $separatorMatch[1];
+        $line++;
+    } else {
+        $delimiterCounts = [
+            ',' => substr_count($firstLine, ','),
+            ';' => substr_count($firstLine, ';'),
+            "\t" => substr_count($firstLine, "\t"),
+        ];
+        arsort($delimiterCounts);
+        $delimiter = (string) array_key_first($delimiterCounts);
+        if ($delimiterCounts[$delimiter] === 0) {
+            $delimiter = ',';
+        }
+        if (fseek($stream, 0) !== 0) {
+            throw new RuntimeException('CSV ফাইলটি পড়া যাচ্ছে না।');
+        }
+    }
+
+    $header = fgetcsv($stream, null, $delimiter, '"', '');
     if (!is_array($header) || $header === []) {
         throw new RuntimeException('CSV ফাইলটি খালি অথবা পড়া যাচ্ছে না।');
     }
@@ -34,8 +60,7 @@ function readResultsCsv($stream, array $requiredColumns): array
     }
 
     $rows = [];
-    $line = 1;
-    while (($values = fgetcsv($stream, null, ',', '"', '')) !== false) {
+    while (($values = fgetcsv($stream, null, $delimiter, '"', '')) !== false) {
         $line++;
         if (count($rows) >= 2000) {
             throw new RuntimeException('একটি CSV-তে সর্বোচ্চ ২০০০টি student row import করা যাবে।');
