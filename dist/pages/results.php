@@ -32,6 +32,7 @@ $examId = (int) ($_GET['exam'] ?? 0);
 $classId = (int) ($_GET['cls'] ?? 0);
 $sectionId = (int) ($_GET['sections'] ?? 0);
 $subjectId = (int) ($_GET['subject_id'] ?? 0);
+$bulkSubjectsMode = (($_GET['mode'] ?? '') === 'subjects');
 $sessionYear = normalizeSessionYear((string) ($_GET['session_year'] ?? date('Y')));
 if ($sessionYear === '') {
     $sessionYear = date('Y');
@@ -72,6 +73,10 @@ if ($classId > 0 && $sessionYear !== '' && $selectedSubject !== null && $examId 
 }
 
 $canEditMarks = $isOwnerTeacher && !$isFinal;
+$editableSubjects = array_values(array_filter(
+    $subjects,
+    static fn (array $subjectRow): bool => canEditClassSubject($subjectRow, $teacher)
+));
 $canReopenSubmission = $seeAll && $isFinal;
 $examName = '';
 foreach ($exams as $exam) {
@@ -106,6 +111,9 @@ $resultsQuery = [
     'session_year' => $sessionYear,
     'subject_id' => $subjectId,
 ];
+if ($bulkSubjectsMode) {
+    $resultsQuery['mode'] = 'subjects';
+}
 $pdfQuery = ['download' => 'pdf'] + $resultsQuery;
 $pdfFile = 'marksheet-' . preg_replace('/[^A-Za-z0-9]+/', '', $sessionYear)
     . '-e' . $examId . '-c' . $classId . '-s' . $subjectId . '.pdf';
@@ -569,6 +577,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $classId = (int) ($_POST['cls'] ?? 0);
     $sectionId = (int) ($_POST['sections'] ?? 0);
     $subjectId = (int) ($_POST['subject_id'] ?? 0);
+    $bulkSubjectsMode = isset($_POST['bulk_subject_marks']);
     $sessionYear = normalizeSessionYear((string) ($_POST['session_year'] ?? ''));
     $q = http_build_query([
         'exam' => $examId,
@@ -576,23 +585,157 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         'sections' => $sectionId,
         'session_year' => $sessionYear,
         'subject_id' => $subjectId,
+        'mode' => $bulkSubjectsMode ? 'subjects' : null,
     ]);
     try {
-        if ($examId < 1 || $classId < 1 || $subjectId < 1 || $sessionYear === '') {
+        if ($examId < 1 || $classId < 1 || (!$bulkSubjectsMode && $subjectId < 1) || $sessionYear === '') {
             throw new RuntimeException('Select exam, class, subject and session.');
         }
-        if (classSubjectById($db, $subjectId) === null) {
+        if (!$bulkSubjectsMode && classSubjectById($db, $subjectId) === null) {
             throw new RuntimeException('Subject not found.');
         }
         $subject = null;
-        foreach (classSubjects($db, $classId, $sectionId) as $row) {
-            if ((int) $row['id'] === $subjectId) {
-                $subject = $row;
-                break;
+        if (!$bulkSubjectsMode) {
+            foreach (classSubjects($db, $classId, $sectionId) as $row) {
+                if ((int) $row['id'] === $subjectId) {
+                    $subject = $row;
+                    break;
+                }
             }
         }
-        if ($subject === null) {
+        if (!$bulkSubjectsMode && $subject === null) {
             throw new RuntimeException('Subject not found in this class / section.');
+        }
+
+        if ($bulkSubjectsMode) {
+            if ($sectionId < 1 && schoolSections($db, $classId) !== []) {
+                throw new RuntimeException('এই শ্রেণীতে শাখা আছে—একটি শাখা নির্বাচন করে নম্বর এন্ট্রি করুন।');
+            }
+
+            $bulkSubjects = classSubjects($db, $classId, $sectionId);
+            if (!$seeAll) {
+                $bulkSubjects = filterSubjectsForTeacher($bulkSubjects, $teacherMobile);
+            }
+            $bulkSubjects = array_values(array_filter(
+                $bulkSubjects,
+                static fn (array $subjectRow): bool => canEditClassSubject($subjectRow, $teacher)
+            ));
+            if ($bulkSubjects === []) {
+                throw new RuntimeException('এই শাখার কোনো editable বিষয় পাওয়া যায়নি। কেবল আপনার বিষয়ের নম্বর এন্ট্রি করা যাবে।');
+            }
+
+            $classStudents = classSectionStudents($db, $classId, $sectionId, $sessionYear);
+            $bulkMcq = is_array($_POST['bulk_mcq'] ?? null) ? $_POST['bulk_mcq'] : [];
+            $bulkCq = is_array($_POST['bulk_cq'] ?? null) ? $_POST['bulk_cq'] : [];
+            $bulkPractical = is_array($_POST['bulk_practical'] ?? null) ? $_POST['bulk_practical'] : [];
+            $saved = 0;
+            $incompleteForm = false;
+
+            $db->beginTransaction();
+            foreach ($bulkSubjects as $subjectRow) {
+                $subjectIdForSave = (int) $subjectRow['id'];
+                if (isMarkSubmissionFinal($db, $classId, $sectionId, $sessionYear, $examId, $subjectIdForSave)) {
+                    continue;
+                }
+
+                $roster = studentsTakingSubject($db, $classStudents, $subjectRow, $sessionYear);
+                $mcqInputs = is_array($bulkMcq[$subjectIdForSave] ?? null) ? $bulkMcq[$subjectIdForSave] : [];
+                $cqInputs = is_array($bulkCq[$subjectIdForSave] ?? null) ? $bulkCq[$subjectIdForSave] : [];
+                $practicalInputs = is_array($bulkPractical[$subjectIdForSave] ?? null) ? $bulkPractical[$subjectIdForSave] : [];
+                $hasMcq = (int) ($subjectRow['has_mcq'] ?? 0) === 1;
+                $hasCq = (int) ($subjectRow['has_cq'] ?? 0) === 1;
+                $hasPractical = (int) ($subjectRow['has_practical'] ?? 0) === 1;
+
+                foreach ($roster as $studentRow) {
+                    $studentId = (int) $studentRow['id'];
+                    $roll = (string) $studentRow['cls_roll'];
+                    $ref = signedRecordRef($studentId, 'student');
+                    if (
+                        ($hasMcq && !array_key_exists($ref, $mcqInputs))
+                        || ($hasCq && !array_key_exists($ref, $cqInputs))
+                        || ($hasPractical && !array_key_exists($ref, $practicalInputs))
+                    ) {
+                        $incompleteForm = true;
+                        break;
+                    }
+
+                    $mcqParsed = $hasMcq
+                        ? parseMarkComponentInput((string) ($mcqInputs[$ref] ?? ''), 'MCQ', $roll)
+                        : ['ok' => true, 'value' => null, 'error' => null];
+                    $cqParsed = $hasCq
+                        ? parseMarkComponentInput((string) ($cqInputs[$ref] ?? ''), 'CQ', $roll)
+                        : ['ok' => true, 'value' => null, 'error' => null];
+                    $practicalParsed = $hasPractical
+                        ? parseMarkComponentInput((string) ($practicalInputs[$ref] ?? ''), 'Practical', $roll)
+                        : ['ok' => true, 'value' => null, 'error' => null];
+
+                    foreach ([$mcqParsed, $cqParsed, $practicalParsed] as $parsed) {
+                        if (!$parsed['ok']) {
+                            throw new RuntimeException((string) $parsed['error']);
+                        }
+                    }
+
+                    $mcq = $mcqParsed['value'];
+                    $cq = $cqParsed['value'];
+                    $practical = $practicalParsed['value'];
+                    if ($mcq === null && $cq === null && $practical === null) {
+                        deleteStudentSubjectMark(
+                            $db,
+                            $roll,
+                            $classId,
+                            $sectionId,
+                            $sessionYear,
+                            $examId,
+                            $subjectIdForSave
+                        );
+                        continue;
+                    }
+
+                    $limitError = subjectComponentLimitError($subjectRow, $mcq, $cq, $practical, $roll);
+                    if ($limitError !== null) {
+                        throw new RuntimeException($limitError);
+                    }
+                    $totalMark = (float) ($mcq ?? 0) + (float) ($cq ?? 0) + (float) ($practical ?? 0);
+                    $fullMarks = (float) ($subjectRow['full_marks'] ?? 100);
+                    if ($fullMarks > 0 && $totalMark > $fullMarks) {
+                        throw new RuntimeException(
+                            'রোল ' . $roll . '-এর মোট নম্বর পূর্ণমান '
+                            . formatFullMarksLabel($fullMarks) . ' অতিক্রম করতে পারে না।'
+                        );
+                    }
+
+                    upsertStudentSubjectMark(
+                        $db,
+                        $studentId,
+                        $roll,
+                        $classId,
+                        $sectionId,
+                        $sessionYear,
+                        $examId,
+                        $subjectIdForSave,
+                        $mcq,
+                        $cq,
+                        $practical,
+                        $teacherMobile
+                    );
+                    $saved++;
+                }
+                if ($incompleteForm) {
+                    break;
+                }
+            }
+            if ($incompleteForm) {
+                throw new RuntimeException(
+                    'ফর্মের সব নম্বর সার্ভারে পৌঁছায়নি। পৃষ্ঠা reload করে কম সংখ্যক বিষয় একসাথে সংরক্ষণ করুন।'
+                );
+            }
+            $db->commit();
+            redirectWithMessage(
+                'results.php?' . $q,
+                'success',
+                'সব বিষয়ের মার্ক একসাথে সংরক্ষণ করা হয়েছে: '
+                    . $saved . ' entry(s).'
+            );
         }
 
         if (isset($_POST['reopen_submission'])) {
@@ -888,7 +1031,7 @@ include __DIR__ . '/../includes/layout-head.php';
             <?php if (!$seeAll && $assignedSubjects === []): ?>
               <div class="alert alert-warning">আপনার মোবাইল নম্বরে এখনো কোনো বিষয় শিক্ষক হিসেবে নির্ধারণ করা হয়নি। অন্য শিক্ষকের মার্কশিট দেখা যাবে না। প্রধান শিক্ষক Academic structure → Subjects থেকে আপনাকে বিষয় শিক্ষক হিসেবে যোগ করুন।</div>
             <?php endif; ?>
-            <?php if ($selectedSubject && $examId > 0 && $students !== [] && ($isOwnerTeacher || ($seeAll && $submission !== null))): ?>
+            <?php if (!$bulkSubjectsMode && $selectedSubject && $examId > 0 && $students !== [] && ($isOwnerTeacher || ($seeAll && $submission !== null))): ?>
               <div class="card stat-card mb-3 results-status-card no-print">
                 <div class="card-body d-flex flex-wrap align-items-center justify-content-between gap-3">
                   <div>
@@ -942,7 +1085,7 @@ include __DIR__ . '/../includes/layout-head.php';
                 </div>
               </div>
             <?php endif; ?>
-            <?php if ($selectedSubject && $examId > 0 && $students !== [] && ($seeAll || $isOwnerTeacher)): ?>
+            <?php if (!$bulkSubjectsMode && $selectedSubject && $examId > 0 && $students !== [] && ($seeAll || $isOwnerTeacher)): ?>
               <div class="card stat-card mb-3 results-filters results-csv-panel">
                 <div class="card-body d-flex flex-wrap align-items-end justify-content-between gap-3">
                   <div>
@@ -1025,10 +1168,179 @@ include __DIR__ . '/../includes/layout-head.php';
                   <?php endif; ?>
                 </div>
                 <div class="col-md-1"><button class="btn btn-outline-primary w-100">Load</button></div>
+                <?php if ($examId > 0 && $classId > 0 && $sectionId > 0 && $editableSubjects !== []): ?>
+                  <div class="col-md-12">
+                    <a class="btn btn-outline-success" href="<?= h('results.php?' . http_build_query([
+                      'exam' => $examId,
+                      'cls' => $classId,
+                      'sections' => $sectionId,
+                      'session_year' => $sessionYear,
+                      'mode' => 'subjects',
+                    ])) ?>">
+                      <i class="bi bi-grid-3x3-gap me-1"></i>সব বিষয় একসাথে নাম্বার এন্ট্রি
+                    </a>
+                  </div>
+                <?php endif; ?>
               </div>
             </form>
             <?php if ($filterNotice !== ''): ?>
               <div class="alert alert-warning results-filters"><i class="bi bi-exclamation-triangle me-1"></i><?= h($filterNotice) ?></div>
+            <?php endif; ?>
+            <?php if ($bulkSubjectsMode): ?>
+              <?php
+                $bulkEditableSubjects = $editableSubjects;
+                $bulkAllStudents = ($examId > 0 && $classId > 0 && $sectionId > 0)
+                  ? classSectionStudents($db, $classId, $sectionId, $sessionYear)
+                  : [];
+                $bulkSubjectRosters = [];
+                $bulkSubjectMarks = [];
+                $bulkSubjectFinal = [];
+                foreach ($bulkEditableSubjects as $bulkSubjectRow) {
+                  $bulkSubjectId = (int) $bulkSubjectRow['id'];
+                  $bulkSubjectFinal[$bulkSubjectId] = ($examId > 0 && $classId > 0 && $sectionId > 0)
+                    && isMarkSubmissionFinal($db, $classId, $sectionId, $sessionYear, $examId, $bulkSubjectId);
+                  $bulkSubjectRosters[$bulkSubjectId] = [];
+                  foreach (studentsTakingSubject($db, $bulkAllStudents, $bulkSubjectRow, $sessionYear) as $bulkStudentRow) {
+                    $bulkSubjectRosters[$bulkSubjectId][(int) $bulkStudentRow['id']] = true;
+                  }
+                  $bulkSubjectMarks[$bulkSubjectId] = ($examId > 0 && $classId > 0 && $sectionId > 0)
+                    ? marksByStudentForSubject($db, $classId, $sectionId, $sessionYear, $examId, $bulkSubjectId, false, true)
+                    : [];
+                }
+              ?>
+              <div class="card stat-card mb-3 results-mark-sheet" id="resultsBulkMarkSheet">
+                <?php if ($bulkEditableSubjects !== [] && $bulkAllStudents !== []): ?>
+                  <form method="post">
+                    <?= csrfField() ?>
+                    <input type="hidden" name="bulk_subject_marks" value="1">
+                    <input type="hidden" name="exam" value="<?= (int) $examId ?>">
+                    <input type="hidden" name="cls" value="<?= (int) $classId ?>">
+                    <input type="hidden" name="sections" value="<?= (int) $sectionId ?>">
+                    <input type="hidden" name="session_year" value="<?= h($sessionYear) ?>">
+                <?php endif; ?>
+                    <div class="card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
+                      <div>
+                        <strong>সব বিষয় একসাথে নাম্বার এন্ট্রি</strong>
+                        <div class="small text-secondary">
+                          <?= h($examName) ?> · <?= h($className) ?><?= $sectionName !== '' ? ' · ' . h($sectionName) : '' ?> · <?= h($sessionYear) ?>
+                        </div>
+                        <div class="small text-secondary">শুধু আপনার নির্ধারিত বিষয়গুলো সম্পাদনা করা যাবে। আগে থাকা নম্বরগুলো ঘরে দেখানো হবে।</div>
+                      </div>
+                      <div class="d-flex flex-wrap gap-2">
+                        <a class="btn btn-outline-secondary" href="<?= h('results.php?' . http_build_query([
+                          'exam' => $examId,
+                          'cls' => $classId,
+                          'sections' => $sectionId,
+                          'session_year' => $sessionYear,
+                        ])) ?>">একক বিষয় এন্ট্রি</a>
+                        <?php if ($bulkEditableSubjects !== [] && $bulkAllStudents !== []): ?>
+                          <button class="btn btn-success" type="submit">সব বিষয় Save করুন</button>
+                        <?php endif; ?>
+                      </div>
+                    </div>
+                    <div class="card-body p-0">
+                      <?php if ($examId < 1 || $classId < 1 || $sectionId < 1): ?>
+                        <div class="alert alert-warning m-3 mb-0">পরীক্ষা, শ্রেণি ও শাখা নির্বাচন করে Load করুন।</div>
+                      <?php elseif ($bulkEditableSubjects === []): ?>
+                        <div class="alert alert-warning m-3 mb-0">এই শাখায় আপনার এন্ট্রি করার মতো কোনো বিষয় নেই।</div>
+                      <?php elseif ($bulkAllStudents === []): ?>
+                        <div class="alert alert-warning m-3 mb-0">এই শাখায় কোনো শিক্ষার্থী পাওয়া যায়নি।</div>
+                      <?php else: ?>
+                        <div class="table-responsive">
+                          <table class="table table-sm table-striped align-middle mb-0">
+                            <thead>
+                              <tr>
+                                <th style="min-width:10rem">রোল / নাম</th>
+                                <?php foreach ($bulkEditableSubjects as $bulkSubjectRow): ?>
+                                  <?php $bulkSubjectId = (int) $bulkSubjectRow['id']; ?>
+                                  <th style="min-width:14rem">
+                                    <?= h((string) ($bulkSubjectRow['subject_name_ban'] ?: $bulkSubjectRow['subject_name'])) ?>
+                                    <div class="small text-secondary">পূর্ণমান <?= h(formatFullMarksLabel((float) ($bulkSubjectRow['full_marks'] ?? 100))) ?></div>
+                                    <?php if ($bulkSubjectFinal[$bulkSubjectId]): ?>
+                                      <span class="badge text-bg-secondary">Final Submitted · read-only</span>
+                                    <?php endif; ?>
+                                  </th>
+                                <?php endforeach; ?>
+                              </tr>
+                            </thead>
+                            <tbody>
+                              <?php foreach ($bulkAllStudents as $bulkStudentRow): ?>
+                                <?php
+                                  $bulkStudentId = (int) $bulkStudentRow['id'];
+                                  $bulkStudentRef = signedRecordRef($bulkStudentId, 'student');
+                                  $bulkRoll = (string) $bulkStudentRow['cls_roll'];
+                                  $bulkName = trim((string) ($bulkStudentRow['name_ban'] ?: $bulkStudentRow['name_eng']));
+                                ?>
+                                <tr>
+                                  <td><strong><?= h(bnDigits($bulkRoll)) ?></strong><div class="small text-secondary"><?= h($bulkName) ?></div></td>
+                                  <?php foreach ($bulkEditableSubjects as $bulkSubjectRow): ?>
+                                    <?php
+                                      $bulkSubjectId = (int) $bulkSubjectRow['id'];
+                                      $bulkMarkMap = $bulkSubjectMarks[$bulkSubjectId] ?? [];
+                                      $bulkMark = $bulkMarkMap['id:' . $bulkStudentId] ?? $bulkMarkMap['roll:' . $bulkRoll] ?? [];
+                                      $bulkApplies = isset($bulkSubjectRosters[$bulkSubjectId][$bulkStudentId]);
+                                      $bulkFinal = $bulkSubjectFinal[$bulkSubjectId];
+                                    ?>
+                                    <td>
+                                      <?php if (!$bulkApplies): ?>
+                                        <span class="text-secondary">—</span>
+                                      <?php elseif ($bulkFinal): ?>
+                                        <?php
+                                          $finalMcq = formatMarkValue($bulkMark['mcq'] ?? '');
+                                          $finalCq = formatMarkValue($bulkMark['cq'] ?? '');
+                                          $finalPractical = formatMarkValue($bulkMark['practical'] ?? '');
+                                        ?>
+                                        <span class="small text-secondary">
+                                          <?= h(implode(' · ', array_filter([
+                                            $finalMcq !== '' ? 'MCQ ' . $finalMcq : '',
+                                            $finalCq !== '' ? 'CQ ' . $finalCq : '',
+                                            $finalPractical !== '' ? 'Practical ' . $finalPractical : '',
+                                          ])) ?: '—') ?>
+                                        </span>
+                                      <?php else: ?>
+                                        <div class="d-flex flex-wrap gap-2">
+                                          <?php if ((int) ($bulkSubjectRow['has_mcq'] ?? 0) === 1): ?>
+                                            <div>
+                                              <label class="form-label small mb-1">MCQ</label>
+                                              <input class="form-control form-control-sm" type="text" inputmode="decimal" maxlength="6"
+                                                name="bulk_mcq[<?= $bulkSubjectId ?>][<?= h($bulkStudentRef) ?>]"
+                                                value="<?= h(formatMarkValue($bulkMark['mcq'] ?? '')) ?>"
+                                                aria-label="রোল <?= h($bulkRoll) ?> MCQ">
+                                            </div>
+                                          <?php endif; ?>
+                                          <?php if ((int) ($bulkSubjectRow['has_cq'] ?? 0) === 1): ?>
+                                            <div>
+                                              <label class="form-label small mb-1">CQ</label>
+                                              <input class="form-control form-control-sm" type="text" inputmode="decimal" maxlength="6"
+                                                name="bulk_cq[<?= $bulkSubjectId ?>][<?= h($bulkStudentRef) ?>]"
+                                                value="<?= h(formatMarkValue($bulkMark['cq'] ?? '')) ?>"
+                                                aria-label="রোল <?= h($bulkRoll) ?> CQ">
+                                            </div>
+                                          <?php endif; ?>
+                                          <?php if ((int) ($bulkSubjectRow['has_practical'] ?? 0) === 1): ?>
+                                            <div>
+                                              <label class="form-label small mb-1">Practical</label>
+                                              <input class="form-control form-control-sm" type="text" inputmode="decimal" maxlength="6"
+                                                name="bulk_practical[<?= $bulkSubjectId ?>][<?= h($bulkStudentRef) ?>]"
+                                                value="<?= h(formatMarkValue($bulkMark['practical'] ?? '')) ?>"
+                                                aria-label="রোল <?= h($bulkRoll) ?> Practical">
+                                            </div>
+                                          <?php endif; ?>
+                                        </div>
+                                      <?php endif; ?>
+                                    </td>
+                                  <?php endforeach; ?>
+                                </tr>
+                              <?php endforeach; ?>
+                            </tbody>
+                          </table>
+                        </div>
+                      <?php endif; ?>
+                    </div>
+                <?php if ($bulkEditableSubjects !== [] && $bulkAllStudents !== []): ?>
+                  </form>
+                <?php endif; ?>
+              </div>
             <?php endif; ?>
             <?php
               $rosterNotice = is_array($selectedSubject) ? subjectRosterNotice($selectedSubject) : '';
@@ -1050,7 +1362,7 @@ include __DIR__ . '/../includes/layout-head.php';
               <div class="alert alert-warning results-filters">এই বিষয়ে নাম্বার দেওয়ার মতো কেউ এই তালিকায় নেই।</div>
             <?php endif; ?>
 
-            <?php if ($selectedSubject && $examId > 0 && $students !== []): ?>
+            <?php if (!$bulkSubjectsMode && $selectedSubject && $examId > 0 && $students !== []): ?>
               <?php
                 $subjectFullMarks = (float) ($selectedSubject['full_marks'] ?? 100);
                 $subjectFullMarksLabel = formatFullMarksLabel($subjectFullMarks > 0 ? $subjectFullMarks : 100);
