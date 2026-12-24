@@ -887,6 +887,10 @@ html.school-loading body {
   animation-play-state: paused;
 }
 
+.school-notice-marquee.is-touching .school-notice-scroll.is-scrolling {
+  animation-play-state: paused;
+}
+
 .school-notice-list {
   display: flex;
   flex-direction: column;
