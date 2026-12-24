@@ -82,7 +82,7 @@ if (substr_count($html, 'width="7mm" style="width:7mm;max-width:7mm;white-space:
     fwrite(STDERR, "FAIL: CQ-only subject headings should be constrained to one mark cell\n");
     exit(1);
 }
-foreach (['ts-roll-cell', 'ts-name-cell', 'ts-total-cell', 'ts-result-cell', 'ts-rank-cell'] as $class) {
+foreach (['ts-roll-cell', 'ts-name-cell', 'ts-total-cell', 'ts-gpa-cell', 'ts-result-cell', 'ts-rank-cell'] as $class) {
     if (!str_contains($columnGroup, 'class="' . $class . '"')) {
         fwrite(STDERR, "FAIL: missing fixed column {$class}\n");
         exit(1);

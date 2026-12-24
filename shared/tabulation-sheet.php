@@ -167,6 +167,7 @@ function buildTabulationSheetRows(array $students, array $subjects, array $marks
         $complete = true;
         $failed = false;
         $hasAnyMarks = false;
+        $papers = [];
         $unresolvedGroups = [];
         $studentChoices = is_array($student['subject_choices'] ?? null) ? $student['subject_choices'] : [];
         $choiceInts = [];
@@ -245,12 +246,18 @@ function buildTabulationSheetRows(array $students, array $subjects, array $marks
 
             if ($subjectHasMarks) {
                 $hasAnyMarks = true;
-                $total += (float) $subjectTotal;
+                $total += $optional
+                    ? fourthSubjectExtraMarks((float) $subjectTotal)
+                    : (float) $subjectTotal;
+                $grade = subjectPaperGrade($subject, $mcq, $cq, $practical);
+                $papers[] = [
+                    'grade' => $grade,
+                    'optional' => $optional,
+                ];
             } elseif ($applicable && !$optional) {
                 $complete = false;
             }
             if ($subjectHasMarks && $applicable && !$optional) {
-                $grade = subjectPaperGrade($subject, $mcq, $cq, $practical);
                 if ($grade === 'F') {
                     $failed = true;
                 }
@@ -262,6 +269,7 @@ function buildTabulationSheetRows(array $students, array $subjects, array $marks
                 'practical' => $practical,
                 'total' => $subjectTotal,
                 'applicable' => $applicable,
+                'optional' => $optional && $applicable,
                 'pass_mcq' => $passMcq,
                 'pass_cq' => $passCq,
                 'pass_practical' => $passPractical,
@@ -274,10 +282,15 @@ function buildTabulationSheetRows(array $students, array $subjects, array $marks
 
         $result = !$complete || !$hasAnyMarks ? 'অসম্পূর্ণ' : ($failed ? 'অকৃতকার্য' : 'উত্তীর্ণ');
         $displayResult = $result === 'অসম্পূর্ণ' ? '' : $result;
+        $gpaResult = $result === 'অসম্পূর্ণ'
+            ? null
+            : examResultGpa($papers);
         $rows[] = [
             'student' => $student,
             'cells' => $cells,
             'total' => $total,
+            'gpa' => $gpaResult['gpa'] ?? null,
+            'letter' => $gpaResult['letter'] ?? '',
             'result' => $result,
             'display_result' => $displayResult,
             'rank' => null,
@@ -377,9 +390,10 @@ body { font-family: hindsiliguri, sans-serif; color: #16231e; font-size: 7pt; }
 .ts-table .ts-mark-cell { box-sizing: border-box; width: 7mm; min-width: 7mm; max-width: 7mm; white-space: nowrap; }
 .ts-table .ts-roll-cell { box-sizing: border-box; width: 10mm; min-width: 10mm; max-width: 10mm; white-space: nowrap; font-weight: bold; }
 .ts-table .ts-name-cell { box-sizing: border-box; width: 30mm; min-width: 30mm; max-width: 30mm; white-space: normal; word-wrap: break-word; }
-.ts-table .ts-total-cell, .ts-table .ts-rank-cell { box-sizing: border-box; width: 9mm; min-width: 9mm; max-width: 9mm; white-space: nowrap; }
+.ts-table .ts-total-cell, .ts-table .ts-gpa-cell, .ts-table .ts-rank-cell { box-sizing: border-box; width: 9mm; min-width: 9mm; max-width: 9mm; white-space: nowrap; }
 .ts-table .ts-result-cell { box-sizing: border-box; width: 17mm; min-width: 17mm; max-width: 17mm; white-space: nowrap; font-weight: bold; }
 .ts-table tbody tr.alt td { background-color: #f3f7f5; }
+.tabulation-fourth-marker { color: #8a5b00; font-size: 7pt; font-weight: bold; }
 .ts-table td.center { text-align: center; }
 .ts-pass { color: #12613d; font-weight: bold; }
 .ts-fail { color: #a12727; font-weight: bold; }
@@ -457,6 +471,7 @@ function tabulationSheetTableHtml(array $subjects, array $rows): string
         }
     }
     $html .= '<col class="ts-total-cell" width="9mm" style="width:9mm">'
+        . '<col class="ts-gpa-cell" width="9mm" style="width:9mm">'
         . '<col class="ts-result-cell" width="17mm" style="width:17mm">'
         . '<col class="ts-rank-cell" width="9mm" style="width:9mm">'
         . '</colgroup><thead><tr>'
@@ -470,10 +485,10 @@ function tabulationSheetTableHtml(array $subjects, array $rows): string
             . '<span class="ts-subject-label" style="display:block;width:' . $subjectWidth
             . 'mm;max-width:' . $subjectWidth . 'mm;white-space:normal;word-wrap:break-word">'
             . h($subjectLabel)
-            . ((int) ($subject['is_optional'] ?? 0) === 1 ? ' *' : '')
             . '</span></th>';
     }
-    $html .= '<th class="ts-total-cell" rowspan="2">মোট</th><th class="ts-result-cell" rowspan="2">ফলাফল</th><th class="ts-rank-cell" rowspan="2">মেধাক্রম</th></tr><tr>';
+    $html .= '<th class="ts-total-cell" rowspan="2">মোট</th><th class="ts-gpa-cell" rowspan="2">জিপিএ</th>'
+        . '<th class="ts-result-cell" rowspan="2">ফলাফল</th><th class="ts-rank-cell" rowspan="2">মেধাক্রম</th></tr><tr>';
     foreach ($subjects as $subject) {
         if ((int) ($subject['has_mcq'] ?? 0) === 1) {
             $html .= '<th class="ts-mark-cell"' . $markCellAttributes . '>MCQ</th>';
@@ -498,19 +513,36 @@ function tabulationSheetTableHtml(array $subjects, array $rows): string
             . '<td class="ts-name-cell">' . h((string) ($student['name_ban'] ?? $student['name_eng'] ?? '')) . '</td>';
         foreach ($subjects as $subjectIndex => $subject) {
             $cell = $row['cells'][$subjectIndex] ?? [];
+            $markIndicatorPending = !empty($cell['optional']);
             if ((int) ($subject['has_mcq'] ?? 0) === 1) {
-                $html .= tabulationPdfMarkCell($cell['mcq'] ?? null, isset($cell['pass_mcq']) ? (float) $cell['pass_mcq'] : null);
+                $html .= tabulationPdfMarkCell(
+                    $cell['mcq'] ?? null,
+                    isset($cell['pass_mcq']) ? (float) $cell['pass_mcq'] : null,
+                    $markIndicatorPending
+                );
+                $markIndicatorPending = false;
             }
             if ((int) ($subject['has_cq'] ?? 0) === 1) {
-                $html .= tabulationPdfMarkCell($cell['cq'] ?? null, isset($cell['pass_cq']) ? (float) $cell['pass_cq'] : null);
+                $html .= tabulationPdfMarkCell(
+                    $cell['cq'] ?? null,
+                    isset($cell['pass_cq']) ? (float) $cell['pass_cq'] : null,
+                    $markIndicatorPending
+                );
+                $markIndicatorPending = false;
             }
             if ((int) ($subject['has_practical'] ?? 0) === 1) {
-                $html .= tabulationPdfMarkCell($cell['practical'] ?? null, isset($cell['pass_practical']) ? (float) $cell['pass_practical'] : null);
+                $html .= tabulationPdfMarkCell(
+                    $cell['practical'] ?? null,
+                    isset($cell['pass_practical']) ? (float) $cell['pass_practical'] : null,
+                    $markIndicatorPending
+                );
+                $markIndicatorPending = false;
             }
             if (tabulationSubjectColumnCount($subject) === 1
                 && (int) ($subject['has_mcq'] ?? 0) + (int) ($subject['has_cq'] ?? 0) + (int) ($subject['has_practical'] ?? 0) === 0
             ) {
-                $html .= '<td class="center ts-mark-cell"' . $markCellAttributes . '>—</td>';
+                $html .= '<td class="center ts-mark-cell"' . $markCellAttributes . '>—'
+                    . tabulationFourthSubjectMarker($markIndicatorPending) . '</td>';
             }
         }
         $resultCode = (string) ($row['result'] ?? '');
@@ -518,20 +550,21 @@ function tabulationSheetTableHtml(array $subjects, array $rows): string
         $resultText = (string) ($row['display_result'] ?? $resultCode);
         $resultHtml = $resultText !== '' ? h($resultText) : '—';
         $html .= '<td class="center ts-total-cell"><strong>' . h(formatMarkValue(number_format((float) $row['total'], 2, '.', ''))) . '</strong></td>'
+            . '<td class="center ts-gpa-cell">' . (isset($row['gpa']) ? h(bnDigits(number_format((float) $row['gpa'], 2))) : '—') . '</td>'
             . '<td class="center ts-result-cell ' . $resultClass . '">' . $resultHtml . '</td>'
             . '<td class="center ts-rank-cell">' . ($row['rank'] !== null ? h(bnDigits((string) $row['rank'])) : '—') . '</td></tr>';
     }
-    $html .= '</tbody></table><div class="ts-meta" style="margin-top:2mm">* চতুর্থ বিষয়। আবশ্যিক বিষয়ে যেকোনো অংশে (CQ, MCQ বা Practical) ফেল করলে অকৃতকার্য। চতুর্থ বিষয়ের ফেল সামগ্রিক ফেল নয়। অসম্পূর্ণ নম্বরের শিক্ষার্থীরা মেধাক্রমে অন্তর্ভুক্ত নয়।</div>';
+    $html .= '</tbody></table><div class="ts-meta" style="margin-top:2mm">* চিহ্নিত বিষয়টি শিক্ষার্থীর অতিরিক্ত বিষয়; এর ৪০-এর বেশি নম্বরটুকু মোটে যোগ হয়। আবশ্যিক বিষয়ে যেকোনো অংশে (CQ, MCQ বা Practical) ফেল করলে অকৃতকার্য। অতিরিক্ত বিষয়ে ফেল সামগ্রিক ফেল নয়। অসম্পূর্ণ নম্বরের শিক্ষার্থীরা মেধাক্রমে অন্তর্ভুক্ত নয়।</div>';
 
     return $html;
 }
 
-function tabulationPdfMarkCell(?float $mark, ?float $passMarks): string
+function tabulationPdfMarkCell(?float $mark, ?float $passMarks, bool $isFourthSubject = false): string
 {
     $class = $mark !== null && $passMarks !== null && $mark < $passMarks ? 'center ts-below-pass' : 'center';
 
     return '<td class="' . $class . ' ts-mark-cell" width="7mm" style="width:7mm;min-width:7mm;max-width:7mm">'
-        . tabulationMarkValue($mark) . '</td>';
+        . tabulationMarkValue($mark) . tabulationFourthSubjectMarker($isFourthSubject) . '</td>';
 }
 
 function tabulationSubjectColumnCount(array $subject): int
@@ -542,6 +575,13 @@ function tabulationSubjectColumnCount(array $subject): int
             + (int) ($subject['has_cq'] ?? 0)
             + (int) ($subject['has_practical'] ?? 0)
     );
+}
+
+function tabulationFourthSubjectMarker(bool $isFourthSubject): string
+{
+    return $isFourthSubject
+        ? '<sup class="tabulation-fourth-marker" title="অতিরিক্ত বিষয়">*</sup>'
+        : '';
 }
 
 function tabulationMarkValue(?float $mark): string

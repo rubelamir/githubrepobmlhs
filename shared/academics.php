@@ -1376,7 +1376,7 @@ function studentResultRows(PDO $db, string $roll, int $classId, int $sectionId, 
             continue;
         }
         $total = (float) $mcq + (float) $cq + (float) $practical;
-        $grand += $total;
+        $grand += $optional ? fourthSubjectExtraMarks($total) : $total;
         $resolved = $subject;
         $resolved['is_optional'] = $optional ? 1 : 0;
         $rows[] = [
@@ -2371,6 +2371,11 @@ function fourthSubjectBonus(string $grade): float
     return round($point - 2.0, 2);
 }
 
+function fourthSubjectExtraMarks(float $marks): float
+{
+    return max(0.0, $marks - 40.0);
+}
+
 /**
  * Compulsory grade points plus the fourth-subject bonus, divided by the
  * number of compulsory subjects. Any compulsory F makes the GPA 0.
@@ -2431,10 +2436,12 @@ function finalizeStudentResultSheet(array $sheet): array
             continue;
         }
         $subject = is_array($paper['subject'] ?? null) ? $paper['subject'] : [];
-        $fullTotal += (float) ($subject['full_marks'] ?? 100);
+        $fullMarks = (float) ($subject['full_marks'] ?? 100);
+        $optional = (int) ($subject['is_optional'] ?? 0) === 1;
+        $fullTotal += $optional ? fourthSubjectExtraMarks($fullMarks) : $fullMarks;
         $papers[] = [
             'grade' => (string) ($paper['grade'] ?? 'F'),
-            'optional' => (int) ($subject['is_optional'] ?? 0) === 1,
+            'optional' => $optional,
         ];
     }
     $incomplete = !empty($sheet['incomplete']);

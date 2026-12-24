@@ -67,7 +67,7 @@ body { font-family: hindsiliguri, "Hind Siliguri", "Noto Sans Bengali", sans-ser
 .school-grade-pill.is-top { background-color: #e8f6ee; color: #1f7a4d; }
 .school-grade-pill.is-pass { background-color: #eef4ff; color: #1849a9; }
 .school-grade-pill.is-fail { background-color: #fde8e6; color: #b42318; }
-.school-subject-note { display: block; font-size: 6.8pt; color: #5a6f66; line-height: 1.2; }
+.school-subject-note { display: block; font-size: 6.8pt; color: #8a5b00; line-height: 1.2; font-weight: bold; }
 .marksheet-pdf-grade-scale { width: 100%; margin-top: .8mm; border: .25mm solid #d2e0d8; border-collapse: collapse; color: #33443a; font-size: 6.5pt; background-color: #f8fbf9; }
 .marksheet-pdf-grade-scale th, .marksheet-pdf-grade-scale td { padding: .65mm .5mm; text-align: center; white-space: nowrap; line-height: 1.2; }
 .marksheet-pdf-grade-scale th { color: #0f2f26; font-size: 7pt; }

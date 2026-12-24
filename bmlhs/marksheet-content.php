@@ -135,7 +135,7 @@ $isMarksheetPdf = !empty($marksheetPdf);
                         <td data-label="বিষয়">
                             <?= h((string) ($subject['subject_name_ban'] ?: $subject['subject_name'])) ?>
                             <?php if ((int) ($subject['is_optional'] ?? 0) === 1): ?>
-                                <small class="school-subject-note">চতুর্থ বিষয়</small>
+                                <small class="school-subject-note">অতিরিক্ত বিষয় · ৪০-এর বেশি অংশ মোটে যোগ</small>
                             <?php endif; ?>
                         </td>
                         <td data-label="পূর্ণমান"><?= h(bnDigits((string) (int) ($subject['full_marks'] ?? 100))) ?></td>

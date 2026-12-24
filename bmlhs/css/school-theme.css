@@ -4929,7 +4929,7 @@ html.school-loading body {
   color: #b42318 !important;
   font-weight: 800 !important;
 }
-.school-subject-note { display: block; color: var(--school-muted); font-size: 0.72rem; font-weight: 400; }
+.school-subject-note { display: block; color: #8a5b00; font-size: 0.72rem; font-weight: 600; }
 .school-marksheet .marksheet-pdf-grade-scale {
   width: 100%;
   margin-top: 0.65rem;
