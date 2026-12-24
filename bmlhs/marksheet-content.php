@@ -97,6 +97,7 @@ $isMarksheetPdf = !empty($marksheetPdf);
       $sheetLetter = $sheetIncomplete ? '—' : (string) $sheet['letter'];
       $sheetRank = $selected['rank'] ?? null;
       $sheetRankLabel = $sheetRank === null || $sheetRank === '' ? '—' : bnDigits((string) (int) $sheetRank);
+      $showMeritRank = $showMeritRank ?? true;
     ?>
     <table class="marksheet-pdf-summary">
         <tr>
@@ -104,7 +105,7 @@ $isMarksheetPdf = !empty($marksheetPdf);
             <td class="is-total"><div class="ms-label">মোট নম্বর</div><div class="ms-value"><?= h(bnDigits((string) (int) round((float) $sheet['total']))) ?> / <?= h(bnDigits((string) (int) round((float) $sheet['full_total']))) ?></div></td>
             <td class="is-gpa"><div class="ms-label">জিপিএ</div><div class="ms-value"><?= h($sheetGpaLabel) ?></div></td>
             <td class="is-grade"><div class="ms-label">গ্রেড</div><div class="ms-value"><?= $sheetIncomplete ? '—' : marksheetGradePillHtml($sheetLetter, resultGradeClass($sheetLetter)) ?></div></td>
-            <td class="is-rank"><div class="ms-label">মেধাক্রম</div><div class="ms-value"><?= h($sheetRankLabel) ?></div></td>
+            <?php if ($showMeritRank): ?><td class="is-rank"><div class="ms-label">মেধাক্রম</div><div class="ms-value"><?= h($sheetRankLabel) ?></div></td><?php endif; ?>
         </tr>
     </table>
 
