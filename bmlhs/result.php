@@ -26,9 +26,11 @@ $studentId = (int) ($_GET['student_id'] ?? 0);
 $sections = $publicResultsEnabled && $classId > 0 ? schoolSections($db, $classId, true) : [];
 
 $examName = '';
+$showMeritRank = true;
 foreach ($exams as $exam) {
     if ((int) $exam['id'] === $examId) {
         $examName = (string) ($exam['exam_name_bangla'] ?? '');
+        $showMeritRank = (int) ($exam['public_merit_rank_enabled'] ?? 1) === 1;
         break;
     }
 }
@@ -224,7 +226,7 @@ function resultGradeClass(string $grade): string
                                 <th>জিপিএ</th>
                                 <th>গ্রেড</th>
                                 <th class="no-print"></th>
-                                <th>মেধা</th>
+                                <?php if ($showMeritRank): ?><th>মেধা</th><?php endif; ?>
                             </tr>
                         </thead>
                         <tbody>
@@ -247,7 +249,7 @@ function resultGradeClass(string $grade): string
                                     <td><?= $rowIncomplete ? '—' : h(bnDigits(number_format((float) $sheet['gpa'], 2))) ?></td>
                                     <td><?php if ($rowIncomplete): ?>—<?php else: ?><span class="school-grade-pill <?= resultGradeClass((string) $sheet['letter']) ?>"><?= h((string) $sheet['letter']) ?></span><?php endif; ?></td>
                                     <td class="no-print"><a class="btn btn-sm btn-outline-success" href="<?= h($detail) ?>">মার্কশিট</a></td>
-                                    <td><?= $row['rank'] === null ? '—' : h(bnDigits((string) (int) $row['rank'])) ?></td>
+                                    <?php if ($showMeritRank): ?><td><?= $row['rank'] === null ? '—' : h(bnDigits((string) (int) $row['rank'])) ?></td><?php endif; ?>
                                 </tr>
                             <?php endforeach; ?>
                         </tbody>

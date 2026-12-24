@@ -228,6 +228,7 @@ function ensureSchoolSchema(PDO $db): void
     );
     if (tableExists($db, 'exam_details')) {
         ensureColumn($db, 'exam_details', 'public_results_enabled', 'TINYINT(1) NOT NULL DEFAULT 0');
+        ensureColumn($db, 'exam_details', 'public_merit_rank_enabled', 'TINYINT(1) NOT NULL DEFAULT 1');
     }
     if (tableExists($db, 'students_info')) {
         ensureColumn($db, 'students_info', 'village_en', "VARCHAR(255) NOT NULL DEFAULT ''");
@@ -558,6 +559,7 @@ function ensureSchoolSchema(PDO $db): void
     ensureColumn($db, 'exam_details', 'sort_order', 'INT NOT NULL DEFAULT 0');
     ensureColumn($db, 'exam_details', 'is_active', 'TINYINT(1) NOT NULL DEFAULT 1');
     ensureColumn($db, 'exam_details', 'public_results_enabled', 'TINYINT(1) NOT NULL DEFAULT 0');
+    ensureColumn($db, 'exam_details', 'public_merit_rank_enabled', 'TINYINT(1) NOT NULL DEFAULT 1');
     seedAcademicOrdering($db);
     seedClassPeriods($db);
     migrateLegacySubjectsAndMarks($db);

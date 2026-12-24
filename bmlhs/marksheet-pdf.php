@@ -13,9 +13,11 @@ $sectionId = (int) ($_GET['sections'] ?? 0);
 $studentId = (int) ($_GET['student_id'] ?? 0);
 $exams = schoolPublishedExams($db);
 $examName = '';
+$showMeritRank = true;
 foreach ($exams as $exam) {
     if ((int) $exam['id'] === $examId) {
         $examName = (string) ($exam['exam_name_bangla'] ?? '');
+        $showMeritRank = (int) ($exam['public_merit_rank_enabled'] ?? 1) === 1;
         break;
     }
 }
