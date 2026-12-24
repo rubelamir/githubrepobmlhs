@@ -613,11 +613,12 @@ $pageStyles = <<<'CSS'
 .tabulation-table .name-cell { box-sizing: border-box; width: 11rem; min-width: 11rem; max-width: 11rem; white-space: normal; overflow-wrap: anywhere; }
 .tabulation-table .mark-cell { box-sizing: border-box; width: 3.5rem; min-width: 3.5rem; max-width: 3.5rem; text-align: center; white-space: nowrap; }
 .tabulation-table .roll-cell { box-sizing: border-box; width: 3rem; min-width: 3rem; max-width: 3rem; text-align: center; white-space: nowrap; font-weight: 700; }
-.tabulation-table .total-cell, .tabulation-table .rank-cell { box-sizing: border-box; width: 3.5rem; min-width: 3.5rem; max-width: 3.5rem; text-align: center; white-space: nowrap; }
+.tabulation-table .total-cell, .tabulation-table .gpa-cell, .tabulation-table .rank-cell { box-sizing: border-box; width: 3.5rem; min-width: 3.5rem; max-width: 3.5rem; text-align: center; white-space: nowrap; }
 .tabulation-table .result-cell { box-sizing: border-box; width: 5rem; min-width: 5rem; max-width: 5rem; text-align: center; white-space: nowrap; font-weight: 700; }
 .tabulation-table .result-pass { color: #12613d; font-weight: 700; }
 .tabulation-table .result-fail { color: #a12727; font-weight: 700; }
 .tabulation-table .result-pending { color: #725314; font-weight: 700; }
+.tabulation-table .tabulation-fourth-marker { color: #8a5b00; font-size: .7em; font-weight: 700; }
 .tabulation-table .mark-below-pass { color: #c62828; font-weight: 700; }
 .tabulation-print-header { display: none; }
 @media print {
@@ -645,7 +646,7 @@ $pageStyles = <<<'CSS'
   .tabulation-table .name-cell { width: 30mm; min-width: 30mm; max-width: 30mm; white-space: normal; overflow-wrap: anywhere; }
   .tabulation-table .mark-cell { box-sizing: border-box; width: 7mm; min-width: 7mm; max-width: 7mm; }
   .tabulation-table .roll-cell { width: 10mm; min-width: 10mm; max-width: 10mm; font-weight: 700; }
-  .tabulation-table .total-cell, .tabulation-table .rank-cell { width: 9mm; min-width: 9mm; max-width: 9mm; }
+  .tabulation-table .total-cell, .tabulation-table .gpa-cell, .tabulation-table .rank-cell { width: 9mm; min-width: 9mm; max-width: 9mm; }
   .tabulation-table .result-cell { width: 17mm; min-width: 17mm; max-width: 17mm; font-weight: 700; }
   .tabulation-note { font-size: 7pt; }
 }
@@ -769,6 +770,7 @@ include __DIR__ . '/../includes/layout-head.php';
                             <?php if (tabulationSubjectColumnCount($subject) === 1 && (int) $subject['has_mcq'] + (int) $subject['has_cq'] + (int) $subject['has_practical'] === 0): ?><col class="mark-cell"><?php endif; ?>
                           <?php endforeach; ?>
                           <col class="total-cell">
+                          <col class="gpa-cell">
                           <col class="result-cell">
                           <col class="rank-cell">
                         </colgroup>
@@ -780,11 +782,10 @@ include __DIR__ . '/../includes/layout-head.php';
                               <th colspan="<?= tabulationSubjectColumnCount($subject) ?>">
                                 <span class="subject-label">
                                   <?= h($subjectLabel) ?>
-                                  <?= (int) $subject['is_optional'] === 1 ? ' *' : '' ?>
                                 </span>
                               </th>
                             <?php endforeach; ?>
-                            <th class="total-cell" rowspan="2">মোট</th><th class="result-cell" rowspan="2">ফলাফল</th><th class="rank-cell" rowspan="2">মেধাক্রম</th>
+                            <th class="total-cell" rowspan="2">মোট</th><th class="gpa-cell" rowspan="2">জিপিএ</th><th class="result-cell" rowspan="2">ফলাফল</th><th class="rank-cell" rowspan="2">মেধাক্রম</th>
                           </tr>
                           <tr>
                             <?php foreach ($subjects as $subject): ?>
@@ -802,10 +803,11 @@ include __DIR__ . '/../includes/layout-head.php';
                               <td class="name-cell"><?= h((string) ($row['student']['name_ban'] ?: $row['student']['name_eng'])) ?></td>
                               <?php foreach ($subjects as $index => $subject): ?>
                                 <?php $cell = $row['cells'][$index]; ?>
-                                <?php if ((int) $subject['has_mcq'] === 1): ?><td class="mark-cell<?= $cell['mcq'] !== null && isset($cell['pass_mcq']) && $cell['mcq'] < $cell['pass_mcq'] ? ' mark-below-pass' : '' ?>"><?= $cell['mcq'] !== null ? h(formatMarkValue(number_format((float) $cell['mcq'], 2, '.', ''))) : '—' ?></td><?php endif; ?>
-                                <?php if ((int) $subject['has_cq'] === 1): ?><td class="mark-cell<?= $cell['cq'] !== null && isset($cell['pass_cq']) && $cell['cq'] < $cell['pass_cq'] ? ' mark-below-pass' : '' ?>"><?= $cell['cq'] !== null ? h(formatMarkValue(number_format((float) $cell['cq'], 2, '.', ''))) : '—' ?></td><?php endif; ?>
-                                <?php if ((int) $subject['has_practical'] === 1): ?><td class="mark-cell<?= $cell['practical'] !== null && isset($cell['pass_practical']) && $cell['practical'] < $cell['pass_practical'] ? ' mark-below-pass' : '' ?>"><?= $cell['practical'] !== null ? h(formatMarkValue(number_format((float) $cell['practical'], 2, '.', ''))) : '—' ?></td><?php endif; ?>
-                                <?php if (tabulationSubjectColumnCount($subject) === 1 && (int) $subject['has_mcq'] + (int) $subject['has_cq'] + (int) $subject['has_practical'] === 0): ?><td class="mark-cell">—</td><?php endif; ?>
+                                <?php $markIndicatorPending = !empty($cell['optional']); ?>
+                                <?php if ((int) $subject['has_mcq'] === 1): ?><td class="mark-cell<?= $cell['mcq'] !== null && isset($cell['pass_mcq']) && $cell['mcq'] < $cell['pass_mcq'] ? ' mark-below-pass' : '' ?>"><?= $cell['mcq'] !== null ? h(formatMarkValue(number_format((float) $cell['mcq'], 2, '.', ''))) : '—' ?><?= $markIndicatorPending ? tabulationFourthSubjectMarker(true) : '' ?></td><?php $markIndicatorPending = false; endif; ?>
+                                <?php if ((int) $subject['has_cq'] === 1): ?><td class="mark-cell<?= $cell['cq'] !== null && isset($cell['pass_cq']) && $cell['cq'] < $cell['pass_cq'] ? ' mark-below-pass' : '' ?>"><?= $cell['cq'] !== null ? h(formatMarkValue(number_format((float) $cell['cq'], 2, '.', ''))) : '—' ?><?= $markIndicatorPending ? tabulationFourthSubjectMarker(true) : '' ?></td><?php $markIndicatorPending = false; endif; ?>
+                                <?php if ((int) $subject['has_practical'] === 1): ?><td class="mark-cell<?= $cell['practical'] !== null && isset($cell['pass_practical']) && $cell['practical'] < $cell['pass_practical'] ? ' mark-below-pass' : '' ?>"><?= $cell['practical'] !== null ? h(formatMarkValue(number_format((float) $cell['practical'], 2, '.', ''))) : '—' ?><?= $markIndicatorPending ? tabulationFourthSubjectMarker(true) : '' ?></td><?php $markIndicatorPending = false; endif; ?>
+                                <?php if (tabulationSubjectColumnCount($subject) === 1 && (int) $subject['has_mcq'] + (int) $subject['has_cq'] + (int) $subject['has_practical'] === 0): ?><td class="mark-cell">—<?= $markIndicatorPending ? tabulationFourthSubjectMarker(true) : '' ?></td><?php endif; ?>
                               <?php endforeach; ?>
                               <?php
                                 $resultCode = (string) ($row['result'] ?? '');
@@ -818,6 +820,7 @@ include __DIR__ . '/../includes/layout-head.php';
                                 $resultText = (string) ($row['display_result'] ?? $resultCode);
                               ?>
                               <td class="total-cell fw-semibold"><?= h(formatMarkValue(number_format((float) $row['total'], 2, '.', ''))) ?></td>
+                              <td class="gpa-cell"><?= isset($row['gpa']) ? h(bnDigits(number_format((float) $row['gpa'], 2))) : '—' ?></td>
                               <td class="result-cell <?= $resultClass ?>"><?= $resultText !== '' ? h($resultText) : '' ?></td>
                               <td class="rank-cell"><?= $row['rank'] !== null ? h(bnDigits((string) $row['rank'])) : '—' ?></td>
                             </tr>
@@ -825,7 +828,7 @@ include __DIR__ . '/../includes/layout-head.php';
                         </tbody>
                       </table>
                     </div>
-                    <p class="small text-secondary mt-2 mb-0 tabulation-note">* চতুর্থ বিষয়; এতে ফেল করলে সামগ্রিক ফেল হয় না। ৯ম–১০মে আবশ্যিক বিষয়ে CQ, MCQ বা Practical-এর যেকোনো একটিতে পাস নম্বরের নিচে থাকলে অকৃতকার্য। ৬ষ্ঠ–৮মে MCQ ও CQ আলাদাভাবে পাস/ফেল হয় না—সম্মিলিত মোট নম্বর দিয়ে নির্ধারিত হয়। কোনো আবশ্যিক বিষয়ের নম্বর অনুপস্থিত থাকলে ফলাফল অসম্পূর্ণ দেখাবে এবং মেধাক্রমে অন্তর্ভুক্ত হবে না। লাল নম্বর সেই অংশের পাস নম্বরের নিচে (৯ম–১০ম)।</p>
+                    <p class="small text-secondary mt-2 mb-0 tabulation-note">* নম্বরের পাশে এই চিহ্নটি শিক্ষার্থীর অতিরিক্ত বিষয় বোঝায়; ওই বিষয়ের ৪০-এর বেশি নম্বরটুকু মোটে যোগ হয়। এর গ্রেড পয়েন্ট থেকে ২.০০ বাদ দিয়ে বোনাস GPA-তে যোগ হয়, সর্বোচ্চ ৫.০০। অতিরিক্ত বিষয়ে ফেল করলে সামগ্রিক ফেল হয় না। আবশ্যিক বিষয়ে ফেল করলে সামগ্রিক ফল অকৃতকার্য। ৬ষ্ঠ–৮মে MCQ ও CQ সম্মিলিত নম্বরে পাস/ফেল হয়। কোনো আবশ্যিক বিষয়ের নম্বর অনুপস্থিত থাকলে ফল অসম্পূর্ণ দেখাবে এবং মেধাক্রমে অন্তর্ভুক্ত হবে না।</p>
                   </div>
                 </div>
               <?php endif; ?>
