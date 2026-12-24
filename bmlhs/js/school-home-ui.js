@@ -90,6 +90,96 @@
     });
   }
 
+  function bindNoticeTouchScroll() {
+    var marquees = document.querySelectorAll('.school-notice-marquee');
+    Array.prototype.forEach.call(marquees, function (marquee) {
+      var track = marquee.querySelector('.school-notice-scroll.is-scrolling');
+      if (!track || typeof track.getAnimations !== 'function') {
+        return;
+      }
+
+      var touch = null;
+      var suppressClickUntil = 0;
+
+      function finishTouch() {
+        if (!touch) {
+          return;
+        }
+        if (touch.dragged) {
+          suppressClickUntil = Date.now() + 500;
+        }
+        touch = null;
+        marquee.classList.remove('is-touching');
+      }
+
+      marquee.addEventListener('touchstart', function (event) {
+        if (event.touches.length !== 1) {
+          finishTouch();
+          return;
+        }
+        var animation = track.getAnimations().filter(function (item) {
+          return item.animationName === 'school-notice-up';
+        })[0];
+        var lists = track.querySelectorAll('.school-notice-list');
+        if (!animation || !animation.effect || !lists.length) {
+          return;
+        }
+        var duration = animation.effect.getComputedTiming().duration;
+        var gap = parseFloat(window.getComputedStyle(track).rowGap) || 0;
+        var distance = lists[0].getBoundingClientRect().height + gap;
+        if (!isFinite(duration) || duration <= 0 || distance <= 0) {
+          return;
+        }
+
+        marquee.classList.add('is-touching');
+        var currentTime = Number(animation.currentTime);
+        touch = {
+          animation: animation,
+          duration: duration,
+          distance: distance,
+          startTime: isFinite(currentTime) ? currentTime : 0,
+          startX: event.touches[0].clientX,
+          startY: event.touches[0].clientY,
+          axis: null,
+          dragged: false
+        };
+      }, { passive: true });
+
+      marquee.addEventListener('touchmove', function (event) {
+        if (!touch || event.touches.length !== 1) {
+          return;
+        }
+        var deltaX = event.touches[0].clientX - touch.startX;
+        var deltaY = event.touches[0].clientY - touch.startY;
+        if (!touch.axis && Math.max(Math.abs(deltaX), Math.abs(deltaY)) > 8) {
+          touch.axis = Math.abs(deltaY) > Math.abs(deltaX) ? 'vertical' : 'horizontal';
+          touch.dragged = true;
+        }
+        if (touch.axis !== 'vertical') {
+          return;
+        }
+
+        if (event.cancelable) {
+          event.preventDefault();
+        }
+        touch.dragged = true;
+        var nextTime = touch.startTime - deltaY * touch.duration / touch.distance;
+        touch.animation.currentTime = ((nextTime % touch.duration) + touch.duration) % touch.duration;
+      }, { passive: false });
+
+      marquee.addEventListener('touchend', finishTouch, { passive: true });
+      marquee.addEventListener('touchcancel', finishTouch, { passive: true });
+      marquee.addEventListener('click', function (event) {
+        if (Date.now() > suppressClickUntil
+          || typeof event.target.closest !== 'function'
+          || !event.target.closest('.school-notice-item')) {
+          return;
+        }
+        event.preventDefault();
+      }, true);
+    });
+  }
+
   function escapeHtml(value) {
     return String(value == null ? '' : value)
       .replace(/&/g, '&amp;')
@@ -332,11 +422,13 @@
     document.addEventListener('DOMContentLoaded', function () {
       animateGlance();
       bindCarouselProgress();
+      bindNoticeTouchScroll();
       bindStudentSuggest();
     });
   } else {
     animateGlance();
     bindCarouselProgress();
+    bindNoticeTouchScroll();
     bindStudentSuggest();
   }
 })();
