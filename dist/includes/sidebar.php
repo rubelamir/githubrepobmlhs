@@ -12,7 +12,7 @@ function navActive(string $name, string $active): string
 {
     return $active === $name ? ' active' : '';
 }
-$academicPages = ['students', 'student-form', 'student-import', 'student-profile', 'student-profiles', 'student-details-list', 'admissions', 'admission-tokens', 'attendance', 'student-attendance-report', 'promotions', 'results', 'subject-choices', 'result-publication', 'tabulation-sheet', 'routine', 'exam-routine', 'admit-card', 'id-cards', 'seat-level', 'testimonials', 'ssc-batch-data', 'certificates'];
+$academicPages = ['students', 'student-form', 'student-import', 'student-profile', 'student-profiles', 'student-details-list', 'admissions', 'admission-tokens', 'attendance', 'student-attendance-report', 'promotions', 'results', 'subject-choices', 'result-publication', 'tabulation-sheet', 'marksheet', 'routine', 'exam-routine', 'admit-card', 'id-cards', 'seat-level', 'testimonials', 'ssc-batch-data', 'certificates'];
 $academicOpen = in_array($active, $academicPages, true);
 require_once dirname(__DIR__, 2) . '/shared/Accounting/bootstrap.php';
 $structureOpen = in_array($active, ['classes', 'sections', 'subjects', 'exams', 'periods'], true) || accCurrentPage() === 'petty-cash';
@@ -29,7 +29,7 @@ try {
 $showStructure = $showPettyCash || $can('classes') || $can('sections') || $can('subjects') || $can('exams') || $can('periods');
 $showStudentDetailMenus = canAccessStudentDetailPages();
 $detailsListStandalone = $showStudentDetailMenus && currentPanelRole() === 'teacher';
-$showStudents = $can('student-attendance-report') || $can('admissions') || $can('student-form') || $can('student-list') || $can('students') || $can('attendance') || $can('promotions') || $can('results') || $can('result-publication') || $can('tabulation-sheet') || $can('routine') || $can('exam-routine') || $can('admit-card') || $can('id-cards') || $can('seat-level') || $can('testimonials') || $can('certificates');
+$showStudents = $can('student-attendance-report') || $can('admissions') || $can('student-form') || $can('student-list') || $can('students') || $can('attendance') || $can('promotions') || $can('results') || $can('result-publication') || $can('tabulation-sheet') || $can('marksheet') || $can('routine') || $can('exam-routine') || $can('admit-card') || $can('id-cards') || $can('seat-level') || $can('testimonials') || $can('certificates');
 $canIdCards = $can('id-cards') || $can('certificates');
 $canSeatLevel = $can('seat-level') || $can('id-cards') || $can('certificates');
 $canTestimonials = $can('testimonials') || $can('certificates') || $can('promotions');
@@ -158,6 +158,7 @@ $showWebsite = $can('nav-menus') || $can('notices') || $can('headlines') || $can
                   <?php if ($can('results')): ?><li class="nav-item"><a href="<?= $basePath ?>pages/results.php" class="nav-link<?= navActive('results', $active) ?>"><i class="nav-icon bi bi-clipboard-data"></i><p>Mark Entry</p></a></li><?php endif; ?>
                   <?php if ($can('result-publication')): ?><li class="nav-item"><a href="<?= $basePath ?>pages/result-publication.php" class="nav-link<?= navActive('result-publication', $active) ?>"><i class="nav-icon bi bi-megaphone"></i><p>Public result publication</p></a></li><?php endif; ?>
                   <?php if ($can('tabulation-sheet')): ?><li class="nav-item"><a href="<?= $basePath ?>pages/tabulation-sheet.php" class="nav-link<?= navActive('tabulation-sheet', $active) ?>"><i class="nav-icon bi bi-table"></i><p>Tabulation sheet</p></a></li><?php endif; ?>
+                  <?php if ($can('marksheet')): ?><li class="nav-item"><a href="<?= $basePath ?>pages/marksheet.php" class="nav-link<?= navActive('marksheet', $active) ?>"><i class="nav-icon bi bi-file-earmark-text"></i><p>Mark Sheet</p></a></li><?php endif; ?>
                   <?php if ($can('routine')): ?><li class="nav-item"><a href="<?= $basePath ?>pages/routine.php" class="nav-link<?= navActive('routine', $active) ?>"><i class="nav-icon bi bi-calendar3"></i><p>Class routine</p></a></li><?php endif; ?>
                   <?php if ($can('exam-routine')): ?><li class="nav-item"><a href="<?= $basePath ?>pages/exam-routine.php" class="nav-link<?= navActive('exam-routine', $active) ?>"><i class="nav-icon bi bi-calendar2-week"></i><p>Exam routine</p></a></li><?php endif; ?>
                   <?php if ($can('admit-card')): ?><li class="nav-item"><a href="<?= $basePath ?>pages/admit-card.php" class="nav-link<?= navActive('admit-card', $active) ?>"><i class="nav-icon bi bi-postcard"></i><p>Admit card</p></a></li><?php endif; ?>

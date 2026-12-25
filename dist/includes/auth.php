@@ -172,6 +172,7 @@ function panelModuleGroups(): array
             'results' => 'Mark Entry',
             'result-publication' => 'Public result publication',
             'tabulation-sheet' => 'Tabulation sheet',
+            'marksheet' => 'Mark Sheet',
             'routine' => 'Class routine',
             'exam-routine' => 'Exam routine',
             'admit-card' => 'Admit card',
@@ -328,7 +329,7 @@ function canAccessModule(string $module, ?array $teacher = null): bool
         return true;
     }
 
-    return in_array($module, ['attendance', 'admit-card', 'id-cards', 'seat-level'], true) && isAssignedClassTeacher($teacher);
+    return in_array($module, ['attendance', 'admit-card', 'marksheet', 'id-cards', 'seat-level'], true) && isAssignedClassTeacher($teacher);
 }
 
 function canManageModule(string $module, ?array $teacher = null): bool

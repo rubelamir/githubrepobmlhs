@@ -13,7 +13,7 @@ $marksheetRegDisplay = $marksheetReg !== '' ? $marksheetReg : '—';
 $marksheetSectionDisplay = $marksheetHasSection ? $marksheetSectionLabel : '—';
 $isMarksheetPdf = !empty($marksheetPdf);
 ?>
-<article class="school-marksheet school-detailed-marksheet" id="printDiv">
+<article class="school-marksheet school-detailed-marksheet" id="<?= h((string) ($marksheetElementId ?? 'printDiv')) ?>"<?= !empty($marksheetShowHeadSeal) ? ' data-seal-page="262" data-seal-single="1"' : '' ?>>
     <table class="marksheet-pdf-header">
         <tr>
             <td class="marksheet-pdf-logo"><img src="<?= h($marksheetLogo) ?>" width="68" height="68" style="width:15mm;height:15mm" alt=""></td>
@@ -185,8 +185,22 @@ $isMarksheetPdf = !empty($marksheetPdf);
     <?php if ((string) $sheet['remarks'] !== ''): ?>
         <p class="school-marksheet-note mb-0"><strong>মন্তব্য:</strong> <?= h((string) $sheet['remarks']) ?></p>
     <?php endif; ?>
+    <?php if (!empty($marksheetShowHeadSeal)): ?>
+        <table class="marksheet-head-sign">
+            <tr>
+                <td><div class="marksheet-head-sign-slot"></div><div class="marksheet-head-sign-label">শ্রেণি শিক্ষক</div></td>
+                <td>
+                    <?= headTeacherSignatureHtml(12, 0) ?>
+                    <div class="marksheet-head-sign-label" style="<?= headTeacherLineCss('border-top:.3mm solid #1a4d3e;padding-top:.5mm;') ?>">
+                        <?= headTeacherSealHtml() ?>
+                    </div>
+                    <?php if (!headTeacherSealActive()): ?><div class="marksheet-head-sign-slot"></div><div class="marksheet-head-sign-label">প্রধান শিক্ষক</div><?php endif; ?>
+                </td>
+            </tr>
+        </table>
+    <?php endif; ?>
 </article>
-<?php if (!$isMarksheetPdf): ?>
+<?php if (!$isMarksheetPdf && empty($marksheetBulk)): ?>
 <script>
 window.MARKSHEET_PRINT = {
   css: <?= json_encode(marksheetPrintDocumentCss(), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) ?>,
