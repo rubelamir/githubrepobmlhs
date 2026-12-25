@@ -504,6 +504,50 @@ $pageStyles = marksheetSheetCss() . <<<'CSS'
   .app-wrapper, .app-main, .app-content, .app-content > .container-fluid { display: block !important; width: 100% !important; max-width: none !important; min-height: 0 !important; margin: 0 !important; padding: 0 !important; background: #fff !important; }
   #adminMarksheetSheets { display: block !important; }
   #adminMarksheetSheets .school-marksheet { width: 194mm !important; max-width: 194mm !important; box-sizing: border-box; box-shadow: none !important; margin: 0 !important; break-inside: auto !important; page-break-inside: auto !important; }
+  #adminMarksheetSheets .school-marksheet .marksheet-pdf-header {
+    display: table !important;
+    width: 100% !important;
+    table-layout: fixed;
+  }
+  #adminMarksheetSheets .school-marksheet .marksheet-pdf-header tbody { display: table-row-group !important; }
+  #adminMarksheetSheets .school-marksheet .marksheet-pdf-header tr { display: table-row !important; }
+  #adminMarksheetSheets .school-marksheet .marksheet-pdf-header td { display: table-cell !important; }
+  #adminMarksheetSheets .school-marksheet .marksheet-pdf-logo { width: 17mm; }
+  #adminMarksheetSheets .school-marksheet .marksheet-pdf-photo { width: 18mm; text-align: right !important; }
+  #adminMarksheetSheets .school-marksheet .marksheet-pdf-qr { width: 17mm; text-align: right !important; }
+  #adminMarksheetSheets .school-marksheet .marksheet-pdf-school { width: auto; }
+  #adminMarksheetSheets .school-marksheet .marksheet-pdf-meta,
+  #adminMarksheetSheets .school-marksheet .marksheet-pdf-meta-row,
+  #adminMarksheetSheets .school-marksheet .marksheet-pdf-summary,
+  #adminMarksheetSheets .school-marksheet .marksheet-pdf-grade-scale,
+  #adminMarksheetSheets .school-marksheet .marksheet-head-sign {
+    display: table !important;
+    width: 100% !important;
+    overflow: visible !important;
+  }
+  #adminMarksheetSheets .school-marksheet .marksheet-pdf-meta tbody,
+  #adminMarksheetSheets .school-marksheet .marksheet-pdf-meta-row tbody,
+  #adminMarksheetSheets .school-marksheet .marksheet-pdf-summary tbody,
+  #adminMarksheetSheets .school-marksheet .marksheet-pdf-grade-scale tbody,
+  #adminMarksheetSheets .school-marksheet .marksheet-head-sign tbody {
+    display: table-row-group !important;
+  }
+  #adminMarksheetSheets .school-marksheet .marksheet-pdf-meta tr,
+  #adminMarksheetSheets .school-marksheet .marksheet-pdf-meta-row tr,
+  #adminMarksheetSheets .school-marksheet .marksheet-pdf-summary tr,
+  #adminMarksheetSheets .school-marksheet .marksheet-pdf-grade-scale tr,
+  #adminMarksheetSheets .school-marksheet .marksheet-head-sign tr {
+    display: table-row !important;
+  }
+  #adminMarksheetSheets .school-marksheet .marksheet-pdf-meta td,
+  #adminMarksheetSheets .school-marksheet .marksheet-pdf-meta-row td,
+  #adminMarksheetSheets .school-marksheet .marksheet-pdf-summary td,
+  #adminMarksheetSheets .school-marksheet .marksheet-pdf-grade-scale th,
+  #adminMarksheetSheets .school-marksheet .marksheet-pdf-grade-scale td,
+  #adminMarksheetSheets .school-marksheet .marksheet-head-sign td {
+    display: table-cell !important;
+  }
+  #adminMarksheetSheets .school-marksheet .marksheet-head-sign td { width: 50%; }
   #adminMarksheetSheets .school-marksheet-table-wrap { overflow: visible !important; }
   #adminMarksheetSheets .school-marksheet .school-marksheet-table,
   #adminMarksheetSheets .school-marksheet .table.school-marksheet-table {
@@ -511,6 +555,24 @@ $pageStyles = marksheetSheetCss() . <<<'CSS'
     width: 100% !important;
     table-layout: fixed;
   }
+  #adminMarksheetSheets .school-marksheet .school-marksheet-table thead th:nth-child(1),
+  #adminMarksheetSheets .school-marksheet .school-marksheet-table tbody td:nth-child(1) { width: 34%; }
+  #adminMarksheetSheets .school-marksheet .school-marksheet-table thead th:nth-child(2),
+  #adminMarksheetSheets .school-marksheet .school-marksheet-table tbody td:nth-child(2),
+  #adminMarksheetSheets .school-marksheet .school-marksheet-table thead th:nth-child(3),
+  #adminMarksheetSheets .school-marksheet .school-marksheet-table tbody td:nth-child(3) { width: 8%; }
+  #adminMarksheetSheets .school-marksheet .school-marksheet-table thead th:nth-child(4),
+  #adminMarksheetSheets .school-marksheet .school-marksheet-table tbody td:nth-child(4),
+  #adminMarksheetSheets .school-marksheet .school-marksheet-table thead th:nth-child(5),
+  #adminMarksheetSheets .school-marksheet .school-marksheet-table tbody td:nth-child(5),
+  #adminMarksheetSheets .school-marksheet .school-marksheet-table thead th:nth-child(6),
+  #adminMarksheetSheets .school-marksheet .school-marksheet-table tbody td:nth-child(6) { width: 7%; }
+  #adminMarksheetSheets .school-marksheet .school-marksheet-table thead th:nth-child(7),
+  #adminMarksheetSheets .school-marksheet .school-marksheet-table tbody td:nth-child(7) { width: 12%; }
+  #adminMarksheetSheets .school-marksheet .school-marksheet-table thead th:nth-child(8),
+  #adminMarksheetSheets .school-marksheet .school-marksheet-table tbody td:nth-child(8) { width: 9%; }
+  #adminMarksheetSheets .school-marksheet .school-marksheet-table thead th:nth-child(9),
+  #adminMarksheetSheets .school-marksheet .school-marksheet-table tbody td:nth-child(9) { width: 8%; }
   #adminMarksheetSheets .school-marksheet .school-marksheet-table thead,
   #adminMarksheetSheets .school-marksheet .school-marksheet-table tbody,
   #adminMarksheetSheets .school-marksheet .school-marksheet-table tfoot {
