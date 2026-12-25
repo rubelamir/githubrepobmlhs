@@ -222,8 +222,29 @@ $pageStyles = marksheetSheetCss() . <<<'CSS'
   .app-sidebar, .app-header, .app-footer, .app-content-header, .no-print { display: none !important; }
   .app-wrapper, .app-main, .app-content, .app-content > .container-fluid { display: block !important; width: 100% !important; max-width: none !important; min-height: 0 !important; margin: 0 !important; padding: 0 !important; background: #fff !important; }
   #adminMarksheetSheets { display: block !important; }
-  #adminMarksheetSheets .school-marksheet { width: 100% !important; max-width: none !important; box-shadow: none !important; margin: 0 !important; break-inside: avoid !important; page-break-inside: avoid !important; }
+  #adminMarksheetSheets .school-marksheet { width: 194mm !important; max-width: 194mm !important; box-sizing: border-box; box-shadow: none !important; margin: 0 !important; break-inside: auto !important; page-break-inside: auto !important; }
   #adminMarksheetSheets .school-marksheet-table-wrap { overflow: visible !important; }
+  #adminMarksheetSheets .school-marksheet .school-marksheet-table,
+  #adminMarksheetSheets .school-marksheet .table.school-marksheet-table {
+    display: table !important;
+    width: 100% !important;
+    table-layout: fixed;
+  }
+  #adminMarksheetSheets .school-marksheet .school-marksheet-table thead,
+  #adminMarksheetSheets .school-marksheet .school-marksheet-table tbody,
+  #adminMarksheetSheets .school-marksheet .school-marksheet-table tfoot {
+    display: table-row-group !important;
+  }
+  #adminMarksheetSheets .school-marksheet .school-marksheet-table tr {
+    display: table-row !important;
+  }
+  #adminMarksheetSheets .school-marksheet .school-marksheet-table th,
+  #adminMarksheetSheets .school-marksheet .school-marksheet-table td {
+    display: table-cell !important;
+    width: auto;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
   #adminMarksheetSheets .school-marksheet:not(:last-of-type) { break-after: page !important; page-break-after: always !important; }
 }
 CSS;

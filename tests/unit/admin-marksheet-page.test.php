@@ -19,6 +19,7 @@ $checks = [
     [str_contains($page, 'marksheetSheetCss()'), 'PDF uses the shared marksheet layout'],
     [str_contains($page, '$mpdf->AddPage(\'P\')'), 'PDF places each student on a separate page'],
     [str_contains($page, '.school-marksheet:not(:last-of-type)'), 'browser print does not append a blank page after the final marksheet'],
+    [str_contains($page, 'width: 194mm !important') && str_contains($page, 'table-layout: fixed'), 'Admin browser print restores A4 width and fixed table layout'],
     [str_contains($page, 'headTeacherSealFitScript()'), 'print layout adapts the head-teacher seal to the page'],
     [str_contains($content, 'headTeacherSignatureHtml(12, 0)') && str_contains($content, 'headTeacherSealHtml()'), 'marksheets include the configured head-teacher signature and seal'],
     [str_contains($auth, "'marksheet' => 'Mark Sheet'"), 'marksheet can be assigned as an admin module'],

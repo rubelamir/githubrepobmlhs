@@ -160,6 +160,103 @@ html, body {
   print-color-adjust: exact;
 }
 {$sheet}
+.school-marksheet {
+  width: 194mm;
+  max-width: 194mm;
+  box-sizing: border-box;
+  break-inside: auto;
+  page-break-inside: auto;
+}
+.school-marksheet .marksheet-pdf-header,
+.school-marksheet .marksheet-pdf-header tbody,
+.school-marksheet .marksheet-pdf-header tr {
+  display: table;
+  width: 100%;
+}
+.school-marksheet .marksheet-pdf-header td {
+  display: table-cell;
+}
+.school-marksheet .marksheet-pdf-summary,
+.school-marksheet .marksheet-pdf-summary tbody,
+.school-marksheet .marksheet-pdf-summary tr {
+  display: table;
+  width: 100%;
+}
+.school-marksheet .marksheet-pdf-summary td {
+  display: table-cell;
+  width: 20%;
+}
+.school-marksheet .marksheet-pdf-meta,
+.school-marksheet .marksheet-pdf-meta tbody,
+.school-marksheet .marksheet-pdf-meta tr,
+.school-marksheet .marksheet-pdf-meta-nest,
+.school-marksheet .marksheet-pdf-meta-row,
+.school-marksheet .marksheet-pdf-meta-row tbody,
+.school-marksheet .marksheet-pdf-meta-row tr {
+  display: table;
+  width: 100%;
+}
+.school-marksheet .marksheet-pdf-meta-row td,
+.school-marksheet .marksheet-pdf-meta-nest td {
+  display: table-cell;
+}
+.school-marksheet .table-responsive,
+.school-marksheet-table-wrap {
+  overflow: visible;
+  width: 100%;
+}
+.school-marksheet .school-marksheet-table,
+.school-marksheet .table.school-marksheet-table {
+  display: table;
+  width: 100%;
+  table-layout: fixed;
+  font-size: 8.5pt;
+}
+.school-marksheet .school-marksheet-table thead,
+.school-marksheet .school-marksheet-table tbody,
+.school-marksheet .school-marksheet-table tfoot {
+  display: table-header-group;
+}
+.school-marksheet .school-marksheet-table tbody {
+  display: table-row-group;
+}
+.school-marksheet .school-marksheet-table tfoot {
+  display: table-footer-group;
+}
+.school-marksheet .school-marksheet-table tr {
+  display: table-row;
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+.school-marksheet .school-marksheet-table th,
+.school-marksheet .school-marksheet-table td {
+  display: table-cell;
+  overflow-wrap: anywhere;
+  word-break: normal;
+  white-space: normal;
+  vertical-align: middle;
+}
+.school-marksheet .marksheet-pdf-grade-scale,
+.school-marksheet .marksheet-pdf-grade-scale tbody,
+.school-marksheet .marksheet-pdf-grade-scale tr {
+  display: table;
+  width: 100%;
+}
+.school-marksheet .marksheet-pdf-grade-scale th,
+.school-marksheet .marksheet-pdf-grade-scale td {
+  display: table-cell;
+  white-space: nowrap;
+}
+.school-marksheet .marksheet-head-sign,
+.school-marksheet .marksheet-head-sign tbody,
+.school-marksheet .marksheet-head-sign tr {
+  display: table;
+  width: 100%;
+}
+.school-marksheet .marksheet-head-sign td {
+  display: table-cell;
+  width: 50%;
+}
 .table { width: 100%; margin-bottom: 0; border-collapse: collapse; caption-side: bottom; }
 .table-responsive { display: block; width: 100%; overflow: visible; }
 .mb-0 { margin-bottom: 0 !important; }

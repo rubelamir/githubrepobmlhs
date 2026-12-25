@@ -5081,7 +5081,9 @@ html.school-loading body {
   }
   /* Fallback print skin; marksheet-content also injects marksheetBrowserPrintCss(). */
   .school-marksheet {
-    width: 100%;
+    width: 194mm;
+    max-width: 194mm;
+    box-sizing: border-box;
     padding: 2.6mm;
     margin: 0 !important;
     overflow: visible;
@@ -5230,6 +5232,7 @@ html.school-loading body {
     border: 0;
   }
   .school-marksheet-table {
+    table-layout: fixed;
     font-size: 8.5pt;
     border-collapse: collapse;
     border: 0;
@@ -7892,6 +7895,59 @@ body.school-site {
   .school-result-list-card .school-result-table td { padding: 0.5rem 0.4rem; }
 }
 @media screen and (max-width: 575px) {
+  .school-marksheet .marksheet-pdf-header,
+  .school-marksheet .marksheet-pdf-header tbody,
+  .school-marksheet .marksheet-pdf-header tr {
+    display: grid;
+  }
+  .school-marksheet .marksheet-pdf-header {
+    grid-template-columns: 56px minmax(0, 1fr) 56px;
+    gap: 0.45rem 0.55rem;
+  }
+  .school-marksheet .marksheet-pdf-header tbody,
+  .school-marksheet .marksheet-pdf-header tr {
+    display: contents;
+  }
+  .school-marksheet .marksheet-pdf-header td {
+    margin: 0;
+  }
+  .school-marksheet .marksheet-pdf-logo {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  .school-marksheet .marksheet-pdf-school {
+    grid-column: 2 / -1;
+    grid-row: 1;
+  }
+  .school-marksheet .marksheet-pdf-photo {
+    grid-column: 1 / 2;
+    grid-row: 2;
+  }
+  .school-marksheet .marksheet-pdf-qr {
+    grid-column: 3;
+    grid-row: 2;
+  }
+  .school-marksheet .marksheet-pdf-meta,
+  .school-marksheet .marksheet-pdf-meta tbody,
+  .school-marksheet .marksheet-pdf-meta tr,
+  .school-marksheet .marksheet-pdf-meta-nest {
+    display: block;
+    width: 100%;
+  }
+  .school-marksheet .marksheet-pdf-meta-nest {
+    padding: 0.25rem !important;
+  }
+  .school-marksheet .marksheet-pdf-meta-row,
+  .school-marksheet .marksheet-pdf-meta-row tbody,
+  .school-marksheet .marksheet-pdf-meta-row tr {
+    display: flex;
+    flex-wrap: wrap;
+    width: 100%;
+  }
+  .school-marksheet .marksheet-pdf-meta-row.is-names td,
+  .school-marksheet .marksheet-pdf-meta-row.is-contact td {
+    width: 100% !important;
+  }
   .school-marksheet .table.school-marksheet-table thead { display: none; }
   .school-marksheet .table.school-marksheet-table,
   .school-marksheet .table.school-marksheet-table tbody { display: block; width: 100%; }
