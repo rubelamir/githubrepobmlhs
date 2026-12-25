@@ -396,6 +396,76 @@ $pageStyles = marksheetSheetCss() . <<<'CSS'
     font-size: .72rem;
     text-align: left;
   }
+  #adminMarksheetSheets .school-marksheet .table.school-marksheet-table tbody > tr > td.marksheet-grade-cell,
+  #adminMarksheetSheets .school-marksheet .table.school-marksheet-table tbody > tr > td.marksheet-gpa-cell {
+    min-height: 4.25rem;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: .25rem;
+    padding: .45rem .3rem !important;
+    border: 1px solid #d7e6dd !important;
+    border-radius: .7rem;
+    background: linear-gradient(145deg, #fbfdfc, #edf5f0) !important;
+    box-shadow: 0 2px 8px rgba(15, 47, 38, .06);
+  }
+  #adminMarksheetSheets .school-marksheet .table.school-marksheet-table tbody > tr > td.marksheet-grade-cell::before,
+  #adminMarksheetSheets .school-marksheet .table.school-marksheet-table tbody > tr > td.marksheet-gpa-cell::before {
+    width: 100%;
+    color: #52675d;
+    font-size: .66rem;
+    font-weight: 700;
+    text-align: center;
+  }
+  #adminMarksheetSheets .school-marksheet .table.school-marksheet-table .school-grade-pill.is-screen {
+    display: inline-flex !important;
+    min-width: 2.8rem;
+    justify-content: center;
+    padding: .16rem .65rem;
+    border: 1px solid rgba(23, 60, 49, .08);
+    border-radius: 999px;
+    font-size: .95rem;
+    line-height: 1.25;
+    box-shadow: 0 2px 5px rgba(15, 47, 38, .08);
+  }
+  #adminMarksheetSheets .school-marksheet .table.school-marksheet-table .marksheet-pdf-grade-pill.is-print {
+    display: none !important;
+  }
+  #adminMarksheetSheets .school-marksheet .table.school-marksheet-table tbody > tr > td.marksheet-grade-cell.is-fail {
+    border-color: #f1c8c4 !important;
+    background: linear-gradient(145deg, #fffafa, #fff0ee) !important;
+  }
+  #adminMarksheetSheets .school-marksheet .table.school-marksheet-table tbody > tr > td.marksheet-gpa-cell.is-fail {
+    border-color: #f1c8c4 !important;
+    background: linear-gradient(145deg, #fffafa, #fff0ee) !important;
+  }
+  #adminMarksheetSheets .school-marksheet .marksheet-gpa-value {
+    color: #145b39;
+    font-size: 1.05rem;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.1;
+  }
+  #adminMarksheetSheets .school-marksheet .marksheet-gpa-cell.is-fail .marksheet-gpa-value {
+    color: #b42318;
+  }
+  #adminMarksheetSheets .school-marksheet .marksheet-gpa-meter {
+    display: block;
+    width: 3.25rem;
+    height: .24rem;
+    overflow: hidden;
+    border-radius: 999px;
+    background: #dce8e1;
+  }
+  #adminMarksheetSheets .school-marksheet .marksheet-gpa-meter > span {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: linear-gradient(90deg, #37a56b, #17633e);
+  }
+  #adminMarksheetSheets .school-marksheet .marksheet-gpa-cell.is-fail .marksheet-gpa-meter > span {
+    background: linear-gradient(90deg, #ef9a91, #b42318);
+  }
   #adminMarksheetSheets .school-marksheet .table.school-marksheet-table tbody > tr > td:first-child {
     grid-column: 1 / -1;
     display: block;
