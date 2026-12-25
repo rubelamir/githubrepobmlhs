@@ -229,6 +229,18 @@ $check(
     && str_contains($printCss, 'background-color: #eef4f1'),
     'print document keeps PDF title bar colors'
 );
+$check(
+    str_contains($css, 'grid-template-columns: 56px minmax(0, 1fr) 56px')
+    && str_contains($css, '@media screen and (max-width: 575px)')
+    && str_contains($css, 'grid-column: 2 / -1'),
+    'small mobile marksheets use a stable logo, school, photo, and QR header grid'
+);
+$check(
+    str_contains($printCss, 'table-layout: fixed')
+    && str_contains($printCss, 'width: 194mm')
+    && str_contains($printCss, 'break-inside: auto'),
+    'clean marksheet print keeps A4 width and restores the fixed subject table'
+);
 
 if ($failed > 0) {
     fwrite(STDERR, $failed . ' failure(s)' . PHP_EOL);
