@@ -7,6 +7,8 @@ $content = (string) file_get_contents($root . '/bmlhs/marksheet-content.php');
 $auth = (string) file_get_contents($root . '/dist/includes/auth.php');
 $sidebar = (string) file_get_contents($root . '/dist/includes/sidebar.php');
 $dashboard = (string) file_get_contents($root . '/dist/includes/dashboard-cards.php');
+$printStylesStart = strpos($page, '@media print {');
+$printStyles = is_int($printStylesStart) ? substr($page, $printStylesStart) : '';
 
 $checks = [
     [str_contains($page, "requirePanelModule('marksheet')"), 'marksheet page enforces module access'],
@@ -20,6 +22,9 @@ $checks = [
     [str_contains($page, '$mpdf->AddPage(\'P\')'), 'PDF places each student on a separate page'],
     [str_contains($page, '.school-marksheet:not(:last-of-type)'), 'browser print does not append a blank page after the final marksheet'],
     [str_contains($page, 'width: 194mm !important') && str_contains($page, 'table-layout: fixed'), 'Admin browser print restores A4 width and fixed table layout'],
+    [str_contains($printStyles, '.marksheet-pdf-header {') && str_contains($printStyles, 'marksheet-pdf-photo { width: 18mm; text-align: right !important; }') && str_contains($printStyles, 'marksheet-pdf-qr { width: 17mm; text-align: right !important; }'), 'browser print restores the PDF-style right-aligned photo and QR header'],
+    [str_contains($printStyles, '.marksheet-head-sign {') && str_contains($printStyles, '.marksheet-head-sign td { width: 50%; }') && !str_contains($printStyles, '.marksheet-head-sign { display: none;'), 'browser print restores the two-column signature block alignment'],
+    [str_contains($printStyles, 'school-marksheet-table thead th:nth-child(1)') && str_contains($printStyles, 'tbody td:nth-child(1) { width: 34%; }') && str_contains($printStyles, 'tbody td:nth-child(9) { width: 8%; }'), 'browser print reserves extra width for subject names while fitting the remaining columns'],
     [str_contains($page, '@media screen and (max-width: 767px)'), 'marksheet page has a mobile screen layout'],
     [str_contains($page, 'form[data-student-filter] .row > [class*="col-"]') && str_contains($page, '@media screen and (max-width: 575px)'), 'marksheet filters and sheet actions stack on small screens'],
     [str_contains($page, '#adminMarksheetSheets .school-marksheet {') && str_contains($page, 'width: 100%;'), 'generated marksheets fit the mobile container'],
