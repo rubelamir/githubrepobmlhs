@@ -216,6 +216,216 @@ $pageStyles = marksheetSheetCss() . <<<'CSS'
 .admin-marksheet-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
 #adminMarksheetSheets { display: flex; flex-direction: column; align-items: center; gap: 1rem; }
 #adminMarksheetSheets .school-marksheet { width: 190mm; max-width: 100%; box-shadow: 0 8px 22px rgba(15, 47, 38, .1); }
+@media screen and (max-width: 767px) {
+  .app-content > .container-fluid { padding-right: .55rem; padding-left: .55rem; }
+  form[data-student-filter] .row > [class*="col-"] {
+    flex: 0 0 100%;
+    max-width: 100%;
+  }
+  form[data-student-filter] .card-body { padding: .75rem; }
+  .admin-marksheet-actions { width: 100%; }
+  .admin-marksheet-actions > * { flex: 1 1 auto; }
+  #adminMarksheetSheets {
+    align-items: stretch;
+    width: 100%;
+  }
+  #adminMarksheetSheets .school-marksheet {
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+    padding: .8rem .65rem 1rem;
+    overflow: visible;
+  }
+  #adminMarksheetSheets .school-marksheet .marksheet-pdf-header,
+  #adminMarksheetSheets .school-marksheet .marksheet-pdf-header tbody,
+  #adminMarksheetSheets .school-marksheet .marksheet-pdf-header tr {
+    display: flex;
+    flex-wrap: wrap;
+    width: 100%;
+    align-items: center;
+    justify-content: center;
+    gap: .55rem .75rem;
+  }
+  #adminMarksheetSheets .school-marksheet .marksheet-pdf-header td {
+    display: block;
+    width: auto;
+    padding: 0;
+    text-align: center;
+  }
+  #adminMarksheetSheets .school-marksheet .marksheet-pdf-logo { flex: 0 0 auto; order: 1; }
+  #adminMarksheetSheets .school-marksheet .marksheet-pdf-school { flex: 1 1 calc(100% - 4.5rem); order: 2; text-align: left; }
+  #adminMarksheetSheets .school-marksheet .marksheet-pdf-photo,
+  #adminMarksheetSheets .school-marksheet .marksheet-pdf-qr { flex: 0 0 auto; order: 3; }
+  #adminMarksheetSheets .school-marksheet .marksheet-pdf-photo { margin-left: auto; }
+  #adminMarksheetSheets .school-marksheet .marksheet-pdf-qr { margin-right: auto; }
+  #adminMarksheetSheets .school-marksheet .marksheet-pdf-logo img,
+  #adminMarksheetSheets .school-marksheet .marksheet-pdf-qr img { width: 56px; height: 56px; object-fit: contain; }
+  #adminMarksheetSheets .school-marksheet .marksheet-pdf-photo img { width: 64px; height: 80px; object-fit: cover; }
+  #adminMarksheetSheets .school-marksheet .marksheet-pdf-school h1 { font-size: 1.1rem; color: #0a221b; }
+  #adminMarksheetSheets .school-marksheet .marksheet-pdf-school p { font-size: .8rem; overflow-wrap: anywhere; color: #33443a; }
+  #adminMarksheetSheets .school-marksheet .marksheet-school-address.is-labeled,
+  #adminMarksheetSheets .school-marksheet .marksheet-school-meta.is-bn { display: none; }
+  #adminMarksheetSheets .school-marksheet .marksheet-school-address.is-plain,
+  #adminMarksheetSheets .school-marksheet .marksheet-school-meta.is-en { display: block; }
+  #adminMarksheetSheets .school-marksheet-title { padding: .5rem .65rem; }
+  #adminMarksheetSheets .school-marksheet-title h2 { font-size: 1.05rem; }
+  #adminMarksheetSheets .school-marksheet-title span { font-size: .9rem; }
+  #adminMarksheetSheets .school-marksheet .ms-label { font-size: .72rem; color: #2f433c; }
+  #adminMarksheetSheets .school-marksheet .ms-value { font-size: .92rem; color: #0f241c; overflow-wrap: anywhere; }
+  #adminMarksheetSheets .school-marksheet .marksheet-pdf-meta,
+  #adminMarksheetSheets .school-marksheet .marksheet-pdf-meta tbody,
+  #adminMarksheetSheets .school-marksheet .marksheet-pdf-meta tr,
+  #adminMarksheetSheets .school-marksheet .marksheet-pdf-meta-nest { display: block; width: 100%; }
+  #adminMarksheetSheets .school-marksheet .marksheet-pdf-meta-row,
+  #adminMarksheetSheets .school-marksheet .marksheet-pdf-meta-row tbody,
+  #adminMarksheetSheets .school-marksheet .marksheet-pdf-meta-row tr,
+  #adminMarksheetSheets .school-marksheet .marksheet-pdf-summary,
+  #adminMarksheetSheets .school-marksheet .marksheet-pdf-summary tbody,
+  #adminMarksheetSheets .school-marksheet .marksheet-pdf-summary tr {
+    display: flex;
+    flex-wrap: wrap;
+    width: 100%;
+    gap: .4rem;
+  }
+  #adminMarksheetSheets .school-marksheet .marksheet-pdf-meta-row td {
+    display: block;
+    box-sizing: border-box;
+  }
+  #adminMarksheetSheets .school-marksheet .marksheet-pdf-meta-row.is-placement td,
+  #adminMarksheetSheets .school-marksheet .marksheet-pdf-meta-row.is-records td {
+    width: calc(50% - .2rem) !important;
+  }
+  #adminMarksheetSheets .school-marksheet .marksheet-pdf-meta-row.is-names td,
+  #adminMarksheetSheets .school-marksheet .marksheet-pdf-meta-row.is-contact td { width: 100% !important; }
+  #adminMarksheetSheets .school-marksheet .marksheet-pdf-summary td { display: block; box-sizing: border-box; }
+  #adminMarksheetSheets .school-marksheet .marksheet-pdf-summary td.is-result,
+  #adminMarksheetSheets .school-marksheet .marksheet-pdf-summary td.is-total { width: calc(50% - .2rem); }
+  #adminMarksheetSheets .school-marksheet .marksheet-pdf-summary td.is-gpa,
+  #adminMarksheetSheets .school-marksheet .marksheet-pdf-summary td.is-grade,
+  #adminMarksheetSheets .school-marksheet .marksheet-pdf-summary td.is-rank { width: calc(33.333% - .27rem); }
+  #adminMarksheetSheets .school-marksheet .marksheet-pdf-grade-scale,
+  #adminMarksheetSheets .school-marksheet .marksheet-pdf-grade-scale tbody,
+  #adminMarksheetSheets .school-marksheet .marksheet-pdf-grade-scale tr {
+    display: flex;
+    flex-wrap: wrap;
+    width: 100%;
+    align-items: center;
+    gap: .2rem .35rem;
+  }
+  #adminMarksheetSheets .school-marksheet .marksheet-pdf-grade-scale th,
+  #adminMarksheetSheets .school-marksheet .marksheet-pdf-grade-scale td {
+    display: block;
+    width: auto;
+    white-space: normal;
+    text-align: left;
+    padding: .28rem .4rem;
+    color: #1c3229;
+    font-size: .78rem;
+  }
+  #adminMarksheetSheets .school-marksheet .marksheet-pdf-grade-scale th { flex: 1 0 100%; }
+  #adminMarksheetSheets .school-marksheet .table-responsive { overflow-x: visible; }
+  #adminMarksheetSheets .school-marksheet .table.school-marksheet-table { min-width: 0; width: 100%; font-size: .7rem; }
+  #adminMarksheetSheets .school-marksheet .table.school-marksheet-table thead th {
+    white-space: normal;
+    padding: .35rem .1rem;
+    font-size: .66rem;
+    line-height: 1.15;
+  }
+  #adminMarksheetSheets .school-marksheet .table.school-marksheet-table > :not(caption) > * > * { padding: .35rem .15rem; }
+  #adminMarksheetSheets .school-marksheet .table.school-marksheet-table td,
+  #adminMarksheetSheets .school-marksheet .table.school-marksheet-table th {
+    overflow-wrap: anywhere;
+  }
+  #adminMarksheetSheets .school-marksheet-table-wrap {
+    overflow-x: visible;
+  }
+}
+@media screen and (max-width: 575px) {
+  .app-content-header .container-fluid { padding-right: .55rem; padding-left: .55rem; }
+  form[data-student-filter] .form-label { margin-bottom: .25rem; }
+  form[data-student-filter] .row { row-gap: .65rem; }
+  .admin-marksheet-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .admin-marksheet-actions .btn { width: 100%; }
+  #adminMarksheetSheets .school-marksheet {
+    padding-right: .45rem;
+    padding-left: .45rem;
+  }
+  #adminMarksheetSheets .school-marksheet .marksheet-pdf-header {
+    display: grid;
+    grid-template-columns: 56px minmax(0, 1fr) 56px;
+    gap: .45rem .55rem;
+  }
+  #adminMarksheetSheets .school-marksheet .marksheet-pdf-header tbody,
+  #adminMarksheetSheets .school-marksheet .marksheet-pdf-header tr { display: contents; }
+  #adminMarksheetSheets .school-marksheet .marksheet-pdf-logo { grid-column: 1; grid-row: 1; }
+  #adminMarksheetSheets .school-marksheet .marksheet-pdf-school { grid-column: 2 / -1; grid-row: 1; }
+  #adminMarksheetSheets .school-marksheet .marksheet-pdf-photo { grid-column: 1 / 2; grid-row: 2; }
+  #adminMarksheetSheets .school-marksheet .marksheet-pdf-qr { grid-column: 3; grid-row: 2; }
+  #adminMarksheetSheets .school-marksheet .marksheet-pdf-meta-nest { padding: .25rem !important; }
+  #adminMarksheetSheets .school-marksheet .table.school-marksheet-table thead { display: none; }
+  #adminMarksheetSheets .school-marksheet .table.school-marksheet-table,
+  #adminMarksheetSheets .school-marksheet .table.school-marksheet-table tbody {
+    display: block;
+    width: 100%;
+  }
+  #adminMarksheetSheets .school-marksheet .table.school-marksheet-table tbody > tr {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: .15rem .75rem;
+    padding: .55rem .6rem;
+    margin-bottom: .55rem;
+    border: 1px solid #dbe7e0;
+    border-radius: .5rem;
+  }
+  #adminMarksheetSheets .school-marksheet .table.school-marksheet-table tbody > tr > td {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: .4rem;
+    min-width: 0;
+    border: 0;
+    padding: .1rem 0;
+    text-align: right;
+    background: transparent;
+  }
+  #adminMarksheetSheets .school-marksheet .table.school-marksheet-table tbody > tr > td::before {
+    content: attr(data-label);
+    color: #5a6f66;
+    font-weight: 400;
+    font-size: .72rem;
+    text-align: left;
+  }
+  #adminMarksheetSheets .school-marksheet .table.school-marksheet-table tbody > tr > td:first-child {
+    grid-column: 1 / -1;
+    display: block;
+    text-align: left;
+    font-size: .95rem;
+    padding: 0 0 .3rem;
+    margin-bottom: .2rem;
+    border-bottom: 1px dashed #cfdcd4;
+  }
+  #adminMarksheetSheets .school-marksheet .table.school-marksheet-table tbody > tr > td:first-child::before { content: none; }
+  #adminMarksheetSheets .school-marksheet .table.school-marksheet-table tfoot { display: block; }
+  #adminMarksheetSheets .school-marksheet .table.school-marksheet-table tfoot > tr {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: .4rem;
+    padding: .55rem;
+    border-radius: .5rem;
+  }
+  #adminMarksheetSheets .school-marksheet .table.school-marksheet-table tfoot > tr > th {
+    display: block;
+    text-align: center !important;
+    border: 0;
+    padding: 0;
+  }
+  #adminMarksheetSheets .school-marksheet .table.school-marksheet-table tfoot > tr > th:first-child { grid-column: 1 / -1; }
+  #adminMarksheetSheets .school-marksheet .table.school-marksheet-table tfoot > tr > th[data-label]::before {
+    content: attr(data-label);
+    display: block;
+    font-size: .68rem;
+  }
+}
 @media print {
   @page { size: A4 portrait; margin: 8mm; }
   html, body { background: #fff !important; margin: 0 !important; padding: 0 !important; }
