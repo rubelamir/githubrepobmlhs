@@ -236,6 +236,7 @@ $pageStyles = marksheetSheetCss() . <<<'CSS'
     padding: .8rem .65rem 1rem;
     overflow: visible;
   }
+  #adminMarksheetSheets .school-marksheet .marksheet-head-sign { display: none; }
   #adminMarksheetSheets .school-marksheet .marksheet-pdf-header,
   #adminMarksheetSheets .school-marksheet .marksheet-pdf-header tbody,
   #adminMarksheetSheets .school-marksheet .marksheet-pdf-header tr {
