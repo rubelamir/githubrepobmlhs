@@ -27,6 +27,7 @@ $checks = [
     [str_contains($page, '.marksheet-pdf-meta-row.is-placement td') && str_contains($page, 'width: calc(50% - .2rem) !important'), 'marksheet identity fields wrap into mobile rows'],
     [str_contains($page, '.marksheet-pdf-summary td.is-gpa') && str_contains($page, '.marksheet-pdf-grade-scale tr'), 'marksheet summary and grade scale wrap on mobile'],
     [str_contains($page, 'tbody > tr > td::before') && str_contains($page, 'content: attr(data-label)'), 'subject rows become labeled mobile cards'],
+    [str_contains($page, '#adminMarksheetSheets .school-marksheet .marksheet-head-sign { display: none; }'), 'teacher and head-teacher signatures are hidden on mobile screen'],
     [str_contains($page, 'headTeacherSealFitScript()'), 'print layout adapts the head-teacher seal to the page'],
     [str_contains($content, 'headTeacherSignatureHtml(12, 0)') && str_contains($content, 'headTeacherSealHtml()'), 'marksheets include the configured head-teacher signature and seal'],
     [str_contains($auth, "'marksheet' => 'Mark Sheet'"), 'marksheet can be assigned as an admin module'],
