@@ -74,6 +74,10 @@ body { font-family: hindsiliguri, "Hind Siliguri", "Noto Sans Bengali", sans-ser
 .school-grade-scale strong { color: #0f2f26; }
 .school-marksheet-failed, .school-marksheet-note { margin: .6mm 0 0; font-size: 7.5pt; }
 .school-marksheet-failed { color: #b42318; }
+.marksheet-head-sign { width: 100%; margin-top: 6mm; border-collapse: collapse; }
+.marksheet-head-sign td { width: 50%; text-align: center; vertical-align: bottom; }
+.marksheet-head-sign-label { border-top: .3mm solid #1a4d3e; padding-top: .5mm; font-size: 8pt; font-weight: bold; }
+.marksheet-head-sign-slot { height: 13mm; }
 CSS;
 }
 

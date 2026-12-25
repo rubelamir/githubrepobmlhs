@@ -225,6 +225,7 @@ function dashboardLinkSections(): array
             $c('admit-card', 'bi-ticket-perforated', 'এডমিট কার্ড', 'পরীক্ষার প্রবেশপত্র তৈরি', 'admit-card'),
             $c('seat-level', 'bi-grid-3x3-gap', 'পরীক্ষার সিট লেবেল', 'পরীক্ষার সিট লেবেল প্রিন্ট', 'seat-level-any'),
             $c('tabulation-sheet', 'bi-file-earmark-spreadsheet', 'পরীক্ষার টেবুলেশন শীট', 'ফলাফলের টেবুলেশন শীট', 'tabulation-sheet'),
+            $c('marksheet', 'bi-file-earmark-text', 'মার্কশিট', 'শিক্ষার্থীদের পরীক্ষার মার্কশিট তৈরি', 'marksheet'),
         ]],
         ['title' => 'কার্ড ও সনদ', 'icon' => 'bi-award', 'color' => '#d63384', 'cards' => [
             $c('id-cards', 'bi-person-vcard', 'আইডি কার্ড', 'শিক্ষার্থীর পরিচয়পত্র তৈরি', 'id-cards-any'),
