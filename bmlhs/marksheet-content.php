@@ -145,7 +145,11 @@ $isMarksheetPdf = !empty($marksheetPdf);
                         <td data-label="Pr"><?= ((int) ($subject['has_practical'] ?? 0) === 1) ? ($paper['practical'] === null || $paper['practical'] === '' ? '—' : h(bnDigits(formatMarkValue($paper['practical'])))) : '—' ?></td>
                         <td class="marksheet-obtained<?= $paperFailClass ?>" data-label="প্রাপ্ত নম্বর"><?= h(bnDigits((string) (int) round((float) $paper['total']))) ?></td>
                         <td class="marksheet-grade-cell<?= $paperFailClass ?>" data-label="গ্রেড"><?= marksheetGradePillHtml((string) $paper['grade'], resultGradeClass((string) $paper['grade'])) ?></td>
-                        <td data-label="জিপিএ"><?= h(bnDigits(number_format(gradePoint((string) $paper['grade']), 2))) ?></td>
+                        <?php $paperGradePoint = gradePoint((string) $paper['grade']); ?>
+                        <td class="marksheet-gpa-cell" data-label="জিপিএ">
+                            <span class="marksheet-gpa-value"><?= h(bnDigits(number_format($paperGradePoint, 2))) ?></span>
+                            <span class="marksheet-gpa-meter" aria-hidden="true"><span style="width: <?= h((string) round(max(0, min(5, $paperGradePoint)) / 5 * 100, 1)) ?>%"></span></span>
+                        </td>
                     </tr>
                 <?php endforeach; ?>
             </tbody>
