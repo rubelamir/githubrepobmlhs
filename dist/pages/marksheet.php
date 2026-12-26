@@ -68,12 +68,10 @@ if ($filterNotice !== '') {
 
 $examName = '';
 $showMeritRank = true;
-$examPubliclyPublished = false;
 foreach ($exams as $exam) {
     if ((int) $exam['id'] === $examId) {
         $examName = trim((string) ($exam['exam_name_bangla'] ?? $exam['exam_name_english'] ?? ''));
         $showMeritRank = (int) ($exam['public_merit_rank_enabled'] ?? 1) === 1;
-        $examPubliclyPublished = (int) ($exam['public_results_enabled'] ?? 0) === 1;
         break;
     }
 }
@@ -151,17 +149,14 @@ if ($loadSheets && $examName !== '' && $summaries !== []) {
         if (!$downloadPdf && preg_match('#^https?://#i', $photo) !== 1) {
             $photo = publicAbsoluteUrl(ltrim($photo, '/'));
         }
-        $marksheetQr = '';
-        if ($examPubliclyPublished) {
-            $marksheetUrl = publicAbsoluteUrl('result?' . http_build_query([
-                'exam' => $examId,
-                'session_year' => $sessionYear,
-                'cls' => $classId,
-                'sections' => $sectionId,
-                'student_id' => (int) $student['id'],
-            ]));
-            $marksheetQr = banglaQrPngDataUri($marksheetUrl, 6);
-        }
+        $marksheetUrl = publicAbsoluteUrl('result?' . http_build_query([
+            'exam' => $examId,
+            'session_year' => $sessionYear,
+            'cls' => $classId,
+            'sections' => $sectionId,
+            'student_id' => (int) $student['id'],
+        ]));
+        $marksheetQr = banglaQrPngDataUri($marksheetUrl, 6);
         ob_start();
         include dirname(__DIR__, 2) . '/bmlhs/marksheet-content.php';
         $markSheetsHtml[] = (string) ob_get_clean();
