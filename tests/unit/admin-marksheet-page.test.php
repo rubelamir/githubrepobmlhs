@@ -19,7 +19,8 @@ $checks = [
     [str_contains($page, 'data-student-filter'), 'marksheet form uses the shared student filter'],
     [str_contains($page, 'studentFilterSectionOptionsHtml') && str_contains($page, 'name="cls_roll"'), 'marksheet filters by section and roll'],
     [str_contains($page, 'classExamResultSummaries($db, $classId, $sectionId, $sessionYear, $examId)'), 'marksheets use the shared result calculation'],
-    [str_contains($page, '$examPubliclyPublished') && str_contains($page, 'banglaQrPngDataUri($marksheetUrl, 6)'), 'published marksheets carry the public result verification QR'],
+    [str_contains($page, 'banglaQrPngDataUri($marksheetUrl, 6)')
+        && !str_contains($page, 'if ($examPubliclyPublished)'), 'marksheets generate the public result verification QR regardless of publication status'],
     [str_contains($qrSource, "if (!function_exists('imagecreatetruecolor'))") && str_contains($qrSource, 'data:image/svg+xml;base64,'), 'QR generation has an inline SVG fallback when GD is unavailable'],
     [str_contains($sheetCssSource, 'text-align: left !important;'), 'PDF subject-name and header cells use left alignment'],
     [str_contains($page, 'marksheetSheetCss()'), 'PDF uses the shared marksheet layout'],
