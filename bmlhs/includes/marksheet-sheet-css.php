@@ -50,7 +50,7 @@ body { font-family: hindsiliguri, "Hind Siliguri", "Noto Sans Bengali", sans-ser
 .school-marksheet-table { width: 100%; border-collapse: collapse; font-size: 8.5pt; background-color: #fff; }
 .school-marksheet-table th, .school-marksheet-table td { border: .25mm solid #d0ddd6; padding: .7mm .95mm; vertical-align: middle; text-align: center; line-height: 1.2; }
 .school-marksheet-table tbody td { padding-top: .75mm; padding-bottom: .75mm; }
-.school-marksheet-table th:first-child, .school-marksheet-table td:first-child { text-align: left; font-weight: bold; }
+.school-marksheet-table th:first-child, .school-marksheet-table td:first-child { text-align: left !important; font-weight: bold; }
 .school-marksheet-table thead th, .school-marksheet-table tfoot th { background-color: #e4efe9; color: #173c31; font-weight: bold; }
 .school-marksheet-table .marksheet-obtained.is-fail,
 .school-marksheet-table .marksheet-grade-cell.is-fail,

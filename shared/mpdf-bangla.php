@@ -68,11 +68,28 @@ function banglaQrPngDataUri(string $text, int $scale = 4): string
     if (!is_array($barcode) || empty($barcode['bcode'])) {
         return '';
     }
-
     $quiet = 2;
     $span = max((int) $barcode['num_rows'], (int) $barcode['num_cols']) + ($quiet * 2);
     $scale = max(2, $scale);
     $px = $span * $scale;
+    if (!function_exists('imagecreatetruecolor')) {
+        $svg = '<svg xmlns="http://www.w3.org/2000/svg" width="' . $px
+            . '" height="' . $px . '" viewBox="0 0 ' . $px . ' ' . $px
+            . '" shape-rendering="crispEdges"><rect width="100%" height="100%" fill="#fff"/>';
+        foreach ($barcode['bcode'] as $row => $columns) {
+            foreach ($columns as $col => $bit) {
+                if ((int) $bit !== 1) {
+                    continue;
+                }
+                $startX = ($col + $quiet) * $scale;
+                $startY = ($row + $quiet) * $scale;
+                $svg .= '<rect x="' . $startX . '" y="' . $startY
+                    . '" width="' . $scale . '" height="' . $scale . '" fill="#0f2f26"/>';
+            }
+        }
+        $svg .= '</svg>';
+        return 'data:image/svg+xml;base64,' . base64_encode($svg);
+    }
     $im = imagecreatetruecolor($px, $px);
     $white = imagecolorallocate($im, 255, 255, 255);
     $ink = imagecolorallocate($im, 15, 47, 38);
