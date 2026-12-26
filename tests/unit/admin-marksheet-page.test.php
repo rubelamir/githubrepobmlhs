@@ -22,7 +22,8 @@ $checks = [
     [str_contains($page, 'banglaQrPngDataUri($marksheetUrl, 6)')
         && !str_contains($page, 'if ($examPubliclyPublished)'), 'marksheets generate the public result verification QR regardless of publication status'],
     [str_contains($qrSource, "if (!function_exists('imagecreatetruecolor'))") && str_contains($qrSource, 'data:image/svg+xml;base64,'), 'QR generation has an inline SVG fallback when GD is unavailable'],
-    [str_contains($sheetCssSource, 'text-align: left !important;'), 'PDF subject-name and header cells use left alignment'],
+    [str_contains($sheetCssSource, '.school-marksheet-table .subject-name { text-align: left !important;')
+        && substr_count($content, 'class="subject-name"') === 2, 'PDF subject-name and header cells use an explicit left-alignment class'],
     [str_contains($page, 'marksheetSheetCss()'), 'PDF uses the shared marksheet layout'],
     [str_contains($page, '$mpdf->AddPage(\'P\')'), 'PDF places each student on a separate page'],
     [str_contains($page, '.school-marksheet:not(:last-of-type)'), 'browser print does not append a blank page after the final marksheet'],

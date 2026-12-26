@@ -113,7 +113,7 @@ $isMarksheetPdf = !empty($marksheetPdf);
         <table class="table school-result-table school-marksheet-table mb-0">
             <thead>
                 <tr>
-                    <th>বিষয়</th>
+                    <th class="subject-name">বিষয়</th>
                     <th>পূর্ণমান</th>
                     <th>সর্বোচ্চ</th>
                     <th>MCQ</th>
@@ -132,7 +132,7 @@ $isMarksheetPdf = !empty($marksheetPdf);
                       $paperFailClass = $paperFail ? ' is-fail' : '';
                     ?>
                     <tr>
-                        <td data-label="বিষয়">
+                        <td class="subject-name" data-label="বিষয়">
                             <?= h((string) ($subject['subject_name_ban'] ?: $subject['subject_name'])) ?>
                             <?php if ((int) ($subject['is_optional'] ?? 0) === 1): ?>
                                 <small class="school-subject-note">অতিরিক্ত বিষয় · ৪০-এর বেশি অংশ মোটে যোগ</small>
