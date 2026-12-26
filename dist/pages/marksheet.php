@@ -548,6 +548,12 @@ $pageStyles = marksheetSheetCss() . <<<'CSS'
     display: table-cell !important;
   }
   #adminMarksheetSheets .school-marksheet .marksheet-head-sign td { width: 50%; }
+  #adminMarksheetSheets .school-marksheet .marksheet-head-sign-label {
+    width: 38.4mm;
+    max-width: 38.4mm;
+    margin: 0 auto;
+    box-sizing: border-box;
+  }
   #adminMarksheetSheets .school-marksheet-table-wrap { overflow: visible !important; }
   #adminMarksheetSheets .school-marksheet .school-marksheet-table,
   #adminMarksheetSheets .school-marksheet .table.school-marksheet-table {
