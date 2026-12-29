@@ -50,10 +50,31 @@ if ($sessionYear !== '' && !in_array($sessionYear, $sessionYears, true)) {
 
 $students = [];
 if ($loadList) {
-    $sql = "SELECT s.*, c.class_name_ban, c.class_name, sec.section_name_ban, sec.section_name
+    $geoSelect = '';
+    $geoJoin = '';
+    if (tableExists($db, 'districts')) {
+        $geoJoin .= ' LEFT JOIN districts ON s.district = districts.id';
+        if (columnExists($db, 'districts', 'bn_name')) {
+            $geoSelect .= ', districts.bn_name AS district_bn';
+        }
+        if (columnExists($db, 'districts', 'name')) {
+            $geoSelect .= ', districts.name AS district_en';
+        }
+    }
+    if (tableExists($db, 'upazilas')) {
+        $geoJoin .= ' LEFT JOIN upazilas ON s.upazilla = upazilas.id';
+        if (columnExists($db, 'upazilas', 'bn_name')) {
+            $geoSelect .= ', upazilas.bn_name AS upazilla_bn';
+        }
+        if (columnExists($db, 'upazilas', 'name')) {
+            $geoSelect .= ', upazilas.name AS upazilla_en';
+        }
+    }
+    $sql = "SELECT s.*, c.class_name_ban, c.class_name, sec.section_name_ban, sec.section_name{$geoSelect}
             FROM students_info s
             LEFT JOIN cls c ON s.cls = c.id
             LEFT JOIN sections sec ON s.sections = sec.id
+            {$geoJoin}
             WHERE s.status = 1";
     $params = [];
     if ($sessionYear !== '') {
@@ -134,7 +155,7 @@ if (($_GET['download'] ?? '') === 'pdf') {
             ob_end_clean();
         }
         require_once dirname(__DIR__, 2) . '/shared/certificates-pdf.php';
-        outputCertificatesPdf($students, $settings, 'undertaking', 'অঙ্গীকারনামা', $issueDate, $pdfFile, 'bn');
+        outputCertificatesPdf($students, $settings, 'undertaking', 'অঙ্গীকারনামা', $issueDate, $pdfFile, 'bn', null, $sessionYear);
     } catch (Throwable $exception) {
         error_log('Undertaking PDF failed: ' . $exception->getMessage());
         http_response_code(500);
@@ -171,9 +192,7 @@ $pageStyles = <<<'CSS'
   line-height: 1.65;
   box-shadow: 0 12px 32px rgba(15,23,42,.12);
 }
-.undertaking-head { display:flex; align-items:flex-start; justify-content:space-between; margin-bottom:3mm; }
-.undertaking-school { flex:1; text-align:center; font-size:13pt; }
-.undertaking-school strong { display:block; font-size:18pt; margin-bottom:1mm; }
+.undertaking-head { display:flex; justify-content:flex-end; margin-bottom:2mm; }
 .undertaking-photo { width:24mm; height:30mm; object-fit:cover; border:1px solid #333; }
 .undertaking-title { text-align:center; margin:5mm 0; font-size:18pt; font-weight:700; text-decoration:underline; }
 .undertaking-sheet p { margin:0 0 2.5mm; text-align:justify; }
@@ -265,11 +284,11 @@ include __DIR__ . '/../includes/layout-head.php';
                   $sectionName = trim((string) ($sheetStudent['section_name_ban'] ?? $sheetStudent['section_name'] ?? ''));
                   $roll = trim((string) ($sheetStudent['cls_roll'] ?? ''));
                   $addressParts = array_filter([
-                    trim((string) ($sheetStudent['village'] ?? '')),
-                    trim((string) ($sheetStudent['post_office'] ?? '')),
-                    trim((string) ($sheetStudent['upazilla_bn'] ?? $sheetStudent['upazilla_en'] ?? '')),
-                    trim((string) ($sheetStudent['district_bn'] ?? $sheetStudent['district_en'] ?? '')),
-                  ], static fn ($value) => trim((string) $value) !== '');
+                    'গ্রাম: ' . trim((string) ($sheetStudent['village'] ?? '')),
+                    'ডাকঘর: ' . trim((string) ($sheetStudent['post_office'] ?? '')),
+                    'উপজেলা: ' . trim((string) ($sheetStudent['upazilla_bn'] ?? $sheetStudent['upazilla_en'] ?? '')),
+                    'জেলা: ' . trim((string) ($sheetStudent['district_bn'] ?? $sheetStudent['district_en'] ?? '')),
+                  ], static fn ($value) => trim(substr((string) $value, strpos((string) $value, ':') + 1)) !== '');
                 ?>
                 <article class="undertaking-sheet">
                   <div class="undertaking-head">
@@ -278,19 +297,13 @@ include __DIR__ . '/../includes/layout-head.php';
                     <?php else: ?>
                       <div class="undertaking-photo"></div>
                     <?php endif; ?>
-                    <div class="undertaking-school">
-                      <strong><?= h($schoolHeading['name']) ?></strong>
-                      <span><?= h($schoolHeading['address']) ?></span>
-                      <?php if (!empty($settings['eiin'])): ?><span> · EIIN: <?= h($settings['eiin']) ?></span><?php endif; ?>
-                    </div>
-                    <div style="width:24mm"></div>
                   </div>
                   <div class="undertaking-title">অঙ্গীকারনামা</div>
                   <p class="undertaking-date">তারিখ: <?= h($issueDate) ?></p>
                   <p><strong>বরাবর</strong><br>প্রধান শিক্ষক<br><?= h($schoolHeading['name']) ?><br><?= h($schoolHeading['address']) ?></p>
                   <p class="undertaking-subject">বিষয়: শিক্ষার মানোন্নয়ন, নিয়মিত উপস্থিতি, শৃঙ্খলা রক্ষা ও পরীক্ষায় কৃতকার্য হওয়ার অঙ্গীকারনামা।</p>
                   <p><strong>মহোদয়,</strong></p>
-                  <p>সবিনয় নিবেদন এই যে, আমি <strong><?= h($studentName !== '' ? $studentName : '................................') ?></strong>, শ্রেণি: <strong><?= h($className !== '' ? $className : '........') ?></strong>, শাখা: <strong><?= h($sectionName !== '' ? $sectionName : '........') ?></strong>, রোল: <strong><?= h($roll !== '' ? bnDigits($roll) : '........') ?></strong>, স্থায়ী ঠিকানা: <strong><?= h($addressParts !== [] ? implode(', ', $addressParts) : '........................................................') ?></strong>, আপনার বিদ্যালয়ের একজন নিয়মিত শিক্ষার্থী। ২০<span style="border-bottom:1px dotted #555">&nbsp;&nbsp;&nbsp;&nbsp;</span> সালের বার্ষিক পরীক্ষায় অকৃতকার্য হওয়ার পরিপ্রেক্ষিতে এই অসন্তোষজনক ফলাফলের সম্পূর্ণ দায় স্বীকার করে আমি এবং আমার অভিভাবক নিম্নলিখিত শর্তসমূহ অক্ষরে অক্ষরে পালনের দৃঢ় অঙ্গীকার করছি:</p>
+                  <p>সবিনয় নিবেদন এই যে, আমি <strong><?= h($studentName !== '' ? $studentName : '................................') ?></strong>, শ্রেণি: <strong><?= h($className !== '' ? $className : '........') ?></strong>, শাখা: <strong><?= h($sectionName !== '' ? $sectionName : '........') ?></strong>, রোল: <strong><?= h($roll !== '' ? bnDigits($roll) : '........') ?></strong>, <?= h($addressParts !== [] ? implode(', ', $addressParts) : 'গ্রাম: ........................, ডাকঘর: ........................, উপজেলা: ........................, জেলা: ........................') ?>, আপনার বিদ্যালয়ের একজন নিয়মিত শিক্ষার্থী। <?= h(bnDigits($sessionYear)) ?> সালের বার্ষিক পরীক্ষায় অকৃতকার্য হওয়ার পরিপ্রেক্ষিতে এই অসন্তোষজনক ফলাফলের সম্পূর্ণ দায় স্বীকার করে আমি এবং আমার অভিভাবক নিম্নলিখিত শর্তসমূহ অক্ষরে অক্ষরে পালনের দৃঢ় অঙ্গীকার করছি:</p>
                   <ol>
                     <li>প্রতিটি কার্যদিবসে নির্ধারিত সময়ে বিদ্যালয়ে উপস্থিত থাকব।</li>
                     <li>যথাযথ কারণ দর্শিয়ে লিখিত আবেদন ও অভিভাবকের স্বাক্ষর ছাড়া কোনো অবস্থাতেই অনুপস্থিত থাকব না।</li>
