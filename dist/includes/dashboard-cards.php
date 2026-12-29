@@ -52,7 +52,6 @@ function dashboardQuickActions(): array
         ['module' => 'notices', 'href' => 'pages/notices.php', 'label' => 'নোটিশ দিন', 'icon' => 'bi-megaphone', 'color' => 'warning'],
         ['module' => 'result-publication', 'href' => 'pages/result-publication.php', 'label' => 'ফল প্রকাশ', 'icon' => 'bi-clipboard-check', 'color' => 'success'],
         ['module' => 'results', 'href' => 'pages/results.php', 'label' => 'নম্বর এন্ট্রি', 'icon' => 'bi-pencil-square', 'color' => 'primary'],
-        ['module' => 'undertaking', 'href' => 'pages/undertaking.php', 'label' => 'অঙ্গীকার পত্র', 'icon' => 'bi-journal-check', 'color' => 'danger'],
     ];
 
     $actions = [];
