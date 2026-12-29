@@ -212,7 +212,7 @@ include __DIR__ . '/../includes/layout-head.php';
         <div class="app-content">
           <div class="container-fluid">
             <?php include __DIR__ . '/../includes/flash.php'; ?>
-            <form method="get" class="card stat-card mb-3 no-print">
+            <form method="get" class="card stat-card mb-3 no-print" data-student-filter data-sf-title="অঙ্গীকার পত্রের ফিল্টার">
               <div class="card-body">
                 <input type="hidden" name="load" value="1">
                 <div class="row g-2 align-items-end">
@@ -235,7 +235,7 @@ include __DIR__ . '/../includes/layout-head.php';
                   </div>
                   <div class="col-md-4">
                     <label class="form-label" for="filterSection">শাখা</label>
-                    <select class="form-select" name="sections" id="filterSection" required>
+                    <select class="form-select" name="sections" id="filterSection" required data-sf-sections>
                       <?= studentFilterSectionOptionsHtml($sections, $classId, $sectionId > 0 ? (string) $sectionId : '') ?>
                     </select>
                   </div>
