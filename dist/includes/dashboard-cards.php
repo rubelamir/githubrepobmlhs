@@ -229,6 +229,7 @@ function dashboardLinkSections(): array
         ]],
         ['title' => 'কার্ড ও সনদ', 'icon' => 'bi-award', 'color' => '#d63384', 'cards' => [
             $c('id-cards', 'bi-person-vcard', 'আইডি কার্ড', 'শিক্ষার্থীর পরিচয়পত্র তৈরি', 'id-cards-any'),
+            $c('undertaking', 'bi-journal-check', 'অঙ্গীকার পত্র', 'শিক্ষার্থীর অঙ্গীকার পত্র তৈরি ও প্রিন্ট', 'undertaking'),
             $c('testimonials', 'bi-patch-check', 'প্রশংসাপত্র', 'প্রশংসাপত্র তৈরি ও প্রিন্ট', 'testimonials-any'),
             $c('certificates', 'bi-file-earmark-text', 'প্রত্যয়নপত্র/ছাড়পত্র', 'প্রত্যয়নপত্র ও ছাড়পত্র প্রদান', 'certificates'),
         ]],
