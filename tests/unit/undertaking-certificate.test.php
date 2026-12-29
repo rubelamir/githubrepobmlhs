@@ -1,0 +1,42 @@
+<?php
+declare(strict_types=1);
+
+$root = dirname(__DIR__, 2);
+$page = (string) file_get_contents($root . '/dist/pages/certificates.php');
+$undertaking = (string) file_get_contents($root . '/dist/pages/undertaking.php');
+$auth = (string) file_get_contents($root . '/dist/includes/auth.php');
+$sidebar = (string) file_get_contents($root . '/dist/includes/sidebar.php');
+$pdf = (string) file_get_contents($root . '/shared/certificates-pdf.php');
+
+$checks = [
+    [str_contains($page, "\$type === 'undertaking'"), 'certificate page redirects undertaking to its dedicated page'],
+    [str_contains($page, 'header(\'Location: undertaking.php\''), 'undertaking redirect targets the separate page'],
+    [str_contains($undertaking, "requirePanelModule('undertaking')"), 'dedicated undertaking page enforces module access'],
+    [str_contains($undertaking, 'অঙ্গীকারনামা'), 'dedicated undertaking page contains the requested title'],
+    [str_contains($undertaking, 'শিক্ষার্থীর স্বাক্ষর') && str_contains($undertaking, 'অভিভাবকের স্বাক্ষর'), 'undertaking sheet includes both signature areas'],
+    [str_contains($undertaking, 'সম্পর্ক:') && str_contains($undertaking, 'মোবাইল নম্বর:'), 'undertaking sheet includes guardian relation and mobile fields'],
+    [str_contains($undertaking, 'undertaking-photo'), 'undertaking sheet displays the student photo'],
+    [str_contains($undertaking, 'width:210mm') || str_contains($undertaking, 'width: 210mm'), 'undertaking browser sheet is A4 portrait'],
+    [str_contains($undertaking, 'page-break-after:always') || str_contains($undertaking, 'break-after:page'), 'undertaking print uses separate A4 pages'],
+    [str_contains($undertaking, 'window.print()') && str_contains($undertaking, 'PDF ডাউনলোড'), 'dedicated page provides print and PDF actions'],
+    [str_contains($auth, "'undertaking' => 'অঙ্গীকার পত্র'"), 'undertaking is assignable as an admin module'],
+    [str_contains($sidebar, 'pages/undertaking.php') && str_contains($sidebar, 'অঙ্গীকার পত্র'), 'undertaking is linked separately in sidebar'],
+    [str_contains($pdf, "function certificateUndertakingPdfSheetHtml"), 'undertaking has a dedicated PDF template'],
+    [str_contains($pdf, 'certificateUndertakingPdfSheetHtml') && str_contains($pdf, "\$type !== 'undertaking'"), 'undertaking PDF uses the plain template and skips decorative frames'],
+    [str_contains($pdf, 'অভিভাবকের স্বাক্ষর') && str_contains($pdf, 'মোবাইল নম্বর:'), 'undertaking PDF includes guardian signature fields'],
+];
+
+$failed = 0;
+foreach ($checks as [$ok, $message]) {
+    if (!$ok) {
+        fwrite(STDERR, 'FAIL: ' . $message . PHP_EOL);
+        $failed++;
+    }
+}
+
+if ($failed > 0) {
+    fwrite(STDERR, $failed . " failure(s)\n");
+    exit(1);
+}
+
+echo "PASS\n";

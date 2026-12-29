@@ -179,6 +179,7 @@ function panelModuleGroups(): array
             'id-cards' => 'ID Card',
             'seat-level' => 'Seat Label',
             'testimonials' => 'Testimonial',
+            'undertaking' => 'অঙ্গীকার পত্র',
             'certificates' => 'Certificates',
         ],
         'Staff' => [
