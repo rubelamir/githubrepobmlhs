@@ -301,6 +301,8 @@ CSS;
 function certificateUndertakingPdfSheetHtml(array $student, array $settings, array $context): string
 {
     $name = trim((string) ($student['name_ban'] ?? $student['name_eng'] ?? ''));
+    $fatherName = trim((string) ($student['fname_ban'] ?? '')) ?: trim((string) ($student['fname_eng'] ?? ''));
+    $motherName = trim((string) ($student['mname_ban'] ?? '')) ?: trim((string) ($student['mname_eng'] ?? ''));
     $className = trim((string) ($student['class_name_ban'] ?? $student['class_name'] ?? ''));
     $sectionName = trim((string) ($student['section_name_ban'] ?? $student['section_name'] ?? ''));
     $roll = trim((string) ($student['cls_roll'] ?? ''));
@@ -328,6 +330,8 @@ function certificateUndertakingPdfSheetHtml(array $student, array $settings, arr
         . '<p><strong>বিষয়: শিক্ষার মানোন্নয়ন, নিয়মিত উপস্থিতি, শৃঙ্খলা রক্ষা ও পরীক্ষায় কৃতকার্য হওয়ার অঙ্গীকারনামা।</strong></p>'
         . '<p><strong>মহোদয়,</strong></p>'
         . '<p>সবিনয় নিবেদন এই যে, আমি <strong>' . h($name !== '' ? $name : '................................') . '</strong>, '
+        . 'পিতার নাম: <strong>' . h($fatherName !== '' ? $fatherName : '................................') . '</strong>, '
+        . 'মাতার নাম: <strong>' . h($motherName !== '' ? $motherName : '................................') . '</strong>, '
         . 'শ্রেণি: <strong>' . h($className !== '' ? $className : '........') . '</strong>, '
         . 'শাখা: <strong>' . h($sectionName !== '' ? $sectionName : '........') . '</strong>, '
         . 'রোল: <strong>' . h($roll !== '' ? bnDigits($roll) : '........') . '</strong>, '
