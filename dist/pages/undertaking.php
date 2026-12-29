@@ -237,8 +237,8 @@ $pageStyles = <<<'CSS'
   html, body { margin:0 !important; padding:0 !important; background:#fff !important; }
   .no-print, .app-sidebar, .app-header, .app-footer { display:none !important; }
   .app-wrapper, .app-main, .app-content, .container-fluid { display:block !important; width:100% !important; max-width:none !important; margin:0 !important; padding:0 !important; }
-  .undertaking-sheet { width:210mm !important; max-width:210mm !important; min-height:297mm !important; height:297mm !important; margin:0 !important; box-shadow:none !important; page-break-after:always; break-after:page; overflow:hidden; }
-  .undertaking-sheet:last-child { page-break-after:auto; break-after:auto; }
+  .undertaking-sheet { width:210mm !important; max-width:210mm !important; min-height:296mm !important; height:296mm !important; margin:0 !important; box-shadow:none !important; overflow:hidden; page-break-after:auto; break-after:auto; page-break-inside:avoid; break-inside:avoid-page; }
+  .undertaking-sheet + .undertaking-sheet { page-break-before:always; break-before:page; }
 }
 CSS;
 

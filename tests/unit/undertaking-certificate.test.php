@@ -26,7 +26,7 @@ $checks = [
     [str_contains($undertaking, 'districts.bn_name AS district_bn') && str_contains($undertaking, 'upazilas.bn_name AS upazilla_bn'), 'undertaking resolves Bangla district and upazila names'],
     [str_contains($undertaking, 'width:210mm') || str_contains($undertaking, 'width: 210mm'), 'undertaking browser sheet is A4 portrait'],
     [str_contains($undertaking, '@media screen and (max-width: 767.98px)') && str_contains($undertaking, 'width: 100%'), 'undertaking sheet reflows to fit mobile screens'],
-    [str_contains($undertaking, 'height:297mm') && (str_contains($undertaking, 'page-break-after:always') || str_contains($undertaking, 'break-after:page')), 'undertaking print uses one fixed-height A4 page per student'],
+    [str_contains($undertaking, 'height:296mm') && str_contains($undertaking, '.undertaking-sheet + .undertaking-sheet') && str_contains($undertaking, 'break-before:page'), 'undertaking print starts later sheets on a new page without an extra trailing page'],
     [str_contains($undertaking, 'window.print()') && str_contains($undertaking, 'PDF ডাউনলোড'), 'dedicated page provides print and PDF actions'],
     [str_contains($auth, "'undertaking' => 'অঙ্গীকার পত্র'"), 'undertaking is assignable as an admin module'],
     [str_contains($sidebar, 'pages/undertaking.php') && str_contains($sidebar, 'Students Undertakings'), 'undertaking is linked separately in sidebar with the requested name'],
