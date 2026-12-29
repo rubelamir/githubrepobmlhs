@@ -178,6 +178,20 @@ $pageStyles = <<<'CSS'
   font-weight: 700;
   font-display: swap;
 }
+@font-face {
+  font-family: "Undertaking Digits";
+  src: url("../../bmlhs/fonts/ttf/NotoSansBengali-Regular.ttf") format("truetype");
+  font-weight: 400;
+  font-display: swap;
+  unicode-range: U+09E6-09EF;
+}
+@font-face {
+  font-family: "Undertaking Digits";
+  src: url("../../bmlhs/fonts/ttf/NotoSansBengali-Bold.ttf") format("truetype");
+  font-weight: 700;
+  font-display: swap;
+  unicode-range: U+09E6-09EF;
+}
 @page { size: A4 portrait; margin: 0; }
 .undertaking-sheet {
   width: 210mm;
@@ -187,7 +201,7 @@ $pageStyles = <<<'CSS'
   box-sizing: border-box;
   background: #fff;
   color: #000;
-  font-family: "Hind Siliguri", "Noto Sans Bengali", sans-serif;
+  font-family: "Undertaking Digits", "Hind Siliguri", "Noto Sans Bengali", sans-serif;
   font-size: 12pt;
   line-height: 1.65;
   box-shadow: 0 12px 32px rgba(15,23,42,.12);
