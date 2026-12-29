@@ -17,7 +17,8 @@ function outputCertificatesPdf(
     string $issueDate,
     string $filename,
     string $lang = 'bn',
-    ?string $savePath = null
+    ?string $savePath = null,
+    string $academicYear = ''
 ): void {
     if ($students === []) {
         throw new RuntimeException('এই ফিল্টারে কোনো শিক্ষার্থী নেই।');
@@ -48,6 +49,7 @@ function outputCertificatesPdf(
         'lang' => $lang,
         'copy' => $copy,
         'undertaking' => $type === 'undertaking',
+        'academicYear' => $academicYear,
     ];
 
     $mpdf->WriteHTML(certificatePdfCss(), \Mpdf\HTMLParserMode::HEADER_CSS);
@@ -236,17 +238,6 @@ table.badge td {
   line-height: 1.55;
   text-align: left;
 }
-.undertaking-school {
-  text-align: center;
-  margin-bottom: 3mm;
-  line-height: 1.45;
-}
-.undertaking-school-name {
-  display: block;
-  font-size: 18pt;
-  font-weight: bold;
-  margin-bottom: 1mm;
-}
 .undertaking-title {
   text-align: center;
   font-size: 18pt;
@@ -307,11 +298,11 @@ function certificateUndertakingPdfSheetHtml(array $student, array $settings, arr
     $sectionName = trim((string) ($student['section_name_ban'] ?? $student['section_name'] ?? ''));
     $roll = trim((string) ($student['cls_roll'] ?? ''));
     $addressParts = array_filter([
-        trim((string) ($student['village'] ?? '')),
-        trim((string) ($student['post_office'] ?? '')),
-        trim((string) ($student['upazilla_bn'] ?? $student['upazilla_en'] ?? '')),
-        trim((string) ($student['district_bn'] ?? $student['district_en'] ?? '')),
-    ], static fn ($value): bool => trim((string) $value) !== '');
+        'গ্রাম: ' . trim((string) ($student['village'] ?? '')),
+        'ডাকঘর: ' . trim((string) ($student['post_office'] ?? '')),
+        'উপজেলা: ' . trim((string) ($student['upazilla_bn'] ?? $student['upazilla_en'] ?? '')),
+        'জেলা: ' . trim((string) ($student['district_bn'] ?? $student['district_en'] ?? '')),
+    ], static fn ($value): bool => trim(substr((string) $value, strpos((string) $value, ':') + 1)) !== '');
     $photo = certificatePdfImageSrc(mpdfStudentPhotoPath($student['student_pic'] ?? ''));
     $photoHtml = $photo !== ''
         ? '<img class="undertaking-photo" src="' . h($photo) . '" alt="">'
@@ -320,17 +311,10 @@ function certificateUndertakingPdfSheetHtml(array $student, array $settings, arr
     $schoolName = (string) ($context['schoolName'] ?? '');
     $schoolAddress = (string) ($context['address'] ?? '');
     $issueDate = (string) ($context['issueDate'] ?? '');
-    $schoolMeta = $schoolAddress;
-    if (trim((string) ($settings['eiin'] ?? '')) !== '') {
-        $schoolMeta .= ' · EIIN: ' . trim((string) $settings['eiin']);
-    }
+    $academicYear = trim((string) ($context['academicYear'] ?? '')) ?: date('Y');
 
     return '<div class="undertaking-sheet">'
         . $photoHtml
-        . '<div class="undertaking-school">'
-        . '<span class="undertaking-school-name">' . h($schoolName) . '</span>'
-        . h($schoolMeta)
-        . '</div>'
         . '<div class="undertaking-title">অঙ্গীকারনামা</div>'
         . '<div class="undertaking-date">তারিখ: ' . h($issueDate) . '</div>'
         . '<p><strong>বরাবর</strong><br>প্রধান শিক্ষক<br>' . h($schoolName) . '<br>' . h($schoolAddress) . '</p>'
@@ -340,8 +324,8 @@ function certificateUndertakingPdfSheetHtml(array $student, array $settings, arr
         . 'শ্রেণি: <strong>' . h($className !== '' ? $className : '........') . '</strong>, '
         . 'শাখা: <strong>' . h($sectionName !== '' ? $sectionName : '........') . '</strong>, '
         . 'রোল: <strong>' . h($roll !== '' ? bnDigits($roll) : '........') . '</strong>, '
-        . 'স্থায়ী ঠিকানা: <strong>' . h($addressParts !== [] ? implode(', ', $addressParts) : '........................................................') . '</strong>, '
-        . 'আপনার বিদ্যালয়ের একজন নিয়মিত শিক্ষার্থী। ২০<span style="border-bottom:0.2mm dotted #555">&nbsp;&nbsp;&nbsp;&nbsp;</span> সালের বার্ষিক পরীক্ষায় অকৃতকার্য হওয়ার পরিপ্রেক্ষিতে এই অসন্তোষজনক ফলাফলের সম্পূর্ণ দায় স্বীকার করে আমি এবং আমার অভিভাবক নিম্নলিখিত শর্তসমূহ অক্ষরে অক্ষরে পালনের দৃঢ় অঙ্গীকার করছি:</p>'
+        . h($addressParts !== [] ? implode(', ', $addressParts) : 'গ্রাম: ........................, ডাকঘর: ........................, উপজেলা: ........................, জেলা: ........................') . ', '
+        . 'আপনার বিদ্যালয়ের একজন নিয়মিত শিক্ষার্থী। ' . h(bnDigits($academicYear)) . ' সালের বার্ষিক পরীক্ষায় অকৃতকার্য হওয়ার পরিপ্রেক্ষিতে এই অসন্তোষজনক ফলাফলের সম্পূর্ণ দায় স্বীকার করে আমি এবং আমার অভিভাবক নিম্নলিখিত শর্তসমূহ অক্ষরে অক্ষরে পালনের দৃঢ় অঙ্গীকার করছি:</p>'
         . '<ol>'
         . '<li>প্রতিটি কার্যদিবসে নির্ধারিত সময়ে বিদ্যালয়ে উপস্থিত থাকব।</li>'
         . '<li>যথাযথ কারণ দর্শিয়ে লিখিত আবেদন ও অভিভাবকের স্বাক্ষর ছাড়া কোনো অবস্থাতেই অনুপস্থিত থাকব না।</li>'
