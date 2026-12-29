@@ -3447,7 +3447,7 @@ function certificateEnglishDateWithWords(DateTimeInterface $date): string
 
 function certificateSkipGenericNote(string $type, string $lang = 'bn'): bool
 {
-    return $type === 'studentship' || $type === 'character' || $type === 'transfer' || $type === 'testimonial';
+    return $type === 'studentship' || $type === 'character' || $type === 'transfer' || $type === 'testimonial' || $type === 'undertaking';
 }
 
 function certificateDisplayDate(string $lang = 'bn', ?string $date = null): string

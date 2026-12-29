@@ -47,6 +47,7 @@ function outputCertificatesPdf(
         'issueDate' => $issueDate,
         'lang' => $lang,
         'copy' => $copy,
+        'undertaking' => $type === 'undertaking',
     ];
 
     $mpdf->WriteHTML(certificatePdfCss(), \Mpdf\HTMLParserMode::HEADER_CSS);
@@ -60,11 +61,16 @@ function outputCertificatesPdf(
         } else {
             $mpdf->AddPage();
         }
+        $sheetHtml = $type === 'undertaking'
+            ? certificateUndertakingPdfSheetHtml($student, $settings, $context)
+            : certificatePdfSheetHtml($student, $type, $settings, $context);
         $mpdf->WriteHTML(
-            mpdfClearBnDigitsHtml(certificatePdfSheetHtml($student, $type, $settings, $context)),
+            mpdfClearBnDigitsHtml($sheetHtml),
             \Mpdf\HTMLParserMode::HTML_BODY
         );
-        certificateBorderPaintPdfFrames($mpdf);
+        if ($type !== 'undertaking') {
+            certificateBorderPaintPdfFrames($mpdf);
+        }
     }
 
     $safe = preg_replace('/[^A-Za-z0-9._-]+/', '-', $filename) ?: 'certificates.pdf';
@@ -221,7 +227,138 @@ table.badge td {
   display: block;
   white-space: nowrap;
 }
+.undertaking-sheet {
+  width: 174mm;
+  min-height: 265mm;
+  color: #000;
+  font-family: hindsiliguri, sans-serif;
+  font-size: 11pt;
+  line-height: 1.55;
+  text-align: left;
+}
+.undertaking-school {
+  text-align: center;
+  margin-bottom: 3mm;
+  line-height: 1.45;
+}
+.undertaking-school-name {
+  display: block;
+  font-size: 18pt;
+  font-weight: bold;
+  margin-bottom: 1mm;
+}
+.undertaking-title {
+  text-align: center;
+  font-size: 18pt;
+  font-weight: bold;
+  text-decoration: underline;
+  margin: 5mm 0 4mm;
+}
+.undertaking-sheet p {
+  margin: 0 0 2.5mm;
+  text-align: justify;
+}
+.undertaking-sheet ol {
+  margin: 2mm 0 4mm;
+  padding-left: 7mm;
+}
+.undertaking-sheet li {
+  margin-bottom: 1.5mm;
+  text-align: justify;
+}
+.undertaking-photo {
+  width: 24mm;
+  height: 30mm;
+  border: 0.3mm solid #333;
+  object-fit: cover;
+  float: right;
+  margin: 0 0 2mm 4mm;
+}
+.undertaking-date {
+  text-align: right;
+  margin-bottom: 3mm;
+}
+.undertaking-signs {
+  width: 100%;
+  margin-top: 12mm;
+  border-collapse: collapse;
+}
+.undertaking-signs td {
+  width: 50%;
+  vertical-align: bottom;
+  border-top: 0.3mm solid #333;
+  padding-top: 2mm;
+  text-align: center;
+  font-weight: bold;
+}
+.undertaking-parent-meta {
+  margin-top: 2mm;
+  line-height: 1.7;
+  text-align: left;
+  font-weight: normal;
+}
 CSS;
+}
+
+function certificateUndertakingPdfSheetHtml(array $student, array $settings, array $context): string
+{
+    $name = trim((string) ($student['name_ban'] ?? $student['name_eng'] ?? ''));
+    $className = trim((string) ($student['class_name_ban'] ?? $student['class_name'] ?? ''));
+    $sectionName = trim((string) ($student['section_name_ban'] ?? $student['section_name'] ?? ''));
+    $roll = trim((string) ($student['cls_roll'] ?? ''));
+    $addressParts = array_filter([
+        trim((string) ($student['village'] ?? '')),
+        trim((string) ($student['post_office'] ?? '')),
+        trim((string) ($student['upazilla_bn'] ?? $student['upazilla_en'] ?? '')),
+        trim((string) ($student['district_bn'] ?? $student['district_en'] ?? '')),
+    ], static fn ($value): bool => trim((string) $value) !== '');
+    $photo = certificatePdfImageSrc(mpdfStudentPhotoPath($student['student_pic'] ?? ''));
+    $photoHtml = $photo !== ''
+        ? '<img class="undertaking-photo" src="' . h($photo) . '" alt="">'
+        : '';
+
+    $schoolName = (string) ($context['schoolName'] ?? '');
+    $schoolAddress = (string) ($context['address'] ?? '');
+    $issueDate = (string) ($context['issueDate'] ?? '');
+    $schoolMeta = $schoolAddress;
+    if (trim((string) ($settings['eiin'] ?? '')) !== '') {
+        $schoolMeta .= ' · EIIN: ' . trim((string) $settings['eiin']);
+    }
+
+    return '<div class="undertaking-sheet">'
+        . $photoHtml
+        . '<div class="undertaking-school">'
+        . '<span class="undertaking-school-name">' . h($schoolName) . '</span>'
+        . h($schoolMeta)
+        . '</div>'
+        . '<div class="undertaking-title">অঙ্গীকারনামা</div>'
+        . '<div class="undertaking-date">তারিখ: ' . h($issueDate) . '</div>'
+        . '<p><strong>বরাবর</strong><br>প্রধান শিক্ষক<br>' . h($schoolName) . '<br>' . h($schoolAddress) . '</p>'
+        . '<p><strong>বিষয়: শিক্ষার মানোন্নয়ন, নিয়মিত উপস্থিতি, শৃঙ্খলা রক্ষা ও পরীক্ষায় কৃতকার্য হওয়ার অঙ্গীকারনামা।</strong></p>'
+        . '<p><strong>মহোদয়,</strong></p>'
+        . '<p>সবিনয় নিবেদন এই যে, আমি <strong>' . h($name !== '' ? $name : '................................') . '</strong>, '
+        . 'শ্রেণি: <strong>' . h($className !== '' ? $className : '........') . '</strong>, '
+        . 'শাখা: <strong>' . h($sectionName !== '' ? $sectionName : '........') . '</strong>, '
+        . 'রোল: <strong>' . h($roll !== '' ? bnDigits($roll) : '........') . '</strong>, '
+        . 'স্থায়ী ঠিকানা: <strong>' . h($addressParts !== [] ? implode(', ', $addressParts) : '........................................................') . '</strong>, '
+        . 'আপনার বিদ্যালয়ের একজন নিয়মিত শিক্ষার্থী। ২০<span style="border-bottom:0.2mm dotted #555">&nbsp;&nbsp;&nbsp;&nbsp;</span> সালের বার্ষিক পরীক্ষায় অকৃতকার্য হওয়ার পরিপ্রেক্ষিতে এই অসন্তোষজনক ফলাফলের সম্পূর্ণ দায় স্বীকার করে আমি এবং আমার অভিভাবক নিম্নলিখিত শর্তসমূহ অক্ষরে অক্ষরে পালনের দৃঢ় অঙ্গীকার করছি:</p>'
+        . '<ol>'
+        . '<li>প্রতিটি কার্যদিবসে নির্ধারিত সময়ে বিদ্যালয়ে উপস্থিত থাকব।</li>'
+        . '<li>যথাযথ কারণ দর্শিয়ে লিখিত আবেদন ও অভিভাবকের স্বাক্ষর ছাড়া কোনো অবস্থাতেই অনুপস্থিত থাকব না।</li>'
+        . '<li>প্রধান শিক্ষক বা দায়িত্বপ্রাপ্ত শিক্ষকের অনুমতি ছাড়া শ্রেণিকক্ষ কিংবা বিদ্যালয় প্রাঙ্গণ ত্যাগ করব না।</li>'
+        . '<li>সকল শ্রেণি পরীক্ষা, সাময়িক পরীক্ষা ও বার্ষিক পরীক্ষায় অংশগ্রহণ করব এবং প্রতিটি বিষয়ে অবশ্যই উত্তীর্ণ হব।</li>'
+        . '<li>বিদ্যালয়ে মোবাইল ফোন বা কোনো প্রকার ইলেকট্রনিক ডিভাইস আনব না এবং নির্ধারিত স্কুল ড্রেসসহ উপস্থিত থাকব।</li>'
+        . '<li>শিক্ষক, কর্মচারী ও সহপাঠীদের সাথে সর্বদা শালীন আচরণ করব এবং কোনো প্রকার বিশৃঙ্খলা, বুলিং বা অসদাচরণে জড়াব না।</li>'
+        . '</ol>'
+        . '<p><strong>শাস্তিমূলক বিধান:</strong> উপর্যুক্ত শর্তসমূহের যে কোনো একটি ভঙ্গ করলে, পড়ালেখায় অবহেলা করলে, নিয়মিত উপস্থিত না থাকলে অথবা পরবর্তী পরীক্ষায় অকৃতকার্য হলে বিদ্যালয় কর্তৃপক্ষ কোনো প্রকার ওজর-আপত্তি বা অজুহাত আমলে না নিয়েই নাম কর্তন, ছাড়পত্র (TC) প্রদান, পরবর্তী শ্রেণিতে উন্নীত না করা কিংবা জরিমানাসহ যে কোনো কঠোরতম শাস্তিমূলক ব্যবস্থা গ্রহণ করতে পারবেন। এ বিষয়ে বিদ্যালয় কর্তৃপক্ষের সিদ্ধান্তই চূড়ান্ত বলে গণ্য হবে; আমরা তা বিনা শর্তে মেনে নিতে বাধ্য থাকব এবং কোনো প্রকার আপত্তি, সুপারিশ বা তদবির করব না।</p>'
+        . '<p>আমরা এই অঙ্গীকারনামার প্রতিটি শর্ত পাঠ করে ও সম্পূর্ণরূপে অনুধাবন করে, সুস্থ মস্তিষ্কে, স্বেচ্ছায় এবং কারো প্ররোচনা ব্যতীত এতে স্বাক্ষর করলাম।</p>'
+        . '<table class="undertaking-signs"><tr>'
+        . '<td>শিক্ষার্থীর স্বাক্ষর</td>'
+        . '<td>অভিভাবকের স্বাক্ষর'
+        . '<div class="undertaking-parent-meta">সম্পর্ক: ................................<br>মোবাইল নম্বর: ................................</div>'
+        . '</td>'
+        . '</tr></table>'
+        . '</div>';
 }
 
 function certificatePdfSheetHtml(array $student, string $type, array $settings, array $context): string

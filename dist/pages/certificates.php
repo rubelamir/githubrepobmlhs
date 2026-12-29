@@ -36,6 +36,10 @@ if (is_string($forcedCertificateType) && isset($cardTypes[$forcedCertificateType
         header('Location: testimonials.php', true, 302);
         exit;
     }
+    if ($type === 'undertaking') {
+        header('Location: undertaking.php', true, 302);
+        exit;
+    }
     if (!isset($types[$type])) {
         $type = 'studentship';
     }

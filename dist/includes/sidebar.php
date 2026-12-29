@@ -29,10 +29,11 @@ try {
 $showStructure = $showPettyCash || $can('classes') || $can('sections') || $can('subjects') || $can('exams') || $can('periods');
 $showStudentDetailMenus = canAccessStudentDetailPages();
 $detailsListStandalone = $showStudentDetailMenus && currentPanelRole() === 'teacher';
-$showStudents = $can('student-attendance-report') || $can('admissions') || $can('student-form') || $can('student-list') || $can('students') || $can('attendance') || $can('promotions') || $can('results') || $can('result-publication') || $can('tabulation-sheet') || $can('marksheet') || $can('routine') || $can('exam-routine') || $can('admit-card') || $can('id-cards') || $can('seat-level') || $can('testimonials') || $can('certificates');
+$showStudents = $can('student-attendance-report') || $can('admissions') || $can('student-form') || $can('student-list') || $can('students') || $can('attendance') || $can('promotions') || $can('results') || $can('result-publication') || $can('tabulation-sheet') || $can('marksheet') || $can('routine') || $can('exam-routine') || $can('admit-card') || $can('id-cards') || $can('seat-level') || $can('testimonials') || $can('undertaking') || $can('certificates');
 $canIdCards = $can('id-cards') || $can('certificates');
 $canSeatLevel = $can('seat-level') || $can('id-cards') || $can('certificates');
 $canTestimonials = $can('testimonials') || $can('certificates') || $can('promotions');
+$canUndertaking = $can('undertaking') || $can('certificates');
 $accActive = accCurrentPage();
 try {
     $accNavItems = accNavItems(accAccess());
@@ -165,6 +166,7 @@ $showWebsite = $can('nav-menus') || $can('notices') || $can('headlines') || $can
                   <?php if ($canIdCards): ?><li class="nav-item"><a href="<?= $basePath ?>pages/id-cards.php" class="nav-link<?= navActive('id-cards', $active) ?>"><i class="nav-icon bi bi-person-badge"></i><p>ID Card</p></a></li><?php endif; ?>
                   <?php if ($canSeatLevel): ?><li class="nav-item"><a href="<?= $basePath ?>pages/seat-level.php" class="nav-link<?= navActive('seat-level', $active) ?>"><i class="nav-icon bi bi-grid-3x2-gap"></i><p>Seat Label</p></a></li><?php endif; ?>
                   <?php if ($canTestimonials): ?><li class="nav-item"><a href="<?= $basePath ?>pages/testimonials.php" class="nav-link<?= in_array($active, ['testimonials', 'ssc-batch-data'], true) ? ' active' : '' ?>"><i class="nav-icon bi bi-file-earmark-text"></i><p>Testimonial</p></a></li><?php endif; ?>
+                  <?php if ($canUndertaking): ?><li class="nav-item"><a href="<?= $basePath ?>pages/undertaking.php" class="nav-link<?= navActive('undertaking', $active) ?>"><i class="nav-icon bi bi-journal-check"></i><p>অঙ্গীকার পত্র</p></a></li><?php endif; ?>
                   <?php if ($can('certificates')): ?><li class="nav-item"><a href="<?= $basePath ?>pages/certificates.php" class="nav-link<?= navActive('certificates', $active) ?>"><i class="nav-icon bi bi-award"></i><p>Certificates</p></a></li><?php endif; ?>
                 </ul>
               </li>
