@@ -321,13 +321,15 @@ function certificateUndertakingPdfSheetHtml(array $student, array $settings, arr
     $schoolAddress = (string) ($context['address'] ?? '');
     $issueDate = (string) ($context['issueDate'] ?? '');
     $academicYear = trim((string) ($context['academicYear'] ?? '')) ?: date('Y');
+    $promotionClassName = undertakingPromotionClassName($className);
+    $promotionClassText = $promotionClassName !== '' ? $promotionClassName . ' শ্রেণিতে' : 'পরবর্তী শ্রেণিতে';
 
     return '<div class="undertaking-sheet">'
         . $photoHtml
         . '<div class="undertaking-title">অঙ্গীকারনামা</div>'
         . '<div class="undertaking-date">তারিখ: ' . h($issueDate) . '</div>'
         . '<p><strong>বরাবর</strong><br>প্রধান শিক্ষক<br>' . h($schoolName) . '<br>' . h($schoolAddress) . '।</p>'
-        . '<p><strong>বিষয়: শিক্ষার মানোন্নয়ন, নিয়মিত উপস্থিতি, শৃঙ্খলা রক্ষা, পরীক্ষায় কৃতকার্য হওয়ার এবং ৮ম শ্রেণিতে প্রমোশনের সুযোগ লাভের অঙ্গীকারনামা।</strong></p>'
+        . '<p><strong>বিষয়: শিক্ষার মানোন্নয়ন, নিয়মিত উপস্থিতি, শৃঙ্খলা রক্ষা, পরীক্ষায় কৃতকার্য হওয়ার এবং ' . h($promotionClassText) . ' প্রমোশনের সুযোগ লাভের অঙ্গীকারনামা।</strong></p>'
         . '<p><strong>মহোদয়,</strong></p>'
         . '<p>সবিনয় নিবেদন এই যে, আমি <strong>' . h($name !== '' ? $name : '................................') . '</strong>, '
         . 'পিতার নাম: <strong>' . h($fatherName !== '' ? $fatherName : '................................') . '</strong>, '
@@ -336,7 +338,7 @@ function certificateUndertakingPdfSheetHtml(array $student, array $settings, arr
         . 'শাখা: <strong>' . h($sectionName !== '' ? $sectionName : '........') . '</strong>, '
         . 'রোল: <strong>' . h($roll !== '' ? bnDigits($roll) : '........') . '</strong>, '
         . h($addressParts !== [] ? implode(', ', $addressParts) : 'গ্রাম: ........................, ডাকঘর: ........................, উপজেলা: ........................, জেলা: ........................') . '—'
-        . 'আপনার বিদ্যালয়ের একজন নিয়মিত শিক্ষার্থী। ' . h(bnDigits($academicYear)) . ' সালের বার্ষিক পরীক্ষায় অকৃতকার্য হওয়ার পরিপ্রেক্ষিতে এই অসন্তোষজনক ফলাফলের সম্পূর্ণ দায় স্বীকার করে আমি এবং আমার অভিভাবক মানবিক বিবেচনায় ৮ম শ্রেণিতে প্রমোশনের সুযোগ লাভের প্রত্যাশায় নিম্নলিখিত শর্তসমূহ অক্ষরে অক্ষরে পালনের দৃঢ় অঙ্গীকার করছি:</p>'
+        . 'আপনার বিদ্যালয়ের একজন নিয়মিত শিক্ষার্থী। ' . h(bnDigits($academicYear)) . ' সালের বার্ষিক পরীক্ষায় অকৃতকার্য হওয়ার পরিপ্রেক্ষিতে এই অসন্তোষজনক ফলাফলের সম্পূর্ণ দায় স্বীকার করে আমি এবং আমার অভিভাবক মানবিক বিবেচনায় ' . h($promotionClassText) . ' প্রমোশনের সুযোগ লাভের প্রত্যাশায় নিম্নলিখিত শর্তসমূহ অক্ষরে অক্ষরে পালনের দৃঢ় অঙ্গীকার করছি:</p>'
         . '<ol>'
         . '<li>প্রতিটি কার্যদিবসে নির্ধারিত সময়ে বিদ্যালয়ে উপস্থিত থাকব এবং পাঠদানে সার্বিক মনোযোগী হব।</li>'
         . '<li>যথাযথ কারণ দর্শিয়ে লিখিত আবেদন ও অভিভাবকের স্বাক্ষর ছাড়া কোনো অবস্থাতেই অনুপস্থিত থাকব না।</li>'
