@@ -12,6 +12,7 @@ $checks = [
     [str_contains($page, "\$type === 'undertaking'"), 'certificate page redirects undertaking to its dedicated page'],
     [str_contains($page, 'header(\'Location: undertaking.php\''), 'undertaking redirect targets the separate page'],
     [str_contains($undertaking, "requirePanelModule('undertaking')"), 'dedicated undertaking page enforces module access'],
+    [str_contains($undertaking, 'data-student-filter') && str_contains($undertaking, 'data-sf-sections'), 'student filter initializes dynamic class-to-section loading'],
     [str_contains($undertaking, 'অঙ্গীকারনামা'), 'dedicated undertaking page contains the requested title'],
     [str_contains($undertaking, 'শিক্ষার্থীর স্বাক্ষর') && str_contains($undertaking, 'অভিভাবকের স্বাক্ষর'), 'undertaking sheet includes both signature areas'],
     [str_contains($undertaking, 'সম্পর্ক:') && str_contains($undertaking, 'মোবাইল নম্বর:'), 'undertaking sheet includes guardian relation and mobile fields'],
