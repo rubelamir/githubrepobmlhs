@@ -21,6 +21,51 @@ function normalizeSessionYear(string $sessionYear): string
     );
 }
 
+function undertakingPromotionClassName(string $className): string
+{
+    $className = trim($className);
+    $normalized = strtolower(preg_replace('/\s+/u', '', $className) ?? $className);
+
+    $promotions = [
+        '৬ষ্ঠ' => '৭ম',
+        '৬' => '৭ম',
+        'six' => '৭ম',
+        '৭ম' => '৮ম',
+        '৭' => '৮ম',
+        'seven' => '৮ম',
+        '৮ম' => '৯ম',
+        '৮' => '৯ম',
+        'eight' => '৯ম',
+        'eighth' => '৯ম',
+        '৯ম' => '১০ম',
+        '৯' => '১০ম',
+        'nine' => '১০ম',
+        'ninth' => '১০ম',
+    ];
+
+    foreach ($promotions as $currentClass => $nextClass) {
+        if ($normalized === $currentClass
+            || str_contains($normalized, strtolower($currentClass))) {
+            return $nextClass;
+        }
+    }
+
+    if (preg_match('/(?:^|[^0-9])6(?:[^0-9]|$)/', $normalized) === 1) {
+        return '৭ম';
+    }
+    if (preg_match('/(?:^|[^0-9])7(?:[^0-9]|$)/', $normalized) === 1) {
+        return '৮ম';
+    }
+    if (preg_match('/(?:^|[^0-9])8(?:[^0-9]|$)/', $normalized) === 1) {
+        return '৯ম';
+    }
+    if (preg_match('/(?:^|[^0-9])9(?:[^0-9]|$)/', $normalized) === 1) {
+        return '১০ম';
+    }
+
+    return '';
+}
+
 /**
  * SQL fragment that matches a session_year column in either digit script.
  *

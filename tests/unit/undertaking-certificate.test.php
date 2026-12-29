@@ -8,6 +8,15 @@ $auth = (string) file_get_contents($root . '/dist/includes/auth.php');
 $sidebar = (string) file_get_contents($root . '/dist/includes/sidebar.php');
 $pdf = (string) file_get_contents($root . '/shared/certificates-pdf.php');
 $dashboard = (string) file_get_contents($root . '/dist/includes/dashboard-cards.php');
+require_once $root . '/shared/academics.php';
+
+$promotionMappingsValid = true;
+foreach (['৬ষ্ঠ' => '৭ম', '৭ম' => '৮ম', '৮ম' => '৯ম', '৯ম' => '১০ম'] as $className => $promotionClassName) {
+    if (undertakingPromotionClassName($className) !== $promotionClassName) {
+        $promotionMappingsValid = false;
+        break;
+    }
+}
 
 $checks = [
     [str_contains($page, "\$type === 'undertaking'"), 'certificate page redirects undertaking to its dedicated page'],
@@ -16,7 +25,7 @@ $checks = [
     [str_contains($undertaking, 'data-student-filter') && str_contains($undertaking, 'data-sf-sections'), 'student filter initializes dynamic class-to-section loading'],
     [str_contains($undertaking, 'অঙ্গীকারনামা'), 'dedicated undertaking page contains the requested title'],
     [str_contains($undertaking, "\$sheetStudent['fname_ban']") && str_contains($undertaking, "\$sheetStudent['mname_ban']") && str_contains($undertaking, 'পিতার নাম:') && str_contains($undertaking, 'মাতার নাম:'), 'undertaking HTML includes father and mother names after student name'],
-    [str_contains($undertaking, '৮ম শ্রেণিতে প্রমোশনের সুযোগ লাভের') && str_contains($undertaking, 'পাঠদানে সার্বিক মনোযোগী হব') && str_contains($undertaking, 'পরিপাটি অবস্থায় উপস্থিত থাকব') && !str_contains($undertaking, 'রোল: ...</strong>, ঠিকানা: '), 'undertaking HTML follows the updated promotion and behavior wording without address label'],
+    [$promotionMappingsValid && str_contains($undertaking, '<?= h($promotionClassText) ?> প্রমোশনের সুযোগ লাভের') && str_contains($undertaking, 'পাঠদানে সার্বিক মনোযোগী হব') && str_contains($undertaking, 'পরিপাটি অবস্থায় উপস্থিত থাকব') && !str_contains($undertaking, 'রোল: ...</strong>, ঠিকানা: '), 'undertaking HTML follows the class-specific promotion and behavior wording without address label'],
     [str_contains($undertaking, 'শিক্ষার্থীর স্বাক্ষর') && str_contains($undertaking, 'অভিভাবকের স্বাক্ষর'), 'undertaking sheet includes both signature areas'],
     [str_contains($undertaking, 'undertaking-signatures') && str_contains($undertaking, 'undertaking-sign-line') && str_contains($pdf, 'undertaking-sign-line'), 'undertaking uses standard signature lines'],
     [str_contains($undertaking, 'সম্পর্ক:') && str_contains($undertaking, 'মোবাইল নম্বর:'), 'undertaking sheet includes guardian relation and mobile fields'],
@@ -36,7 +45,7 @@ $checks = [
     [str_contains($dashboard, "['title' => 'কার্ড ও সনদ'") && str_contains($dashboard, "'undertaking', 'bi-journal-check', 'অঙ্গীকার পত্র'"), 'undertaking link appears in the dashboard cards and certificates section'],
     [str_contains($pdf, "function certificateUndertakingPdfSheetHtml"), 'undertaking has a dedicated PDF template'],
     [str_contains($pdf, "\$student['fname_ban']") && str_contains($pdf, "\$student['mname_ban']") && str_contains($pdf, 'পিতার নাম:') && str_contains($pdf, 'মাতার নাম:'), 'undertaking PDF includes father and mother names after student name'],
-    [str_contains($pdf, '৮ম শ্রেণিতে প্রমোশনের সুযোগ লাভের') && str_contains($pdf, 'পাঠদানে সার্বিক মনোযোগী হব') && str_contains($pdf, 'পরিপাটি অবস্থায় উপস্থিত থাকব') && !str_contains($pdf, " 'ঠিকানা: '"), 'undertaking PDF follows the updated promotion and behavior wording without address label'],
+    [str_contains($pdf, "h(\$promotionClassText) . ' প্রমোশনের সুযোগ লাভের") && str_contains($pdf, 'পাঠদানে সার্বিক মনোযোগী হব') && str_contains($pdf, 'পরিপাটি অবস্থায় উপস্থিত থাকব') && !str_contains($pdf, " 'ঠিকানা: '"), 'undertaking PDF follows the class-specific promotion and behavior wording without address label'],
     [str_contains($pdf, 'certificateUndertakingPdfSheetHtml') && str_contains($pdf, "\$type !== 'undertaking'"), 'undertaking PDF uses the plain template and skips decorative frames'],
     [str_contains($pdf, 'অভিভাবকের স্বাক্ষর') && str_contains($pdf, 'মোবাইল নম্বর:'), 'undertaking PDF includes guardian signature fields'],
 ];

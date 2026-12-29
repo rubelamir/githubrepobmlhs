@@ -315,6 +315,8 @@ include __DIR__ . '/../includes/layout-head.php';
                   $className = trim((string) ($sheetStudent['class_name_ban'] ?? $sheetStudent['class_name'] ?? ''));
                   $sectionName = trim((string) ($sheetStudent['section_name_ban'] ?? $sheetStudent['section_name'] ?? ''));
                   $roll = trim((string) ($sheetStudent['cls_roll'] ?? ''));
+                  $promotionClassName = undertakingPromotionClassName($className);
+                  $promotionClassText = $promotionClassName !== '' ? $promotionClassName . ' শ্রেণিতে' : 'পরবর্তী শ্রেণিতে';
                   $addressParts = array_filter([
                     'গ্রাম: ' . trim((string) ($sheetStudent['village'] ?? '')),
                     'ডাকঘর: ' . trim((string) ($sheetStudent['post_office'] ?? '')),
@@ -333,9 +335,9 @@ include __DIR__ . '/../includes/layout-head.php';
                   <div class="undertaking-title">অঙ্গীকারনামা</div>
                   <p class="undertaking-date">তারিখ: <?= h($issueDate) ?></p>
                   <p><strong>বরাবর</strong><br>প্রধান শিক্ষক<br><?= h($schoolHeading['name']) ?><br><?= h($schoolHeading['address']) ?>।</p>
-                  <p class="undertaking-subject">বিষয়: শিক্ষার মানোন্নয়ন, নিয়মিত উপস্থিতি, শৃঙ্খলা রক্ষা, পরীক্ষায় কৃতকার্য হওয়ার এবং ৮ম শ্রেণিতে প্রমোশনের সুযোগ লাভের অঙ্গীকারনামা।</p>
+                  <p class="undertaking-subject">বিষয়: শিক্ষার মানোন্নয়ন, নিয়মিত উপস্থিতি, শৃঙ্খলা রক্ষা, পরীক্ষায় কৃতকার্য হওয়ার এবং <?= h($promotionClassText) ?> প্রমোশনের সুযোগ লাভের অঙ্গীকারনামা।</p>
                   <p><strong>মহোদয়,</strong></p>
-                  <p>সবিনয় নিবেদন এই যে, আমি <strong><?= h($studentName !== '' ? $studentName : '................................') ?></strong>, পিতার নাম: <strong><?= h($fatherName !== '' ? $fatherName : '................................') ?></strong>, মাতার নাম: <strong><?= h($motherName !== '' ? $motherName : '................................') ?></strong>, শ্রেণি: <strong><?= h($className !== '' ? $className : '........') ?></strong>, শাখা: <strong><?= h($sectionName !== '' ? $sectionName : '........') ?></strong>, রোল: <strong><?= h($roll !== '' ? bnDigits($roll) : '........') ?></strong>, <?= h($addressParts !== [] ? implode(', ', $addressParts) : 'গ্রাম: ........................, ডাকঘর: ........................, উপজেলা: ........................, জেলা: ........................') ?>—আপনার বিদ্যালয়ের একজন নিয়মিত শিক্ষার্থী। <?= h(bnDigits($sessionYear)) ?> সালের বার্ষিক পরীক্ষায় অকৃতকার্য হওয়ার পরিপ্রেক্ষিতে এই অসন্তোষজনক ফলাফলের সম্পূর্ণ দায় স্বীকার করে আমি এবং আমার অভিভাবক মানবিক বিবেচনায় ৮ম শ্রেণিতে প্রমোশনের সুযোগ লাভের প্রত্যাশায় নিম্নলিখিত শর্তসমূহ অক্ষরে অক্ষরে পালনের দৃঢ় অঙ্গীকার করছি:</p>
+                  <p>সবিনয় নিবেদন এই যে, আমি <strong><?= h($studentName !== '' ? $studentName : '................................') ?></strong>, পিতার নাম: <strong><?= h($fatherName !== '' ? $fatherName : '................................') ?></strong>, মাতার নাম: <strong><?= h($motherName !== '' ? $motherName : '................................') ?></strong>, শ্রেণি: <strong><?= h($className !== '' ? $className : '........') ?></strong>, শাখা: <strong><?= h($sectionName !== '' ? $sectionName : '........') ?></strong>, রোল: <strong><?= h($roll !== '' ? bnDigits($roll) : '........') ?></strong>, <?= h($addressParts !== [] ? implode(', ', $addressParts) : 'গ্রাম: ........................, ডাকঘর: ........................, উপজেলা: ........................, জেলা: ........................') ?>—আপনার বিদ্যালয়ের একজন নিয়মিত শিক্ষার্থী। <?= h(bnDigits($sessionYear)) ?> সালের বার্ষিক পরীক্ষায় অকৃতকার্য হওয়ার পরিপ্রেক্ষিতে এই অসন্তোষজনক ফলাফলের সম্পূর্ণ দায় স্বীকার করে আমি এবং আমার অভিভাবক মানবিক বিবেচনায় <?= h($promotionClassText) ?> প্রমোশনের সুযোগ লাভের প্রত্যাশায় নিম্নলিখিত শর্তসমূহ অক্ষরে অক্ষরে পালনের দৃঢ় অঙ্গীকার করছি:</p>
                   <ol>
                     <li>প্রতিটি কার্যদিবসে নির্ধারিত সময়ে বিদ্যালয়ে উপস্থিত থাকব এবং পাঠদানে সার্বিক মনোযোগী হব।</li>
                     <li>যথাযথ কারণ দর্শিয়ে লিখিত আবেদন ও অভিভাবকের স্বাক্ষর ছাড়া কোনো অবস্থাতেই অনুপস্থিত থাকব না।</li>
