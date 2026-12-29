@@ -17,6 +17,7 @@ $checks = [
     [str_contains($undertaking, 'শিক্ষার্থীর স্বাক্ষর') && str_contains($undertaking, 'অভিভাবকের স্বাক্ষর'), 'undertaking sheet includes both signature areas'],
     [str_contains($undertaking, 'সম্পর্ক:') && str_contains($undertaking, 'মোবাইল নম্বর:'), 'undertaking sheet includes guardian relation and mobile fields'],
     [str_contains($undertaking, 'undertaking-photo'), 'undertaking sheet displays the student photo'],
+    [str_contains($undertaking, 'font-family: "Undertaking Digits"') && str_contains($undertaking, 'NotoSansBengali-Regular.ttf') && str_contains($undertaking, 'unicode-range: U+09E6-09EF'), 'undertaking uses Noto Sans Bengali for Bengali numerals'],
     [!str_contains($undertaking, 'undertaking-school') && !str_contains($pdf, 'undertaking-school'), 'undertaking has no school-pad heading above its title'],
     [str_contains($undertaking, 'গ্রাম: ') && str_contains($undertaking, 'ডাকঘর: ') && str_contains($undertaking, 'উপজেলা: ') && str_contains($undertaking, 'জেলা: '), 'undertaking address prints separately labeled address fields'],
     [str_contains($undertaking, 'bnDigits($sessionYear)') && str_contains($pdf, 'bnDigits($academicYear)'), 'undertaking uses the selected academic year in HTML and PDF'],
