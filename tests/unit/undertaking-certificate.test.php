@@ -7,6 +7,7 @@ $undertaking = (string) file_get_contents($root . '/dist/pages/undertaking.php')
 $auth = (string) file_get_contents($root . '/dist/includes/auth.php');
 $sidebar = (string) file_get_contents($root . '/dist/includes/sidebar.php');
 $pdf = (string) file_get_contents($root . '/shared/certificates-pdf.php');
+$dashboard = (string) file_get_contents($root . '/dist/includes/dashboard-cards.php');
 
 $checks = [
     [str_contains($page, "\$type === 'undertaking'"), 'certificate page redirects undertaking to its dedicated page'],
@@ -15,6 +16,7 @@ $checks = [
     [str_contains($undertaking, 'data-student-filter') && str_contains($undertaking, 'data-sf-sections'), 'student filter initializes dynamic class-to-section loading'],
     [str_contains($undertaking, 'অঙ্গীকারনামা'), 'dedicated undertaking page contains the requested title'],
     [str_contains($undertaking, 'শিক্ষার্থীর স্বাক্ষর') && str_contains($undertaking, 'অভিভাবকের স্বাক্ষর'), 'undertaking sheet includes both signature areas'],
+    [str_contains($undertaking, 'undertaking-signatures') && str_contains($undertaking, 'undertaking-sign-line') && str_contains($pdf, 'undertaking-sign-line'), 'undertaking uses standard signature lines'],
     [str_contains($undertaking, 'সম্পর্ক:') && str_contains($undertaking, 'মোবাইল নম্বর:'), 'undertaking sheet includes guardian relation and mobile fields'],
     [str_contains($undertaking, 'undertaking-photo'), 'undertaking sheet displays the student photo'],
     [str_contains($undertaking, 'font-family: "Undertaking Digits"') && str_contains($undertaking, 'NotoSansBengali-Regular.ttf') && str_contains($undertaking, 'unicode-range: U+09E6-09EF'), 'undertaking uses Noto Sans Bengali for Bengali numerals'],
@@ -24,10 +26,11 @@ $checks = [
     [str_contains($undertaking, 'districts.bn_name AS district_bn') && str_contains($undertaking, 'upazilas.bn_name AS upazilla_bn'), 'undertaking resolves Bangla district and upazila names'],
     [str_contains($undertaking, 'width:210mm') || str_contains($undertaking, 'width: 210mm'), 'undertaking browser sheet is A4 portrait'],
     [str_contains($undertaking, '@media screen and (max-width: 767.98px)') && str_contains($undertaking, 'width: 100%'), 'undertaking sheet reflows to fit mobile screens'],
-    [str_contains($undertaking, 'page-break-after:always') || str_contains($undertaking, 'break-after:page'), 'undertaking print uses separate A4 pages'],
+    [str_contains($undertaking, 'height:297mm') && (str_contains($undertaking, 'page-break-after:always') || str_contains($undertaking, 'break-after:page')), 'undertaking print uses one fixed-height A4 page per student'],
     [str_contains($undertaking, 'window.print()') && str_contains($undertaking, 'PDF ডাউনলোড'), 'dedicated page provides print and PDF actions'],
     [str_contains($auth, "'undertaking' => 'অঙ্গীকার পত্র'"), 'undertaking is assignable as an admin module'],
-    [str_contains($sidebar, 'pages/undertaking.php') && str_contains($sidebar, 'অঙ্গীকার পত্র'), 'undertaking is linked separately in sidebar'],
+    [str_contains($sidebar, 'pages/undertaking.php') && str_contains($sidebar, 'Students Undertakings'), 'undertaking is linked separately in sidebar with the requested name'],
+    [str_contains($dashboard, "'module' => 'undertaking'") && str_contains($dashboard, "'label' => 'অঙ্গীকার পত্র'"), 'undertaking dashboard quick action uses the requested Bengali name'],
     [str_contains($pdf, "function certificateUndertakingPdfSheetHtml"), 'undertaking has a dedicated PDF template'],
     [str_contains($pdf, 'certificateUndertakingPdfSheetHtml') && str_contains($pdf, "\$type !== 'undertaking'"), 'undertaking PDF uses the plain template and skips decorative frames'],
     [str_contains($pdf, 'অভিভাবকের স্বাক্ষর') && str_contains($pdf, 'মোবাইল নম্বর:'), 'undertaking PDF includes guardian signature fields'],

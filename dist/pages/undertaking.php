@@ -197,25 +197,26 @@ $pageStyles = <<<'CSS'
   width: 210mm;
   min-height: 297mm;
   margin: 0 auto 12px;
-  padding: 16mm 18mm;
+  padding: 12mm 18mm;
   box-sizing: border-box;
   background: #fff;
   color: #000;
   font-family: "Undertaking Digits", "Hind Siliguri", "Noto Sans Bengali", sans-serif;
-  font-size: 12pt;
-  line-height: 1.65;
+  font-size: 11.5pt;
+  line-height: 1.50;
   box-shadow: 0 12px 32px rgba(15,23,42,.12);
 }
-.undertaking-head { display:flex; justify-content:flex-end; margin-bottom:2mm; }
+.undertaking-head { display:flex; justify-content:flex-end; margin-bottom:1mm; }
 .undertaking-photo { width:24mm; height:30mm; object-fit:cover; border:1px solid #333; }
-.undertaking-title { text-align:center; margin:5mm 0; font-size:18pt; font-weight:700; text-decoration:underline; }
-.undertaking-sheet p { margin:0 0 2.5mm; text-align:justify; }
-.undertaking-sheet ol { margin:2mm 0 4mm; padding-left:7mm; }
-.undertaking-sheet li { margin-bottom:1.5mm; text-align:justify; }
+.undertaking-title { text-align:center; margin:4mm 0 3mm; font-size:18pt; font-weight:700; text-decoration:underline; }
+.undertaking-sheet p { margin:0 0 1.8mm; text-align:justify; }
+.undertaking-sheet ol { margin:1mm 0 2mm; padding-left:7mm; }
+.undertaking-sheet li { margin-bottom:0.8mm; text-align:justify; }
 .undertaking-subject { text-align:center; font-weight:700; }
 .undertaking-date { text-align:right; }
-.undertaking-signatures { display:grid; grid-template-columns:1fr 1fr; gap:18mm; margin-top:12mm; }
-.undertaking-signatures > div { min-height:25mm; border-top:1px solid #333; padding-top:2mm; text-align:center; }
+.undertaking-signatures { display:grid; grid-template-columns:1fr 1fr; gap:18mm; margin-top:8mm; }
+.undertaking-signatures > div { min-height:12mm; text-align:center; }
+.undertaking-sign-line { width:70mm; max-width:100%; height:0; margin:0 auto 2mm; border-top:0.25mm solid #333; }
 .undertaking-parent-meta { margin-top:2mm; line-height:1.8; text-align:left; }
 @media screen and (max-width: 767.98px) {
   .undertaking-sheet {
@@ -344,8 +345,12 @@ include __DIR__ . '/../includes/layout-head.php';
                   <p><strong>শাস্তিমূলক বিধান:</strong> উপর্যুক্ত শর্তসমূহের যে কোনো একটি ভঙ্গ করলে, পড়ালেখায় অবহেলা করলে, নিয়মিত উপস্থিত না থাকলে অথবা পরবর্তী পরীক্ষায় অকৃতকার্য হলে বিদ্যালয় কর্তৃপক্ষ কোনো প্রকার ওজর-আপত্তি বা অজুহাত আমলে না নিয়েই নাম কর্তন, ছাড়পত্র (TC) প্রদান, পরবর্তী শ্রেণিতে উন্নীত না করা কিংবা জরিমানাসহ যে কোনো কঠোরতম শাস্তিমূলক ব্যবস্থা গ্রহণ করতে পারবেন। এ বিষয়ে বিদ্যালয় কর্তৃপক্ষের সিদ্ধান্তই চূড়ান্ত বলে গণ্য হবে; আমরা তা বিনা শর্তে মেনে নিতে বাধ্য থাকব এবং কোনো প্রকার আপত্তি, সুপারিশ বা তদবির করব না।</p>
                   <p>আমরা এই অঙ্গীকারনামার প্রতিটি শর্ত পাঠ করে ও সম্পূর্ণরূপে অনুধাবন করে, সুস্থ মস্তিষ্কে, স্বেচ্ছায় এবং কারো প্ররোচনা ব্যতীত এতে স্বাক্ষর করলাম।</p>
                   <div class="undertaking-signatures">
-                    <div><strong>শিক্ষার্থীর স্বাক্ষর</strong></div>
                     <div>
+                      <div class="undertaking-sign-line"></div>
+                      <strong>শিক্ষার্থীর স্বাক্ষর</strong>
+                    </div>
+                    <div>
+                      <div class="undertaking-sign-line"></div>
                       <strong>অভিভাবকের স্বাক্ষর</strong>
                       <div class="undertaking-parent-meta">সম্পর্ক: ................................<br>মোবাইল নম্বর: ................................</div>
                     </div>

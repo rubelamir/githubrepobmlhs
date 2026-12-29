@@ -232,10 +232,12 @@ table.badge td {
 .undertaking-sheet {
   width: 174mm;
   min-height: 265mm;
+  height: 265mm;
+  overflow: hidden;
   color: #000;
   font-family: hindsiliguri, sans-serif;
-  font-size: 11pt;
-  line-height: 1.55;
+  font-size: 10.5pt;
+  line-height: 1.45;
   text-align: left;
 }
 .undertaking-title {
@@ -243,18 +245,18 @@ table.badge td {
   font-size: 18pt;
   font-weight: bold;
   text-decoration: underline;
-  margin: 5mm 0 4mm;
+  margin: 4mm 0 3mm;
 }
 .undertaking-sheet p {
-  margin: 0 0 2.5mm;
+  margin: 0 0 1.8mm;
   text-align: justify;
 }
 .undertaking-sheet ol {
-  margin: 2mm 0 4mm;
+  margin: 1mm 0 2mm;
   padding-left: 7mm;
 }
 .undertaking-sheet li {
-  margin-bottom: 1.5mm;
+  margin-bottom: 0.8mm;
   text-align: justify;
 }
 .undertaking-photo {
@@ -271,16 +273,21 @@ table.badge td {
 }
 .undertaking-signs {
   width: 100%;
-  margin-top: 12mm;
+  margin-top: 7mm;
   border-collapse: collapse;
 }
 .undertaking-signs td {
   width: 50%;
   vertical-align: bottom;
-  border-top: 0.3mm solid #333;
-  padding-top: 2mm;
+  padding: 0 4mm;
   text-align: center;
   font-weight: bold;
+}
+.undertaking-sign-line {
+  width: 70mm;
+  height: 0;
+  margin: 0 auto 2mm;
+  border-top: 0.25mm solid #333;
 }
 .undertaking-parent-meta {
   margin-top: 2mm;
@@ -337,8 +344,8 @@ function certificateUndertakingPdfSheetHtml(array $student, array $settings, arr
         . '<p><strong>শাস্তিমূলক বিধান:</strong> উপর্যুক্ত শর্তসমূহের যে কোনো একটি ভঙ্গ করলে, পড়ালেখায় অবহেলা করলে, নিয়মিত উপস্থিত না থাকলে অথবা পরবর্তী পরীক্ষায় অকৃতকার্য হলে বিদ্যালয় কর্তৃপক্ষ কোনো প্রকার ওজর-আপত্তি বা অজুহাত আমলে না নিয়েই নাম কর্তন, ছাড়পত্র (TC) প্রদান, পরবর্তী শ্রেণিতে উন্নীত না করা কিংবা জরিমানাসহ যে কোনো কঠোরতম শাস্তিমূলক ব্যবস্থা গ্রহণ করতে পারবেন। এ বিষয়ে বিদ্যালয় কর্তৃপক্ষের সিদ্ধান্তই চূড়ান্ত বলে গণ্য হবে; আমরা তা বিনা শর্তে মেনে নিতে বাধ্য থাকব এবং কোনো প্রকার আপত্তি, সুপারিশ বা তদবির করব না।</p>'
         . '<p>আমরা এই অঙ্গীকারনামার প্রতিটি শর্ত পাঠ করে ও সম্পূর্ণরূপে অনুধাবন করে, সুস্থ মস্তিষ্কে, স্বেচ্ছায় এবং কারো প্ররোচনা ব্যতীত এতে স্বাক্ষর করলাম।</p>'
         . '<table class="undertaking-signs"><tr>'
-        . '<td>শিক্ষার্থীর স্বাক্ষর</td>'
-        . '<td>অভিভাবকের স্বাক্ষর'
+        . '<td><div class="undertaking-sign-line"></div>শিক্ষার্থীর স্বাক্ষর</td>'
+        . '<td><div class="undertaking-sign-line"></div>অভিভাবকের স্বাক্ষর'
         . '<div class="undertaking-parent-meta">সম্পর্ক: ................................<br>মোবাইল নম্বর: ................................</div>'
         . '</td>'
         . '</tr></table>'

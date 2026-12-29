@@ -166,7 +166,7 @@ $showWebsite = $can('nav-menus') || $can('notices') || $can('headlines') || $can
                   <?php if ($canIdCards): ?><li class="nav-item"><a href="<?= $basePath ?>pages/id-cards.php" class="nav-link<?= navActive('id-cards', $active) ?>"><i class="nav-icon bi bi-person-badge"></i><p>ID Card</p></a></li><?php endif; ?>
                   <?php if ($canSeatLevel): ?><li class="nav-item"><a href="<?= $basePath ?>pages/seat-level.php" class="nav-link<?= navActive('seat-level', $active) ?>"><i class="nav-icon bi bi-grid-3x2-gap"></i><p>Seat Label</p></a></li><?php endif; ?>
                   <?php if ($canTestimonials): ?><li class="nav-item"><a href="<?= $basePath ?>pages/testimonials.php" class="nav-link<?= in_array($active, ['testimonials', 'ssc-batch-data'], true) ? ' active' : '' ?>"><i class="nav-icon bi bi-file-earmark-text"></i><p>Testimonial</p></a></li><?php endif; ?>
-                  <?php if ($canUndertaking): ?><li class="nav-item"><a href="<?= $basePath ?>pages/undertaking.php" class="nav-link<?= navActive('undertaking', $active) ?>"><i class="nav-icon bi bi-journal-check"></i><p>অঙ্গীকার পত্র</p></a></li><?php endif; ?>
+                  <?php if ($canUndertaking): ?><li class="nav-item"><a href="<?= $basePath ?>pages/undertaking.php" class="nav-link<?= navActive('undertaking', $active) ?>"><i class="nav-icon bi bi-journal-check"></i><p>Students Undertakings</p></a></li><?php endif; ?>
                   <?php if ($can('certificates')): ?><li class="nav-item"><a href="<?= $basePath ?>pages/certificates.php" class="nav-link<?= navActive('certificates', $active) ?>"><i class="nav-icon bi bi-award"></i><p>Certificates</p></a></li><?php endif; ?>
                 </ul>
               </li>
