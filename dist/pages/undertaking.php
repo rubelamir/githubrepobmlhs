@@ -310,6 +310,8 @@ include __DIR__ . '/../includes/layout-head.php';
               <?php foreach ($students as $sheetStudent): ?>
                 <?php
                   $studentName = trim((string) ($sheetStudent['name_ban'] ?? $sheetStudent['name_eng'] ?? ''));
+                  $fatherName = trim((string) ($sheetStudent['fname_ban'] ?? '')) ?: trim((string) ($sheetStudent['fname_eng'] ?? ''));
+                  $motherName = trim((string) ($sheetStudent['mname_ban'] ?? '')) ?: trim((string) ($sheetStudent['mname_eng'] ?? ''));
                   $className = trim((string) ($sheetStudent['class_name_ban'] ?? $sheetStudent['class_name'] ?? ''));
                   $sectionName = trim((string) ($sheetStudent['section_name_ban'] ?? $sheetStudent['section_name'] ?? ''));
                   $roll = trim((string) ($sheetStudent['cls_roll'] ?? ''));
@@ -333,7 +335,7 @@ include __DIR__ . '/../includes/layout-head.php';
                   <p><strong>বরাবর</strong><br>প্রধান শিক্ষক<br><?= h($schoolHeading['name']) ?><br><?= h($schoolHeading['address']) ?></p>
                   <p class="undertaking-subject">বিষয়: শিক্ষার মানোন্নয়ন, নিয়মিত উপস্থিতি, শৃঙ্খলা রক্ষা ও পরীক্ষায় কৃতকার্য হওয়ার অঙ্গীকারনামা।</p>
                   <p><strong>মহোদয়,</strong></p>
-                  <p>সবিনয় নিবেদন এই যে, আমি <strong><?= h($studentName !== '' ? $studentName : '................................') ?></strong>, শ্রেণি: <strong><?= h($className !== '' ? $className : '........') ?></strong>, শাখা: <strong><?= h($sectionName !== '' ? $sectionName : '........') ?></strong>, রোল: <strong><?= h($roll !== '' ? bnDigits($roll) : '........') ?></strong>, <?= h($addressParts !== [] ? implode(', ', $addressParts) : 'গ্রাম: ........................, ডাকঘর: ........................, উপজেলা: ........................, জেলা: ........................') ?>, আপনার বিদ্যালয়ের একজন নিয়মিত শিক্ষার্থী। <?= h(bnDigits($sessionYear)) ?> সালের বার্ষিক পরীক্ষায় অকৃতকার্য হওয়ার পরিপ্রেক্ষিতে এই অসন্তোষজনক ফলাফলের সম্পূর্ণ দায় স্বীকার করে আমি এবং আমার অভিভাবক নিম্নলিখিত শর্তসমূহ অক্ষরে অক্ষরে পালনের দৃঢ় অঙ্গীকার করছি:</p>
+                  <p>সবিনয় নিবেদন এই যে, আমি <strong><?= h($studentName !== '' ? $studentName : '................................') ?></strong>, পিতার নাম: <strong><?= h($fatherName !== '' ? $fatherName : '................................') ?></strong>, মাতার নাম: <strong><?= h($motherName !== '' ? $motherName : '................................') ?></strong>, শ্রেণি: <strong><?= h($className !== '' ? $className : '........') ?></strong>, শাখা: <strong><?= h($sectionName !== '' ? $sectionName : '........') ?></strong>, রোল: <strong><?= h($roll !== '' ? bnDigits($roll) : '........') ?></strong>, <?= h($addressParts !== [] ? implode(', ', $addressParts) : 'গ্রাম: ........................, ডাকঘর: ........................, উপজেলা: ........................, জেলা: ........................') ?>, আপনার বিদ্যালয়ের একজন নিয়মিত শিক্ষার্থী। <?= h(bnDigits($sessionYear)) ?> সালের বার্ষিক পরীক্ষায় অকৃতকার্য হওয়ার পরিপ্রেক্ষিতে এই অসন্তোষজনক ফলাফলের সম্পূর্ণ দায় স্বীকার করে আমি এবং আমার অভিভাবক নিম্নলিখিত শর্তসমূহ অক্ষরে অক্ষরে পালনের দৃঢ় অঙ্গীকার করছি:</p>
                   <ol>
                     <li>প্রতিটি কার্যদিবসে নির্ধারিত সময়ে বিদ্যালয়ে উপস্থিত থাকব।</li>
                     <li>যথাযথ কারণ দর্শিয়ে লিখিত আবেদন ও অভিভাবকের স্বাক্ষর ছাড়া কোনো অবস্থাতেই অনুপস্থিত থাকব না।</li>
