@@ -203,6 +203,21 @@ $pageStyles = <<<'CSS'
 .undertaking-signatures { display:grid; grid-template-columns:1fr 1fr; gap:18mm; margin-top:12mm; }
 .undertaking-signatures > div { min-height:25mm; border-top:1px solid #333; padding-top:2mm; text-align:center; }
 .undertaking-parent-meta { margin-top:2mm; line-height:1.8; text-align:left; }
+@media screen and (max-width: 767.98px) {
+  .undertaking-sheet {
+    width: 100%;
+    max-width: 100%;
+    min-height: 0;
+    height: auto;
+    margin: 0 0 1rem;
+    padding: 1rem;
+    font-size: 1rem;
+    overflow-wrap: anywhere;
+  }
+  .undertaking-title { margin: .75rem 0; font-size: 1.25rem; }
+  .undertaking-signatures { gap: 1rem; margin-top: 2rem; }
+  .undertaking-signatures > div { min-height: 4rem; }
+}
 @media print {
   html, body { margin:0 !important; padding:0 !important; background:#fff !important; }
   .no-print, .app-sidebar, .app-header, .app-footer { display:none !important; }
