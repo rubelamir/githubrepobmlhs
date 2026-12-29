@@ -30,7 +30,7 @@ $checks = [
     [str_contains($undertaking, 'window.print()') && str_contains($undertaking, 'PDF ডাউনলোড'), 'dedicated page provides print and PDF actions'],
     [str_contains($auth, "'undertaking' => 'অঙ্গীকার পত্র'"), 'undertaking is assignable as an admin module'],
     [str_contains($sidebar, 'pages/undertaking.php') && str_contains($sidebar, 'Students Undertakings'), 'undertaking is linked separately in sidebar with the requested name'],
-    [str_contains($dashboard, "'module' => 'undertaking'") && str_contains($dashboard, "'label' => 'অঙ্গীকার পত্র'"), 'undertaking dashboard quick action uses the requested Bengali name'],
+    [!str_contains($dashboard, "'module' => 'undertaking'") && !str_contains($dashboard, "'label' => 'অঙ্গীকার পত্র'"), 'undertaking is removed from dashboard quick actions'],
     [str_contains($pdf, "function certificateUndertakingPdfSheetHtml"), 'undertaking has a dedicated PDF template'],
     [str_contains($pdf, 'certificateUndertakingPdfSheetHtml') && str_contains($pdf, "\$type !== 'undertaking'"), 'undertaking PDF uses the plain template and skips decorative frames'],
     [str_contains($pdf, 'অভিভাবকের স্বাক্ষর') && str_contains($pdf, 'মোবাইল নম্বর:'), 'undertaking PDF includes guardian signature fields'],
