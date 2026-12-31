@@ -184,7 +184,16 @@ $pageStyles = <<<'CSS'
 .attendance-card.is-absent { border-color:rgba(220,53,69,.42); background:linear-gradient(135deg,#fff 65%,#fff1f1); }
 .attendance-card-name { min-width:0; }
 .attendance-card-name strong,.attendance-card-name span { display:block; }
-.attendance-card-name strong { line-height:1.35; }
+.attendance-card-name strong { color:#1f2937 !important; line-height:1.35; }
+.attendance-card-name .text-secondary { color:#58656f !important; }
+.attendance-roll-badge {
+  display:inline-flex !important; align-items:center; justify-content:center;
+  flex:0 0 2.8rem; width:2.8rem; height:2.8rem; padding:0;
+  border:0 !important; border-radius:50% !important;
+  background:#e8f4ed !important; color:#176b45 !important;
+  font-size:1.05rem; font-weight:800; line-height:1;
+  box-shadow:inset 0 0 0 1px rgba(23,107,69,.18);
+}
 .attendance-card .att-toggle { width:100%; }
 .attendance-card .att-toggle .att-btn { flex:1 1 0; }
 .attendance-save-bar { margin:0 -.25rem -.25rem; padding:.75rem .25rem .25rem; }
@@ -366,7 +375,7 @@ include __DIR__ . '/../includes/layout-head.php';
                     <div class="attendance-card-name">
                       <div class="d-flex justify-content-between gap-2">
                         <strong><?= h((string) $student['name_ban']) ?></strong>
-                        <span class="badge text-bg-light border">রোল <?= h(bnDigits((string) $student['cls_roll'])) ?></span>
+                        <span class="attendance-roll-badge"><?= h(bnDigits((string) $student['cls_roll'])) ?></span>
                       </div>
                       <?php if (trim((string) $student['name_eng']) !== ''): ?><span class="small text-secondary"><?= h((string) $student['name_eng']) ?></span><?php endif; ?>
                     </div>
