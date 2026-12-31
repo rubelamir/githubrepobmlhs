@@ -449,8 +449,11 @@ $pageStyles = marksheetSheetCss() . <<<'CSS'
     margin-bottom: .2rem;
     border-bottom: 1px dashed #cfdcd4;
   }
-  #adminMarksheetSheets .school-marksheet .table.school-marksheet-table tbody > tr > td.subject-name {
+  #adminMarksheetSheets .school-marksheet .table.school-marksheet-table tbody > tr > td:not(.marksheet-grade-cell):not(.marksheet-gpa-cell) {
     color: #17231c !important;
+  }
+  #adminMarksheetSheets .school-marksheet .table.school-marksheet-table tbody > tr > td.marksheet-obtained.is-fail {
+    color: #b42318 !important;
   }
   #adminMarksheetSheets .school-marksheet .table.school-marksheet-table tbody > tr > td:first-child::before { content: none; }
   #adminMarksheetSheets .school-marksheet .table.school-marksheet-table tfoot { display: block; }
