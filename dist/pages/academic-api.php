@@ -13,9 +13,12 @@ $type = (string) ($_GET['type'] ?? '');
 
 if ($type === 'sections') {
     $classId = (int) ($_GET['class_id'] ?? 0);
-    $forAttendance = (string) ($_GET['for'] ?? '') === 'attendance';
+    $for = (string) ($_GET['for'] ?? '');
+    $forAttendance = $for === 'attendance';
     $activeOnly = (string) ($_GET['active'] ?? '') === '1';
-    $rows = sectionsVisibleToPanel($db, $classId, $teacher, $sessionYear, $activeOnly, $forAttendance);
+    $rows = $for === 'marksheet' && canAccessModule('marksheet', $teacher)
+        ? schoolSections($db, $classId, $activeOnly)
+        : sectionsVisibleToPanel($db, $classId, $teacher, $sessionYear, $activeOnly, $forAttendance);
     echo json_encode($rows, JSON_UNESCAPED_UNICODE);
     exit;
 }
