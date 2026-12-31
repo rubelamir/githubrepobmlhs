@@ -14,11 +14,12 @@ $printStyles = is_int($printStylesStart) ? substr($page, $printStylesStart) : ''
 
 $checks = [
     [str_contains($page, "requirePanelModule('marksheet')"), 'marksheet page enforces module access'],
-    [str_contains($page, 'classTeacherScope($db, $teacher, $sessionYear)'), 'class teachers are limited to assigned classes and sections'],
+    [!str_contains($page, 'classTeacherScope($db, $teacher, $sessionYear)'), 'anyone with marksheet module access can select every class and section'],
     [str_contains($page, '$school = $settings;'), 'admin marksheets receive the school identity expected by the shared template'],
     [str_contains($page, 'data-student-filter'), 'marksheet form uses the shared student filter'],
     [str_contains($page, 'studentFilterSectionOptionsHtml') && str_contains($page, 'name="cls_roll"'), 'marksheet filters by section and roll'],
     [str_contains($page, 'classExamResultSummaries($db, $classId, $sectionId, $sessionYear, $examId)'), 'marksheets use the shared result calculation'],
+    [str_contains($page, 'sortResultSummariesByRoll($summaries)'), 'generated marksheets sort students by roll number'],
     [str_contains($page, 'banglaQrPngDataUri($marksheetUrl, 6)')
         && !str_contains($page, 'if ($examPubliclyPublished)'), 'marksheets generate the public result verification QR regardless of publication status'],
     [str_contains($qrSource, "if (!function_exists('imagecreatetruecolor'))") && str_contains($qrSource, 'data:image/svg+xml;base64,'), 'QR generation has an inline SVG fallback when GD is unavailable'],
@@ -40,6 +41,7 @@ $checks = [
     [str_contains($page, '.marksheet-pdf-summary td.is-gpa') && str_contains($page, '.marksheet-pdf-grade-scale tr'), 'marksheet summary and grade scale wrap on mobile'],
     [str_contains($page, 'tbody > tr > td::before') && str_contains($page, 'content: attr(data-label)'), 'subject rows become labeled mobile cards'],
     [str_contains($content, 'class="marksheet-gpa-value"') && str_contains($content, 'class="marksheet-gpa-meter"'), 'subject GPA shows a numeric value with a proportional meter'],
+    [str_contains($content, 'examRoutineSubjectLabel($subject)') && str_contains($page, 'display: block !important;') && str_contains($page, 'tbody > tr > td:first-child'), 'subject names have a visible mobile layout and language fallback'],
     [str_contains($page, '.school-grade-pill.is-screen') && str_contains($page, 'display: inline-flex !important;') && str_contains($page, '.marksheet-pdf-grade-pill.is-print'), 'mobile subject cards show the screen grade pill instead of the PDF pill'],
     [str_contains($page, 'marksheet-gpa-cell.is-fail .marksheet-gpa-value') && str_contains($page, 'linear-gradient(145deg, #fffafa, #fff0ee)'), 'mobile fail grade and GPA receive a distinct alert treatment'],
     [str_contains($page, '#adminMarksheetSheets .school-marksheet .marksheet-head-sign { display: none; }'), 'teacher and head-teacher signatures are hidden on mobile screen'],

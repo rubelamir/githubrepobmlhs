@@ -128,12 +128,16 @@ $isMarksheetPdf = !empty($marksheetPdf);
                 <?php foreach ($sheet['rows'] as $paper): ?>
                     <?php
                       $subject = $paper['subject'];
+                      $subjectName = examRoutineSubjectLabel($subject);
+                      if ($subjectName === '') {
+                          $subjectName = 'বিষয় ' . bnDigits((string) ($subject['id'] ?? ''));
+                      }
                       $paperFail = (string) ($paper['grade'] ?? '') === 'F';
                       $paperFailClass = $paperFail ? ' is-fail' : '';
                     ?>
                     <tr>
                         <td class="subject-name" data-label="বিষয়">
-                            <?= h((string) ($subject['subject_name_ban'] ?: $subject['subject_name'])) ?>
+                            <?= h($subjectName) ?>
                             <?php if ((int) ($subject['is_optional'] ?? 0) === 1): ?>
                                 <small class="school-subject-note">অতিরিক্ত বিষয় · ৪০-এর বেশি অংশ মোটে যোগ</small>
                             <?php endif; ?>
@@ -181,7 +185,7 @@ $isMarksheetPdf = !empty($marksheetPdf);
     <?php if ($failedSubjects !== []): ?>
         <p class="school-marksheet-failed"><strong>অনুত্তীর্ণ বিষয়:</strong>
             <?= h(implode('، ', array_map(
-                static fn (array $paper): string => (string) ($paper['subject']['subject_name_ban'] ?: $paper['subject']['subject_name']),
+                static fn (array $paper): string => examRoutineSubjectLabel($paper['subject']),
                 $failedSubjects
             ))) ?>
         </p>

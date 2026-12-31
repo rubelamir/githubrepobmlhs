@@ -13,8 +13,6 @@ requirePanelModule('marksheet');
 $db = getDatabaseConnection();
 $settings = schoolSettings($db);
 $school = $settings;
-$teacher = getAuthenticatedTeacher();
-$seeAllClasses = canManageModule('marksheet', $teacher);
 $basePath = '../';
 $pageTitle = 'মার্কশিট | School Admin';
 $exams = schoolExams($db, true);
@@ -36,30 +34,7 @@ if ($sessionYear !== '' && !in_array($sessionYear, $sessionYears, true)) {
     array_unshift($sessionYears, $sessionYear);
 }
 
-$scope = ['entire' => [], 'sections' => []];
-if (!$seeAllClasses) {
-    $scope = classTeacherScope($db, $teacher, $sessionYear);
-    $classes = array_values(array_filter(
-        $classes,
-        static fn (array $class): bool => isset($scope['entire'][(int) $class['id']])
-            || isset($scope['sections'][(int) $class['id']])
-    ));
-    if ($classId > 0 && !isset($scope['entire'][$classId]) && !isset($scope['sections'][$classId])) {
-        $classId = 0;
-        $sectionId = 0;
-    }
-}
-
 $sections = $classId > 0 ? schoolSections($db, $classId) : [];
-if (!$seeAllClasses && $classId > 0 && !isset($scope['entire'][$classId])) {
-    $sections = array_values(array_filter(
-        $sections,
-        static fn (array $section): bool => isset($scope['sections'][$classId][(int) $section['id']])
-    ));
-    if ($sectionId > 0 && !isset($scope['sections'][$classId][$sectionId])) {
-        $sectionId = 0;
-    }
-}
 $sectionId = studentFilterSectionId($sections, $classId, $sectionId);
 $filterNotice = $loadSheets ? studentFilterSelectionNotice($sections, $classId, $sectionId) : '';
 if ($filterNotice !== '') {
@@ -107,6 +82,7 @@ if ($loadSheets && $examName !== '' && $classId > 0 && $sessionYear !== '') {
             ));
         }
     }
+    $summaries = sortResultSummariesByRoll($summaries);
     $summaries = array_slice($summaries, 0, 200);
 }
 
@@ -463,8 +439,11 @@ $pageStyles = marksheetSheetCss() . <<<'CSS'
   }
   #adminMarksheetSheets .school-marksheet .table.school-marksheet-table tbody > tr > td:first-child {
     grid-column: 1 / -1;
-    display: block;
-    text-align: left;
+    display: block !important;
+    width: 100%;
+    min-width: 0;
+    overflow-wrap: anywhere;
+    text-align: left !important;
     font-size: .95rem;
     padding: 0 0 .3rem;
     margin-bottom: .2rem;
