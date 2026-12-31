@@ -449,6 +449,9 @@ $pageStyles = marksheetSheetCss() . <<<'CSS'
     margin-bottom: .2rem;
     border-bottom: 1px dashed #cfdcd4;
   }
+  #adminMarksheetSheets .school-marksheet .table.school-marksheet-table tbody > tr > td.subject-name {
+    color: #17231c !important;
+  }
   #adminMarksheetSheets .school-marksheet .table.school-marksheet-table tbody > tr > td:first-child::before { content: none; }
   #adminMarksheetSheets .school-marksheet .table.school-marksheet-table tfoot { display: block; }
   #adminMarksheetSheets .school-marksheet .table.school-marksheet-table tfoot > tr {

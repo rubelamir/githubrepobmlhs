@@ -41,7 +41,7 @@ $checks = [
     [str_contains($page, '.marksheet-pdf-summary td.is-gpa') && str_contains($page, '.marksheet-pdf-grade-scale tr'), 'marksheet summary and grade scale wrap on mobile'],
     [str_contains($page, 'tbody > tr > td::before') && str_contains($page, 'content: attr(data-label)'), 'subject rows become labeled mobile cards'],
     [str_contains($content, 'class="marksheet-gpa-value"') && str_contains($content, 'class="marksheet-gpa-meter"'), 'subject GPA shows a numeric value with a proportional meter'],
-    [str_contains($content, 'examRoutineSubjectLabel($subject)') && str_contains($page, 'display: block !important;') && str_contains($page, 'tbody > tr > td:first-child'), 'subject names have a visible mobile layout and language fallback'],
+    [str_contains($content, 'examRoutineSubjectLabel($subject)') && str_contains($page, 'display: block !important;') && str_contains($page, 'td.subject-name') && str_contains($page, 'color: #17231c !important;'), 'subject names have a visible mobile layout, dark-theme contrast, and language fallback'],
     [str_contains($page, '.school-grade-pill.is-screen') && str_contains($page, 'display: inline-flex !important;') && str_contains($page, '.marksheet-pdf-grade-pill.is-print'), 'mobile subject cards show the screen grade pill instead of the PDF pill'],
     [str_contains($page, 'marksheet-gpa-cell.is-fail .marksheet-gpa-value') && str_contains($page, 'linear-gradient(145deg, #fffafa, #fff0ee)'), 'mobile fail grade and GPA receive a distinct alert treatment'],
     [str_contains($page, '#adminMarksheetSheets .school-marksheet .marksheet-head-sign { display: none; }'), 'teacher and head-teacher signatures are hidden on mobile screen'],
