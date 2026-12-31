@@ -634,7 +634,7 @@ include __DIR__ . '/../includes/layout-head.php';
                   </div>
                   <div class="col-md-2">
                     <label class="form-label">শাখা</label>
-                    <select class="form-select" name="sections" required data-sf-sections>
+                    <select class="form-select" name="sections" required data-sf-sections="for=marksheet">
                       <?= studentFilterSectionOptionsHtml($sections, $classId, $sectionId > 0 ? (string) $sectionId : '') ?>
                     </select>
                   </div>

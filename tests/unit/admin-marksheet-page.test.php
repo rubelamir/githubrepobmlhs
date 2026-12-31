@@ -5,6 +5,7 @@ $root = dirname(__DIR__, 2);
 $page = (string) file_get_contents($root . '/dist/pages/marksheet.php');
 $content = (string) file_get_contents($root . '/bmlhs/marksheet-content.php');
 $auth = (string) file_get_contents($root . '/dist/includes/auth.php');
+$academicApi = (string) file_get_contents($root . '/dist/pages/academic-api.php');
 $sidebar = (string) file_get_contents($root . '/dist/includes/sidebar.php');
 $dashboard = (string) file_get_contents($root . '/dist/includes/dashboard-cards.php');
 $qrSource = (string) file_get_contents($root . '/shared/mpdf-bangla.php');
@@ -18,6 +19,9 @@ $checks = [
     [str_contains($page, '$school = $settings;'), 'admin marksheets receive the school identity expected by the shared template'],
     [str_contains($page, 'data-student-filter'), 'marksheet form uses the shared student filter'],
     [str_contains($page, 'studentFilterSectionOptionsHtml') && str_contains($page, 'name="cls_roll"'), 'marksheet filters by section and roll'],
+    [str_contains($page, 'data-sf-sections="for=marksheet"')
+        && str_contains($academicApi, "\$for === 'marksheet' && canAccessModule('marksheet', \$teacher)")
+        && str_contains($academicApi, 'schoolSections($db, $classId, $activeOnly)'), 'dynamic marksheet section lookup returns all class sections to users with marksheet access'],
     [str_contains($page, 'classExamResultSummaries($db, $classId, $sectionId, $sessionYear, $examId)'), 'marksheets use the shared result calculation'],
     [str_contains($page, 'sortResultSummariesByRoll($summaries)'), 'generated marksheets sort students by roll number'],
     [str_contains($page, 'banglaQrPngDataUri($marksheetUrl, 6)')
