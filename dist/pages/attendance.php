@@ -166,6 +166,8 @@ $pageStyles = <<<'CSS'
 .att-a { border-color: #dc3545; color: #dc3545; }
 .btn-check:checked + .att-p { background: #198754; color: #fff; box-shadow: 0 0 0 .2rem rgba(25,135,84,.18); }
 .btn-check:checked + .att-a { background: #dc3545; color: #fff; box-shadow: 0 0 0 .2rem rgba(220,53,69,.18); }
+.att-btn.is-selected.att-p { background:#198754; color:#fff; box-shadow:0 0 0 .2rem rgba(25,135,84,.18); }
+.att-btn.is-selected.att-a { background:#dc3545; color:#fff; box-shadow:0 0 0 .2rem rgba(220,53,69,.18); }
 .btn-check:focus-visible + .att-btn { outline: 2px solid var(--bs-primary); outline-offset: 2px; }
 .attendance-filter { border: 0; border-radius: 1rem; box-shadow: 0 8px 28px rgba(27,59,45,.08); }
 .attendance-filter .card-body { padding: 1rem; }
@@ -194,6 +196,7 @@ $pageStyles = <<<'CSS'
   font-size:1.05rem; font-weight:800; line-height:1;
   box-shadow:inset 0 0 0 1px rgba(23,107,69,.18);
 }
+.attendance-table-roll { width:3.35rem; height:3.35rem; font-size:1.35rem; }
 .attendance-card .att-toggle { width:100%; }
 .attendance-card .att-toggle .att-btn { flex:1 1 0; }
 .attendance-save-bar { margin:0 -.25rem -.25rem; padding:.75rem .25rem .25rem; }
@@ -217,9 +220,6 @@ $pageStyles = <<<'CSS'
   .attendance-save-bar .btn { min-height:48px; font-size:1rem; }
   .attendance-list { margin-bottom:4.75rem; }
 }
-@media screen and (min-width:768px) {
-  .attendance-mobile-list { display:none; }
-}
 CSS;
 $pageScripts = [<<<'JS'
 document.addEventListener('DOMContentLoaded', () => {
@@ -230,11 +230,17 @@ document.addEventListener('DOMContentLoaded', () => {
     const names = new Set();
     document.querySelectorAll('input[type="radio"][data-status]').forEach((input) => names.add(input.name));
     names.forEach((name) => {
-      const checked = Array.from(document.querySelectorAll('input[type="radio"][data-status]'))
-        .find((input) => input.name === name && input.checked);
+      const group = Array.from(document.querySelectorAll('input[type="radio"][data-status]'))
+        .filter((input) => input.name === name);
+      const checked = group.find((input) => input.checked);
       if (!checked) unmarked++;
       else if (checked.value === 'present') present++;
       else if (checked.value === 'absent') absent++;
+      group.forEach((input) => {
+        if (input.nextElementSibling) {
+          input.nextElementSibling.classList.toggle('is-selected', Boolean(checked) && input.value === checked.value);
+        }
+      });
     });
     document.querySelectorAll('.attendance-card').forEach((card) => {
       const checked = card.querySelector('input[type="radio"]:checked');
@@ -343,7 +349,7 @@ include __DIR__ . '/../includes/layout-head.php';
                         $current = (string) ($existing[(int) $student['id']] ?? '');
                       ?>
                       <tr>
-                        <td><?= h((string) $student['cls_roll']) ?></td>
+                        <td><span class="attendance-roll-badge attendance-table-roll"><?= h(bnDigits((string) $student['cls_roll'])) ?></span></td>
                         <td>
                           <div class="d-flex align-items-center gap-2">
                             <img class="attendance-photo" src="<?= h(studentPhotoUrl((string) ($student['student_pic'] ?? ''))) ?>" alt="<?= h((string) $student['name_ban']) ?>" loading="lazy" decoding="async">
