@@ -108,6 +108,12 @@ $check(
     && str_contains($summaries, 'After promotion, current placement no longer matches'),
     'result summaries and sheets resolve students after roll changes'
 );
+$check(
+    str_contains($academics, 'sessionYearMatchSql(\'session_year\', $sessionYear)')
+    && str_contains($academics, 'normalizeSessionYear($sessionYear)')
+    && str_contains($summaries, 'historical'),
+    'historical result marks accept ASCII and Bangla session years'
+);
 
 if ($failures > 0) {
     fwrite(STDERR, $failures . ' failure(s)' . PHP_EOL);

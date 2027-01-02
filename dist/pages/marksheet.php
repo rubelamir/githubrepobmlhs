@@ -25,7 +25,7 @@ for ($year = (int) date('Y') + 1; $year >= 2015; $year--) {
 $examId = (int) ($_GET['exam'] ?? 0);
 $classId = (int) ($_GET['cls'] ?? 0);
 $sectionId = (int) ($_GET['sections'] ?? 0);
-$sessionYear = trim((string) ($_GET['session_year'] ?? date('Y')));
+$sessionYear = normalizeSessionYear((string) ($_GET['session_year'] ?? date('Y')));
 $rollFilter = trim((string) ($_GET['cls_roll'] ?? ''));
 $loadSheets = (string) ($_GET['load'] ?? '') === '1';
 $downloadPdf = (string) ($_GET['download'] ?? '') === 'pdf';
