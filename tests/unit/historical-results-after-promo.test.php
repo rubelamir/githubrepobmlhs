@@ -95,6 +95,12 @@ $check(
     && str_contains($profile, 'পূর্ববর্তী শিক্ষাবর্ষের তথ্য'),
     'student profile shows prior-year placement history'
 );
+$studentsPage = (string) file_get_contents(__DIR__ . '/../../dist/pages/students.php');
+$check(
+    str_contains($studentsPage, "signedRecordUrl('student-profile.php'")
+    && str_contains($studentsPage, 'পূর্ববর্তী শ্রেণির ইতিহাস'),
+    'student list links each student to their profile and prior class history'
+);
 
 $summaries = (string) file_get_contents(__DIR__ . '/../../shared/academics.php');
 $check(
