@@ -1017,18 +1017,20 @@ function studentMarksBySubject(PDO $db, string $roll, int $classId, int $section
     if (!tableExists($db, 'student_marks')) {
         return [];
     }
+    $sessionYear = normalizeSessionYear($sessionYear);
+    [$sessionSql, $sessionParams] = sessionYearMatchSql('session_year', $sessionYear);
+    $params = array_merge([
+        'roll' => $roll,
+        'class_id' => $classId,
+        'section_id' => $sectionId,
+        'exam_id' => $examId,
+    ], $sessionParams);
     $rows = fetchRows(
         $db,
         'SELECT * FROM student_marks
          WHERE cls_roll = :roll AND class_id = :class_id AND section_id = :section_id
-           AND session_year = :session_year AND exam_id = :exam_id',
-        [
-            'roll' => $roll,
-            'class_id' => $classId,
-            'section_id' => $sectionId,
-            'session_year' => $sessionYear,
-            'exam_id' => $examId,
-        ]
+           AND ' . $sessionSql . ' AND exam_id = :exam_id',
+        $params
     );
     if ($rows === [] && $sessionYear !== '') {
         $rows = fetchRows(
@@ -1330,13 +1332,15 @@ function classSubjectRoster(PDO $db, int $classId, int $sectionId, string $sessi
 
 function studentResultRows(PDO $db, string $roll, int $classId, int $sectionId, string $sessionYear, int $examId): array
 {
+    $sessionYear = normalizeSessionYear($sessionYear);
     $subjects = classSubjects($db, $classId, $sectionId);
     $marks = studentMarksBySubject($db, $roll, $classId, $sectionId, $sessionYear, $examId);
     $religionSelect = columnExists($db, 'students_info', 'religion') ? ', religion' : '';
+    [$studentSessionSql, $studentSessionParams] = sessionYearMatchSql('s.session_year', $sessionYear);
     $studentSql = 'SELECT id' . $religionSelect . '
-                   FROM students_info
-                   WHERE status = 1 AND cls_roll = :roll AND cls = :cls AND session_year = :session_year';
-    $studentParams = ['roll' => $roll, 'cls' => $classId, 'session_year' => $sessionYear];
+                   FROM students_info s
+                   WHERE s.status = 1 AND s.cls_roll = :roll AND s.cls = :cls AND ' . $studentSessionSql;
+    $studentParams = array_merge(['roll' => $roll, 'cls' => $classId], $studentSessionParams);
     if ($sectionId > 0) {
         $studentSql .= ' AND sections = :sections';
         $studentParams['sections'] = (string) $sectionId;
@@ -1345,11 +1349,12 @@ function studentResultRows(PDO $db, string $roll, int $classId, int $sectionId, 
     $studentRows = fetchRows($db, $studentSql, $studentParams);
     // After promotion, current placement no longer matches the old session — resolve via enrollment/marks.
     if ($studentRows === [] && tableExists($db, 'student_enrollments')) {
+        [$enrollSessionSql, $enrollSessionParams] = sessionYearMatchSql('e.session_year', $sessionYear);
         $enrollSql = 'SELECT s.id' . ($religionSelect !== '' ? ', s.religion' : '') . '
                       FROM student_enrollments e
                       INNER JOIN students_info s ON s.id = e.student_id
-                      WHERE e.cls_roll = :roll AND e.class_id = :cls AND e.session_year = :session_year';
-        $enrollParams = ['roll' => $roll, 'cls' => $classId, 'session_year' => $sessionYear];
+                      WHERE e.cls_roll = :roll AND e.class_id = :cls AND ' . $enrollSessionSql;
+        $enrollParams = array_merge(['roll' => $roll, 'cls' => $classId], $enrollSessionParams);
         if ($sectionId > 0) {
             $enrollSql .= ' AND e.section_id = :sections';
             $enrollParams['sections'] = $sectionId;
@@ -1358,13 +1363,14 @@ function studentResultRows(PDO $db, string $roll, int $classId, int $sectionId, 
         $studentRows = fetchRows($db, $enrollSql, $enrollParams);
     }
     if ($studentRows === [] && tableExists($db, 'student_marks')) {
+        [$markSessionSql, $markSessionParams] = sessionYearMatchSql('session_year', $sessionYear);
         $markOwner = fetchRows(
             $db,
             'SELECT student_id FROM student_marks
-             WHERE cls_roll = :roll AND class_id = :cls AND session_year = :session_year
+             WHERE cls_roll = :roll AND class_id = :cls AND ' . $markSessionSql . '
                AND student_id IS NOT NULL AND student_id > 0
              LIMIT 1',
-            ['roll' => $roll, 'cls' => $classId, 'session_year' => $sessionYear]
+            array_merge(['roll' => $roll, 'cls' => $classId], $markSessionParams)
         );
         $ownerId = (int) ($markOwner[0]['student_id'] ?? 0);
         if ($ownerId > 0) {
