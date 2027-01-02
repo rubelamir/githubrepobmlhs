@@ -47,6 +47,15 @@ $check(
     (int) $merged[1]['id'] === 10 && (string) $merged[1]['cls_roll'] === '5',
     'current placement wins over a duplicate historical row for the same student'
 );
+$placements = mergeClassSectionStudentsForSession($current, $historical, true);
+$check(
+    count($placements) === 3
+    && count(array_filter(
+        $placements,
+        static fn (array $student): bool => (int) $student['id'] === 10
+    )) === 2,
+    'result roster can retain the same student at current and previous rolls/sections'
+);
 
 $pastOnly = mergeClassSectionStudentsForSession([], [
     ['id' => 21, 'cls_roll' => '7', 'name_ban' => 'সালমা'],
@@ -92,8 +101,11 @@ $check(
 $profile = (string) file_get_contents(__DIR__ . '/../../dist/pages/student-profile.php');
 $check(
     str_contains($profile, 'studentAcademicHistory')
-    && str_contains($profile, 'পূর্ববর্তী শিক্ষাবর্ষের তথ্য'),
-    'student profile shows prior-year placement history'
+    && str_contains($profile, 'পূর্ববর্তী শিক্ষাবর্ষের তথ্য')
+    && str_contains($profile, "canAccessModule('marksheet')")
+    && str_contains($profile, 'http_build_query')
+    && str_contains($academics, 'marks_history'),
+    'student profile shows placement history and links each record to its marksheet'
 );
 $studentsPage = (string) file_get_contents(__DIR__ . '/../../dist/pages/students.php');
 $check(
@@ -111,8 +123,14 @@ $check(
 $check(
     str_contains($academics, 'sessionYearMatchSql(\'session_year\', $sessionYear)')
     && str_contains($academics, 'normalizeSessionYear($sessionYear)')
-    && str_contains($summaries, 'historical'),
-    'historical result marks accept ASCII and Bangla session years'
+    && str_contains($summaries, 'classSectionStudents($db, $classId, $sectionId, $sessionYear, true)'),
+    'historical result marks accept both digit formats and same-session placement history'
+);
+$studentForm = (string) file_get_contents(__DIR__ . '/../../dist/pages/student-form.php');
+$check(
+    str_contains($studentForm, 'recordStudentPlacementUpdate')
+    && str_contains($studentForm, '$placementChanged'),
+    'manual class, section, session, and roll edits preserve the prior enrollment'
 );
 
 if ($failures > 0) {

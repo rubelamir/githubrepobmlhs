@@ -173,34 +173,62 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if ($id > 0) {
             $beforeRows = fetchRows(
                 $db,
-                'SELECT cls, sections, session_year FROM students_info WHERE id = :id LIMIT 1',
+                'SELECT cls, sections, session_year, cls_roll, status FROM students_info WHERE id = :id LIMIT 1',
                 ['id' => $id]
             );
             $before = $beforeRows[0] ?? [
                 'cls' => $student['cls'] ?? null,
                 'sections' => $student['sections'] ?? null,
                 'session_year' => $student['session_year'] ?? '',
+                'cls_roll' => $student['cls_roll'] ?? '',
+                'status' => $student['status'] ?? 0,
             ];
+            $beforePlacement = [
+                'student_id' => $id,
+                'cls' => (int) ($before['cls'] ?? 0),
+                'sections' => (int) ($before['sections'] ?? 0),
+                'session_year' => trim((string) ($before['session_year'] ?? '')),
+                'cls_roll' => trim((string) ($before['cls_roll'] ?? '')),
+            ];
+            $afterPlacement = [
+                'student_id' => $id,
+                'cls' => (int) ($payload['cls'] ?? 0),
+                'sections' => (int) ($payload['sections'] ?? 0),
+                'session_year' => trim((string) ($payload['session_year'] ?? '')),
+                'cls_roll' => trim((string) ($payload['cls_roll'] ?? '')),
+            ];
+            $placementChanged = $beforePlacement['cls'] !== $afterPlacement['cls']
+                || $beforePlacement['sections'] !== $afterPlacement['sections']
+                || $beforePlacement['session_year'] !== $afterPlacement['session_year']
+                || $beforePlacement['cls_roll'] !== $afterPlacement['cls_roll'];
             $sets = [];
             foreach ($payload as $column => $value) {
                 $sets[] = "`{$column}` = :{$column}";
             }
             $payload['id'] = $id;
-            $db->prepare('UPDATE students_info SET ' . implode(', ', $sets) . ' WHERE id = :id')->execute($payload);
-            $choiceSync = reconcileStudentSubjectChoicesAfterPlacementChange(
-                $db,
-                $id,
-                [
-                    'cls' => $before['cls'] ?? null,
-                    'sections' => $before['sections'] ?? null,
-                    'session_year' => $before['session_year'] ?? '',
-                ],
-                [
-                    'cls' => $payload['cls'] ?? null,
-                    'sections' => $payload['sections'] ?? null,
-                    'session_year' => $payload['session_year'] ?? '',
-                ]
-            );
+            $db->beginTransaction();
+            try {
+                $db->prepare('UPDATE students_info SET ' . implode(', ', $sets) . ' WHERE id = :id')->execute($payload);
+                if (
+                    $placementChanged
+                    && (int) ($before['status'] ?? 0) === studentStatusAdmitted()
+                    && (int) $payload['status'] === studentStatusAdmitted()
+                ) {
+                    recordStudentPlacementUpdate($db, $beforePlacement, $afterPlacement);
+                }
+                $choiceSync = reconcileStudentSubjectChoicesAfterPlacementChange(
+                    $db,
+                    $id,
+                    $beforePlacement,
+                    $afterPlacement
+                );
+                $db->commit();
+            } catch (Throwable $exception) {
+                if ($db->inTransaction()) {
+                    $db->rollBack();
+                }
+                throw $exception;
+            }
             $message = 'Student record updated.';
             if ($choiceSync['changed']) {
                 $message .= ' ' . subjectChoiceLifecycleNotice(

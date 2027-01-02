@@ -21,6 +21,7 @@ extract($sheetVars, EXTR_SKIP);
 
 $academicHistory = studentAcademicHistory($db, $id);
 $marksHistory = studentMarksHistoryBySession($db, $id);
+$canViewHistoryMarksheet = canAccessModule('marksheet');
 
 $pageCssFiles = [
     'https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;600;700&family=Hind+Siliguri:wght@400;600;700&display=swap',
@@ -159,7 +160,7 @@ include __DIR__ . '/../includes/layout-head.php';
                 <div class="card stat-card mt-3 no-print">
                   <div class="card-header"><h5 class="mb-0">পূর্ববর্তী শিক্ষাবর্ষের তথ্য</h5></div>
                   <div class="card-body">
-                    <p class="text-secondary small mb-3">শ্রেণী উন্নয়নের পর রোল বদলালেও পুরনো সেশন–শ্রেণী–রোল এখানে ও ফলাফল তালিকায় (পুরনো শিক্ষাবর্ষ বেছে) পাওয়া যায়।</p>
+                    <p class="text-secondary small mb-3">শ্রেণী উন্নয়ন বা শ্রেণি/শাখা/রোল পরিবর্তনের পর আগের সেশন–শ্রেণী–শাখা–রোল এখানে সংরক্ষিত থাকবে। মার্কশিট খুলে পরীক্ষা নির্বাচন করে আগের ফলাফল দেখুন।</p>
                     <?php if ($academicHistory !== []): ?>
                       <div class="table-responsive mb-3">
                         <table class="table table-sm align-middle mb-0">
@@ -169,6 +170,7 @@ include __DIR__ . '/../includes/layout-head.php';
                               <th>শ্রেণী</th>
                               <th>শাখা</th>
                               <th>রোল</th>
+                              <?php if ($canViewHistoryMarksheet): ?><th>ফলাফল</th><?php endif; ?>
                               <th>অবস্থা</th>
                             </tr>
                           </thead>
@@ -179,6 +181,16 @@ include __DIR__ . '/../includes/layout-head.php';
                                 <td><?= h((string) ($period['class_name_ban'] ?: $period['class_name'] ?: $period['class_id'])) ?></td>
                                 <td><?= h((string) ($period['section_name_ban'] ?: $period['section_name'] ?: '—')) ?></td>
                                 <td><?= h(bnDigits((string) ($period['cls_roll'] ?? ''))) ?></td>
+                                <?php if ($canViewHistoryMarksheet): ?>
+                                  <td>
+                                    <a class="btn btn-sm btn-outline-primary" href="<?= h('marksheet.php?' . http_build_query([
+                                        'session_year' => (string) ($period['session_year'] ?? ''),
+                                        'cls' => (int) ($period['class_id'] ?? 0),
+                                        'sections' => (int) ($period['section_id'] ?? 0),
+                                        'cls_roll' => (string) ($period['cls_roll'] ?? ''),
+                                    ])) ?>">মার্কশিট</a>
+                                  </td>
+                                <?php endif; ?>
                                 <td><?= h((string) ($period['enrollment_status'] ?? '')) ?></td>
                               </tr>
                             <?php endforeach; ?>
