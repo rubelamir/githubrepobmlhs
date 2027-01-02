@@ -1012,7 +1012,7 @@ function copyExamRoutineToSection(
     return $copied;
 }
 
-function studentMarksBySubject(PDO $db, string $roll, int $classId, int $sectionId, string $sessionYear, int $examId, bool $requireFinal = true): array
+function studentMarksBySubject(PDO $db, string $roll, int $classId, int $sectionId, string $sessionYear, int $examId, bool $requireFinal = true, int $studentId = 0): array
 {
     if (!tableExists($db, 'student_marks')) {
         return [];
@@ -1025,11 +1025,17 @@ function studentMarksBySubject(PDO $db, string $roll, int $classId, int $section
         'section_id' => $sectionId,
         'exam_id' => $examId,
     ], $sessionParams);
+    // A roll can be shared by different students (placement history); bind rows to the student.
+    $ownerSql = '';
+    if ($studentId > 0) {
+        $ownerSql = ' AND (student_id = :student_id OR student_id IS NULL OR student_id = 0)';
+        $params['student_id'] = $studentId;
+    }
     $rows = fetchRows(
         $db,
         'SELECT * FROM student_marks
          WHERE cls_roll = :roll AND class_id = :class_id AND section_id = :section_id
-           AND ' . $sessionSql . ' AND exam_id = :exam_id',
+           AND ' . $sessionSql . ' AND exam_id = :exam_id' . $ownerSql,
         $params
     );
     if ($rows === [] && $sessionYear !== '') {
@@ -1037,13 +1043,13 @@ function studentMarksBySubject(PDO $db, string $roll, int $classId, int $section
             $db,
             'SELECT * FROM student_marks
              WHERE cls_roll = :roll AND class_id = :class_id AND section_id = :section_id
-               AND (session_year = \'\' OR session_year IS NULL) AND exam_id = :exam_id',
-            [
+               AND (session_year = \'\' OR session_year IS NULL) AND exam_id = :exam_id' . $ownerSql,
+            array_merge([
                 'roll' => $roll,
                 'class_id' => $classId,
                 'section_id' => $sectionId,
                 'exam_id' => $examId,
-            ]
+            ], $studentId > 0 ? ['student_id' => $studentId] : [])
         );
     }
     // Hide any subject still in draft (temporarily saved, not Final Submitted)
@@ -1346,11 +1352,11 @@ function classSubjectRoster(PDO $db, int $classId, int $sectionId, string $sessi
     );
 }
 
-function studentResultRows(PDO $db, string $roll, int $classId, int $sectionId, string $sessionYear, int $examId): array
+function studentResultRows(PDO $db, string $roll, int $classId, int $sectionId, string $sessionYear, int $examId, int $studentId = 0): array
 {
     $sessionYear = normalizeSessionYear($sessionYear);
     $subjects = classSubjects($db, $classId, $sectionId);
-    $marks = studentMarksBySubject($db, $roll, $classId, $sectionId, $sessionYear, $examId);
+    $marks = studentMarksBySubject($db, $roll, $classId, $sectionId, $sessionYear, $examId, true, $studentId);
     $religionSelect = columnExists($db, 'students_info', 'religion') ? ', religion' : '';
     [$studentSessionSql, $studentSessionParams] = sessionYearMatchSql('s.session_year', $sessionYear);
     $studentSql = 'SELECT id' . $religionSelect . '
@@ -1363,6 +1369,13 @@ function studentResultRows(PDO $db, string $roll, int $classId, int $sectionId, 
     }
     $studentSql .= ' LIMIT 1';
     $studentRows = fetchRows($db, $studentSql, $studentParams);
+    if ($studentId > 0) {
+        $studentRows = fetchRows(
+            $db,
+            'SELECT id' . $religionSelect . ' FROM students_info WHERE id = :id LIMIT 1',
+            ['id' => $studentId]
+        );
+    }
     // After promotion, current placement no longer matches the old session — resolve via enrollment/marks.
     if ($studentRows === [] && tableExists($db, 'student_enrollments')) {
         [$enrollSessionSql, $enrollSessionParams] = sessionYearMatchSql('e.session_year', $sessionYear);
@@ -2614,11 +2627,12 @@ function studentResultSheet(
     int $classId,
     int $sectionId,
     string $sessionYear,
-    int $examId
+    int $examId,
+    int $studentId = 0
 ): array {
-    $sheet = studentResultRows($db, $roll, $classId, $sectionId, $sessionYear, $examId);
+    $sheet = studentResultRows($db, $roll, $classId, $sectionId, $sessionYear, $examId, $studentId);
     if ($sheet['rows'] === [] && empty($sheet['incomplete']) && $sectionId !== 0) {
-        $sheet = studentResultRows($db, $roll, $classId, 0, $sessionYear, $examId);
+        $sheet = studentResultRows($db, $roll, $classId, 0, $sessionYear, $examId, $studentId);
     }
 
     $sheet = finalizeStudentResultSheet($sheet);
@@ -2695,7 +2709,8 @@ function classExamResultSummaries(
             $classId,
             $stuSection,
             $sessionYear,
-            $examId
+            $examId,
+            (int) ($student['id'] ?? 0)
         );
         if ($sheet['rows'] === []) {
             continue;
