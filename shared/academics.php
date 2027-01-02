@@ -1012,7 +1012,7 @@ function copyExamRoutineToSection(
     return $copied;
 }
 
-function studentMarksBySubject(PDO $db, string $roll, int $classId, int $sectionId, string $sessionYear, int $examId, bool $requireFinal = true, int $studentId = 0): array
+function studentMarksBySubject(PDO $db, string $roll, int $classId, int $sectionId, string $sessionYear, int $examId, bool $requireFinal = true, int $studentId = 0, bool $strictOwner = false): array
 {
     if (!tableExists($db, 'student_marks')) {
         return [];
@@ -1028,7 +1028,9 @@ function studentMarksBySubject(PDO $db, string $roll, int $classId, int $section
     // A roll can be shared by different students (placement history); bind rows to the student.
     $ownerSql = '';
     if ($studentId > 0) {
-        $ownerSql = ' AND (student_id = :student_id OR student_id IS NULL OR student_id = 0)';
+        $ownerSql = $strictOwner
+            ? ' AND student_id = :student_id'
+            : ' AND (student_id = :student_id OR student_id IS NULL OR student_id = 0)';
         $params['student_id'] = $studentId;
     }
     $rows = fetchRows(
@@ -1352,11 +1354,11 @@ function classSubjectRoster(PDO $db, int $classId, int $sectionId, string $sessi
     );
 }
 
-function studentResultRows(PDO $db, string $roll, int $classId, int $sectionId, string $sessionYear, int $examId, int $studentId = 0): array
+function studentResultRows(PDO $db, string $roll, int $classId, int $sectionId, string $sessionYear, int $examId, int $studentId = 0, bool $strictOwner = false): array
 {
     $sessionYear = normalizeSessionYear($sessionYear);
     $subjects = classSubjects($db, $classId, $sectionId);
-    $marks = studentMarksBySubject($db, $roll, $classId, $sectionId, $sessionYear, $examId, true, $studentId);
+    $marks = studentMarksBySubject($db, $roll, $classId, $sectionId, $sessionYear, $examId, true, $studentId, $strictOwner);
     $religionSelect = columnExists($db, 'students_info', 'religion') ? ', religion' : '';
     [$studentSessionSql, $studentSessionParams] = sessionYearMatchSql('s.session_year', $sessionYear);
     $studentSql = 'SELECT id' . $religionSelect . '
@@ -2628,11 +2630,12 @@ function studentResultSheet(
     int $sectionId,
     string $sessionYear,
     int $examId,
-    int $studentId = 0
+    int $studentId = 0,
+    bool $strictOwner = false
 ): array {
-    $sheet = studentResultRows($db, $roll, $classId, $sectionId, $sessionYear, $examId, $studentId);
+    $sheet = studentResultRows($db, $roll, $classId, $sectionId, $sessionYear, $examId, $studentId, $strictOwner);
     if ($sheet['rows'] === [] && empty($sheet['incomplete']) && $sectionId !== 0) {
-        $sheet = studentResultRows($db, $roll, $classId, 0, $sessionYear, $examId, $studentId);
+        $sheet = studentResultRows($db, $roll, $classId, 0, $sessionYear, $examId, $studentId, $strictOwner);
     }
 
     $sheet = finalizeStudentResultSheet($sheet);
@@ -2696,6 +2699,12 @@ function classExamResultSummaries(
         ));
     }
 
+    $rollCounts = [];
+    foreach ($students as $student) {
+        $key = (int) preg_replace('/\D+/', '', asciiDigits((string) ($student['cls_roll'] ?? '')));
+        $rollCounts[$key] = ($rollCounts[$key] ?? 0) + 1;
+    }
+
     $results = [];
     foreach ($students as $student) {
         // Enrich identity fields used by public marksheets when loaded from enrollments.
@@ -2710,7 +2719,8 @@ function classExamResultSummaries(
             $stuSection,
             $sessionYear,
             $examId,
-            (int) ($student['id'] ?? 0)
+            (int) ($student['id'] ?? 0),
+            ($rollCounts[(int) preg_replace('/\D+/', '', asciiDigits((string) ($student['cls_roll'] ?? '')))] ?? 0) > 1
         );
         if ($sheet['rows'] === []) {
             continue;
