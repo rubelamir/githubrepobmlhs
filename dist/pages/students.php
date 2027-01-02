@@ -230,6 +230,10 @@ include __DIR__ . '/../includes/layout-head.php';
                         <td><?= h((string) $student['mobile']) ?></td>
                         <td><span class="badge text-bg-<?= h($badge) ?>"><?= h($label) ?></span></td>
                         <td class="text-nowrap">
+                          <a class="btn btn-sm btn-outline-info" href="<?= h(signedRecordUrl('student-profile.php', (int) $student['id'], 'student')) ?>" title="প্রোফাইল ও পূর্ববর্তী শ্রেণির ইতিহাস">
+                            <i class="bi bi-clock-history" aria-hidden="true"></i>
+                            <span>প্রোফাইল</span>
+                          </a>
                           <a class="btn btn-sm btn-outline-primary" href="<?= h(signedRecordUrl('student-form.php', (int) $student['id'], 'student')) ?>">Edit</a>
                           <?php if ($canDeleteStudents): ?>
                           <form method="post" class="d-inline" onsubmit="return confirm('Delete this student and their photos? This cannot be undone.')">
